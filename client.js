@@ -63,17 +63,14 @@ window.__ModuleLoader__.load({
       again: '再默写一次',
       done: '返回今日',
       addArticle: '新增文章',
-      editArticle: '编辑文章',
       fTitle: '标题',
       fContent: '正文',
       fTags: '标签（可选，逗号分隔）',
-      save: '保存',
       saveEdit: '保存修改',
       delete: '删除',
       edit: '编辑',
       recall: '默写',
       search: '搜索标题、正文或标签…',
-      confirmDelete: '删除这篇文章？历史记录会保留。',
       stage: '档位',
       last: '上次',
       never: '未默写',
@@ -96,7 +93,24 @@ window.__ModuleLoader__.load({
       add: '添加',
       cancelAdd: '取消',
       overdue: '逾期',
-      tomorrow: '明天'
+      tomorrow: '明天',
+      colon: '：',
+      gradePerfect: '过目成诵',
+      gradeStrong: '非常扎实',
+      gradeGood: '基本掌握',
+      gradePass: '及格线',
+      gradeVague: '记忆模糊',
+      gradeBlank: '几乎没记住',
+      actionUp: '升到第 {n} 档',
+      actionStay: '留在第 {n} 档',
+      actionShrink: '退到第 {n} 档',
+      actionReset: '回到第 1 档，6 小时后再来',
+      moreDue: '还有 {n} 篇到期',
+      moreUpcoming: '还有 {n} 篇',
+      libEmpty: '文章库还是空的。',
+      libAddFirst: '添加第一篇',
+      libTrunc: '共 {n} 篇，先显示前 200 篇，用搜索缩小范围。',
+      metaDesc: '在 DSH 里维护一个文章库，按记忆曲线提醒你默写：面板列出该默写的文章，你凭记忆写出来，它给出拟合度、漏掉的分句和下次复习时间。'
     };
 
     const EN = {
@@ -144,17 +158,14 @@ window.__ModuleLoader__.load({
       again: 'Recall again',
       done: 'Back to today',
       addArticle: 'New text',
-      editArticle: 'Edit text',
       fTitle: 'Title',
       fContent: 'Text',
       fTags: 'Tags (optional, comma separated)',
-      save: 'Save',
       saveEdit: 'Save changes',
       delete: 'Delete',
       edit: 'Edit',
       recall: 'Recall',
       search: 'Search title, text or tags…',
-      confirmDelete: 'Delete this text? History is kept.',
       stage: 'Rung',
       last: 'Last',
       never: 'Never',
@@ -177,34 +188,691 @@ window.__ModuleLoader__.load({
       add: 'Add',
       cancelAdd: 'Cancel',
       overdue: 'Overdue',
-      tomorrow: 'Tomorrow'
+      tomorrow: 'Tomorrow',
+      colon: ': ',
+      gradePerfect: 'Word-perfect',
+      gradeStrong: 'Very solid',
+      gradeGood: 'Basically there',
+      gradePass: 'Passable',
+      gradeVague: 'Hazy',
+      gradeBlank: 'Barely there',
+      actionUp: 'Up to rung {n}',
+      actionStay: 'Stays at rung {n}',
+      actionShrink: 'Back to rung {n}',
+      actionReset: 'Restart at rung 1 in 6 hours',
+      moreDue: '{n} more due',
+      moreUpcoming: '{n} more',
+      libEmpty: 'The library is empty.',
+      libAddFirst: 'Add the first text',
+      libTrunc: 'Showing the first 200 of {n} — use search to narrow it.',
+      metaDesc: 'Keep your own library of texts inside DeepSeek Harness and practise recall on an Ebbinghaus ladder: the page lists what is due, you type the text from memory, and Recite scores the fit, names the clauses you missed, and schedules the next review.'
+    };
+
+    const JA = {
+      title: 'Recite',
+      subtitle: '間隔反復 · 書き出し · 適合度',
+      nav: 'Recite',
+      tabToday: '今日',
+      tabLibrary: 'ライブラリ',
+      tabHistory: '履歴',
+      tabSettings: '設定',
+      loading: '読み込み中…',
+      loadFailed: 'データを読み込めませんでした',
+      backToChat: 'チャットに戻る',
+      dueNow: '今すぐ復習',
+      upcoming: '今後7日間',
+      dueEmpty: '復習する項目はありません。',
+      statDue: '要復習',
+      statToday: '今日の完了',
+      statAvg: '平均適合度',
+      start: '書き出し',
+      cancel: '破棄',
+      skip: '覚えた',
+      skipAsk: '覚えたにしますか？確認を省略して1段階上がります。',
+      skipConfirmBtn: '覚えた',
+      skipped: '覚えた',
+      skippedNote: '覚えたにしました',
+      deleteAsk: 'この文章を削除しますか？履歴は残ります。',
+      deleteConfirm: '削除',
+      submit: '確認',
+      practiceHint: '文章を暗記して書き出してください。句読点と空白は無視されます。',
+      needText: '先に何か書き出してください',
+      written: '書き出し',
+      chars: '文字',
+      original: '原文',
+      yourText: 'あなたの書き出し',
+      elapsed: '経過時間',
+      metricChar: '文字の適合度',
+      metricWord: '単語の適合度',
+      metricSentence: '文の再現率',
+      metricClause: '節のカバー率',
+      nextReview: '次の復習',
+      missed: '書き出せなかった節',
+      diff: '差分',
+      diffHint: '赤は抜けや誤り、緑はあなたが追加した部分です。',
+      again: 'もう一度書き出し',
+      done: '今日に戻る',
+      addArticle: '新しい文章',
+      fTitle: 'タイトル',
+      fContent: '本文',
+      fTags: 'タグ（任意、カンマ区切り）',
+      saveEdit: '変更を保存',
+      delete: '削除',
+      edit: '編集',
+      recall: '書き出し',
+      search: 'タイトル・本文・タグを検索…',
+      stage: '段階',
+      last: '前回',
+      never: 'なし',
+      historyEmpty: 'まだ書き出しの記録がありません。',
+      time: '日時',
+      articleName: '文章',
+      score: '適合度',
+      duration: '所要時間',
+      rung: '段階の変化',
+      intervals: '復習間隔（日）',
+      intervalsHint: 'カンマ区切り、例: 1, 3, 7, 21',
+      strict: '句読点と空白も判定に含める',
+      badgeSetting: 'サイドバーの件数バッジ',
+      badgeHint: 'Reciteアイコンに復習が必要な文章の件数を表示します。オフにすると数字は表示されません。',
+      badgeToggle: '要復習の件数を表示',
+      settingsHint: '90%以上で1段階アップ、70–89%は据え置き、50–69%は1段階ダウン、50%未満は6時間後にリセット。',
+      statePath: 'データファイル',
+      saved: '保存しました',
+      saveSettings: '設定を保存',
+      add: '追加',
+      cancelAdd: 'キャンセル',
+      overdue: '期限超過',
+      tomorrow: '明日',
+      colon: '：',
+      gradePerfect: '完全一致',
+      gradeStrong: 'よくできた',
+      gradeGood: 'ほぼ同じ',
+      gradePass: '合格',
+      gradeVague: 'あいまい',
+      gradeBlank: 'ほぼ空',
+      actionUp: '段階 {n} にアップ',
+      actionStay: '段階 {n} のまま',
+      actionShrink: '段階 {n} にダウン',
+      actionReset: '6時間後に段階 1 から再開',
+      moreDue: 'あと {n} 件が要復習',
+      moreUpcoming: 'あと {n} 件',
+      libEmpty: 'ライブラリは空です。',
+      libAddFirst: '最初の文章を追加',
+      libTrunc: '全 {n} 件のうち最初の 200 件を表示中 — 検索で絞り込めます。',
+      metaDesc: 'DSH の中で自分だけの文章ライブラリを作り、エビングハウスの間隔で書き出し練習ができます。復習が必要な文章が一覧で表示され、記憶だけを頼りに本文を書き出すと、Recite が適合度を採点し、書き出せなかった節を指摘して、次の復習日を決めます。'
+    };
+
+    const FR = {
+      title: 'Recite',
+      subtitle: "Rappel espacé · dictée · correspondance",
+      nav: 'Recite',
+      tabToday: "Aujourd'hui",
+      tabLibrary: 'Bibliothèque',
+      tabHistory: 'Historique',
+      tabSettings: 'Paramètres',
+      loading: 'Chargement…',
+      loadFailed: 'Impossible de charger les données',
+      backToChat: 'Retour au chat',
+      dueNow: 'À réviser',
+      upcoming: '7 prochains jours',
+      dueEmpty: 'Rien à réviser.',
+      statDue: 'À réviser',
+      statToday: "Fait aujourd'hui",
+      statAvg: 'Correspondance moy.',
+      start: 'Rappeler',
+      cancel: 'Abandonner',
+      skip: 'Je le sais',
+      skipAsk: "Marquer comme mémorisé ? Cela saute la vérification et monte d'un palier.",
+      skipConfirmBtn: 'Marquer mémorisé',
+      skipped: 'Connu',
+      skippedNote: 'Marqué comme mémorisé',
+      deleteAsk: "Supprimer ce texte ? L'historique est conservé.",
+      deleteConfirm: 'Supprimer',
+      submit: 'Vérifier',
+      practiceHint: "Écrivez le texte de mémoire ; la ponctuation et les espaces sont ignorés.",
+      needText: "Écrivez d'abord quelque chose",
+      written: 'Écrit',
+      chars: 'caractères',
+      original: 'Original',
+      yourText: 'Votre rappel',
+      elapsed: 'Durée',
+      metricChar: 'Correspondance des caractères',
+      metricWord: 'Correspondance des mots',
+      metricSentence: 'Rappel des phrases',
+      metricClause: 'Couverture des propositions',
+      nextReview: 'Prochaine révision',
+      missed: 'Propositions manquées',
+      diff: 'Diff',
+      diffHint: 'Rouge : manqué ou faux. Vert : ajouté par vous.',
+      again: 'Rappeler à nouveau',
+      done: "Retour à aujourd'hui",
+      addArticle: 'Nouveau texte',
+      fTitle: 'Titre',
+      fContent: 'Texte',
+      fTags: 'Tags (facultatif, séparés par des virgules)',
+      saveEdit: 'Enregistrer les modifications',
+      delete: 'Supprimer',
+      edit: 'Modifier',
+      recall: 'Rappeler',
+      search: 'Rechercher un titre, un texte ou des tags…',
+      stage: 'Palier',
+      last: 'Dernier',
+      never: 'Jamais',
+      historyEmpty: 'Aucune tentative de rappel pour le moment.',
+      time: 'Date',
+      articleName: 'Texte',
+      score: 'Correspondance',
+      duration: 'Durée',
+      rung: 'Changement de palier',
+      intervals: 'Intervalles de révision (jours)',
+      intervalsHint: 'Séparés par des virgules, ex. 1, 3, 7, 21',
+      strict: 'Compter la ponctuation et les espaces',
+      badgeSetting: 'Badge de comptage dans la barre latérale',
+      badgeHint: "Affiche combien de textes sont à réviser sur l'icône Recite ; désactivez pour masquer le nombre.",
+      badgeToggle: 'Afficher le nombre à réviser',
+      settingsHint: "≥90% monte d'un palier, 70–89% reste, 50–69% recule, <50% repart à 6 heures.",
+      statePath: 'Fichier de données',
+      saved: 'Enregistré',
+      saveSettings: 'Enregistrer les paramètres',
+      add: 'Ajouter',
+      cancelAdd: 'Annuler',
+      overdue: 'En retard',
+      tomorrow: 'Demain',
+      colon: ' : ',
+      gradePerfect: 'Sans faute',
+      gradeStrong: 'Très solide',
+      gradeGood: 'Globalement là',
+      gradePass: 'Passable',
+      gradeVague: 'Flou',
+      gradeBlank: 'À peine présent',
+      actionUp: 'Passe au palier {n}',
+      actionStay: 'Reste au palier {n}',
+      actionShrink: 'Retour au palier {n}',
+      actionReset: 'Repart au palier 1 dans 6 heures',
+      moreDue: '{n} de plus à réviser',
+      moreUpcoming: '{n} de plus',
+      libEmpty: 'La bibliothèque est vide.',
+      libAddFirst: 'Ajouter le premier texte',
+      libTrunc: 'Affichage des 200 premiers sur {n} — utilisez la recherche pour affiner.',
+      metaDesc: "Gardez votre propre bibliothèque de textes dans DeepSeek Harness et entraînez le rappel sur une échelle d'Ebbinghaus : la page liste ce qui est à réviser, vous tapez le texte de mémoire, et Recite évalue la correspondance, nomme les propositions manquées et planifie la prochaine révision."
+    };
+
+    const ES = {
+      title: 'Recite',
+      subtitle: 'Repaso espaciado · dictado · coincidencia',
+      nav: 'Recite',
+      tabToday: 'Hoy',
+      tabLibrary: 'Biblioteca',
+      tabHistory: 'Historial',
+      tabSettings: 'Ajustes',
+      loading: 'Cargando…',
+      loadFailed: 'No se pudieron cargar los datos',
+      backToChat: 'Volver al chat',
+      dueNow: 'Pendientes ahora',
+      upcoming: 'Próximos 7 días',
+      dueEmpty: 'Nada pendiente.',
+      statDue: 'Pendientes',
+      statToday: 'Hechos hoy',
+      statAvg: 'Coincidencia media',
+      start: 'Repasar',
+      cancel: 'Descartar',
+      skip: 'Ya lo sé',
+      skipAsk: '¿Marcar como memorizado? Se omite la comprobación y sube un nivel.',
+      skipConfirmBtn: 'Marcar memorizado',
+      skipped: 'Sabido',
+      skippedNote: 'Marcado como memorizado',
+      deleteAsk: '¿Eliminar este texto? El historial se conserva.',
+      deleteConfirm: 'Eliminar',
+      submit: 'Comprobar',
+      practiceHint: 'Escribe el texto de memoria; no se tienen en cuenta la puntuación ni los espacios.',
+      needText: 'Escribe algo primero',
+      written: 'Escrito',
+      chars: 'caracteres',
+      original: 'Original',
+      yourText: 'Tu repaso',
+      elapsed: 'Tiempo',
+      metricChar: 'Coincidencia de caracteres',
+      metricWord: 'Coincidencia de palabras',
+      metricSentence: 'Recuerdo de frases',
+      metricClause: 'Cobertura de cláusulas',
+      nextReview: 'Próximo repaso',
+      missed: 'Cláusulas omitidas',
+      diff: 'Diferencias',
+      diffHint: 'Rojo: omitido o incorrecto. Verde: añadido por ti.',
+      again: 'Repasar otra vez',
+      done: 'Volver a hoy',
+      addArticle: 'Nuevo texto',
+      fTitle: 'Título',
+      fContent: 'Texto',
+      fTags: 'Etiquetas (opcional, separadas por comas)',
+      saveEdit: 'Guardar cambios',
+      delete: 'Eliminar',
+      edit: 'Editar',
+      recall: 'Repasar',
+      search: 'Buscar título, texto o etiquetas…',
+      stage: 'Nivel',
+      last: 'Último',
+      never: 'Nunca',
+      historyEmpty: 'Aún no hay intentos de repaso.',
+      time: 'Fecha',
+      articleName: 'Texto',
+      score: 'Coincidencia',
+      duration: 'Duración',
+      rung: 'Cambio de nivel',
+      intervals: 'Intervalos de repaso (días)',
+      intervalsHint: 'Separados por comas, p. ej. 1, 3, 7, 21',
+      strict: 'Contar puntuación y espacios',
+      badgeSetting: 'Distintivo de recuento en la barra lateral',
+      badgeHint: 'Muestra cuántos textos están pendientes en el icono de Recite; desactívalo para ocultar el número.',
+      badgeToggle: 'Mostrar el recuento de pendientes',
+      settingsHint: '≥90% sube un nivel, 70–89% se mantiene, 50–69% baja uno, <50% reinicia en 6 horas.',
+      statePath: 'Archivo de datos',
+      saved: 'Guardado',
+      saveSettings: 'Guardar ajustes',
+      add: 'Añadir',
+      cancelAdd: 'Cancelar',
+      overdue: 'Atrasado',
+      tomorrow: 'Mañana',
+      colon: ': ',
+      gradePerfect: 'Perfecto',
+      gradeStrong: 'Muy sólido',
+      gradeGood: 'Casi completo',
+      gradePass: 'Aceptable',
+      gradeVague: 'Difuso',
+      gradeBlank: 'Apenas nada',
+      actionUp: 'Sube al nivel {n}',
+      actionStay: 'Se mantiene en el nivel {n}',
+      actionShrink: 'Baja al nivel {n}',
+      actionReset: 'Reinicia en el nivel 1 en 6 horas',
+      moreDue: '{n} más pendientes',
+      moreUpcoming: '{n} más',
+      libEmpty: 'La biblioteca está vacía.',
+      libAddFirst: 'Añadir el primer texto',
+      libTrunc: 'Mostrando los primeros 200 de {n}: usa la búsqueda para acotar.',
+      metaDesc: 'Guarda tu propia biblioteca de textos en DeepSeek Harness y practica el repaso con una escala de Ebbinghaus: la página muestra lo pendiente, escribes el texto de memoria y Recite puntúa la coincidencia, señala las cláusulas omitidas y programa el próximo repaso.'
+    };
+
+    const PT = {
+      title: 'Recite',
+      subtitle: 'Revisão espaçada · ditado · similaridade',
+      nav: 'Recite',
+      tabToday: 'Hoje',
+      tabLibrary: 'Biblioteca',
+      tabHistory: 'Histórico',
+      tabSettings: 'Configurações',
+      loading: 'Carregando…',
+      loadFailed: 'Não foi possível carregar os dados',
+      backToChat: 'Voltar ao chat',
+      dueNow: 'Pendentes agora',
+      upcoming: 'Próximos 7 dias',
+      dueEmpty: 'Nada pendente.',
+      statDue: 'Pendentes',
+      statToday: 'Feitos hoje',
+      statAvg: 'Similaridade média',
+      start: 'Revisar',
+      cancel: 'Descartar',
+      skip: 'Já sei',
+      skipAsk: 'Marcar como memorizado? A verificação é ignorada e você sobe um nível.',
+      skipConfirmBtn: 'Marcar memorizado',
+      skipped: 'Sabido',
+      skippedNote: 'Marcado como memorizado',
+      deleteAsk: 'Excluir este texto? O histórico é mantido.',
+      deleteConfirm: 'Excluir',
+      submit: 'Verificar',
+      practiceHint: 'Escreva o texto de memória; pontuação e espaços não são considerados.',
+      needText: 'Escreva algo primeiro',
+      written: 'Escrito',
+      chars: 'caracteres',
+      original: 'Original',
+      yourText: 'Sua revisão',
+      elapsed: 'Tempo',
+      metricChar: 'Similaridade de caracteres',
+      metricWord: 'Similaridade de palavras',
+      metricSentence: 'Lembrança de frases',
+      metricClause: 'Cobertura de orações',
+      nextReview: 'Próxima revisão',
+      missed: 'Orações perdidas',
+      diff: 'Diferenças',
+      diffHint: 'Vermelho: perdido ou errado. Verde: adicionado por você.',
+      again: 'Revisar de novo',
+      done: 'Voltar para hoje',
+      addArticle: 'Novo texto',
+      fTitle: 'Título',
+      fContent: 'Texto',
+      fTags: 'Tags (opcional, separadas por vírgulas)',
+      saveEdit: 'Salvar alterações',
+      delete: 'Excluir',
+      edit: 'Editar',
+      recall: 'Revisar',
+      search: 'Buscar título, texto ou tags…',
+      stage: 'Nível',
+      last: 'Última',
+      never: 'Nunca',
+      historyEmpty: 'Ainda não há tentativas de revisão.',
+      time: 'Data',
+      articleName: 'Texto',
+      score: 'Similaridade',
+      duration: 'Duração',
+      rung: 'Mudança de nível',
+      intervals: 'Intervalos de revisão (dias)',
+      intervalsHint: 'Separados por vírgulas, ex.: 1, 3, 7, 21',
+      strict: 'Contar pontuação e espaços',
+      badgeSetting: 'Selo de contagem na barra lateral',
+      badgeHint: 'Mostra quantos textos estão pendentes no ícone do Recite; desative para ocultar o número.',
+      badgeToggle: 'Mostrar a contagem de pendentes',
+      settingsHint: '≥90% sobe um nível, 70–89% permanece, 50–69% desce um, <50% reinicia em 6 horas.',
+      statePath: 'Arquivo de dados',
+      saved: 'Salvo',
+      saveSettings: 'Salvar configurações',
+      add: 'Adicionar',
+      cancelAdd: 'Cancelar',
+      overdue: 'Atrasado',
+      tomorrow: 'Amanhã',
+      colon: ': ',
+      gradePerfect: 'Perfeito',
+      gradeStrong: 'Muito sólido',
+      gradeGood: 'Quase completo',
+      gradePass: 'Aceitável',
+      gradeVague: 'Difuso',
+      gradeBlank: 'Quase nada',
+      actionUp: 'Sobe para o nível {n}',
+      actionStay: 'Permanece no nível {n}',
+      actionShrink: 'Volta ao nível {n}',
+      actionReset: 'Reinicia no nível 1 em 6 horas',
+      moreDue: '{n} mais pendentes',
+      moreUpcoming: '{n} mais',
+      libEmpty: 'A biblioteca está vazia.',
+      libAddFirst: 'Adicionar o primeiro texto',
+      libTrunc: 'Mostrando os primeiros 200 de {n}: use a busca para refinar.',
+      metaDesc: 'Guarde sua própria biblioteca de textos no DeepSeek Harness e pratique a revisão com uma escala de Ebbinghaus: a página lista o que está pendente, você digita o texto de memória e o Recite pontua a similaridade, aponta as orações perdidas e agenda a próxima revisão.'
+    };
+
+    const DE = {
+      title: 'Recite',
+      subtitle: 'Verteiltes Erinnern · Diktat · Passung',
+      nav: 'Recite',
+      tabToday: 'Heute',
+      tabLibrary: 'Bibliothek',
+      tabHistory: 'Verlauf',
+      tabSettings: 'Einstellungen',
+      loading: 'Wird geladen…',
+      loadFailed: 'Daten konnten nicht geladen werden',
+      backToChat: 'Zurück zum Chat',
+      dueNow: 'Jetzt fällig',
+      upcoming: 'Nächste 7 Tage',
+      dueEmpty: 'Nichts ist fällig.',
+      statDue: 'Fällig',
+      statToday: 'Heute erledigt',
+      statAvg: 'Ø Passung',
+      start: 'Abrufen',
+      cancel: 'Verwerfen',
+      skip: 'Kenne ich',
+      skipAsk: 'Als gelernt markieren? Das überspringt die Prüfung und geht eine Stufe hoch.',
+      skipConfirmBtn: 'Als gelernt markieren',
+      skipped: 'Gelernt',
+      skippedNote: 'Als gelernt markiert',
+      deleteAsk: 'Diesen Text löschen? Der Verlauf bleibt erhalten.',
+      deleteConfirm: 'Löschen',
+      submit: 'Prüfen',
+      practiceHint: 'Den Text aus dem Gedächtnis eingeben; Satzzeichen und Leerzeichen werden ignoriert.',
+      needText: 'Zuerst etwas eingeben',
+      written: 'Geschrieben',
+      chars: 'Zeichen',
+      original: 'Original',
+      yourText: 'Eigene Wiedergabe',
+      elapsed: 'Verstrichen',
+      metricChar: 'Zeichen-Passung',
+      metricWord: 'Wort-Passung',
+      metricSentence: 'Satz-Wiedergabe',
+      metricClause: 'Teilsatz-Abdeckung',
+      nextReview: 'Nächste Wiederholung',
+      missed: 'Fehlende Teilsätze',
+      diff: 'Diff',
+      diffHint: 'Rot: fehlt oder falsch. Grün: zusätzlich eingegeben.',
+      again: 'Erneut abrufen',
+      done: 'Zurück zu Heute',
+      addArticle: 'Neuer Text',
+      fTitle: 'Titel',
+      fContent: 'Text',
+      fTags: 'Tags (optional, durch Kommas getrennt)',
+      saveEdit: 'Änderungen speichern',
+      delete: 'Löschen',
+      edit: 'Bearbeiten',
+      recall: 'Abrufen',
+      search: 'Titel, Text oder Tags suchen…',
+      stage: 'Stufe',
+      last: 'Zuletzt',
+      never: 'Nie',
+      historyEmpty: 'Noch keine Abrufversuche.',
+      time: 'Zeit',
+      articleName: 'Text',
+      score: 'Passung',
+      duration: 'Dauer',
+      rung: 'Stufenwechsel',
+      intervals: 'Wiederholungsintervalle (Tage)',
+      intervalsHint: 'Durch Kommas getrennt, z. B. 1, 3, 7, 21',
+      strict: 'Satzzeichen und Leerzeichen zählen',
+      badgeSetting: 'Zähler-Badge in der Seitenleiste',
+      badgeHint: 'Zeigt am Recite-Symbol, wie viele Texte fällig sind; ausschalten, um die Zahl zu verbergen.',
+      badgeToggle: 'Fällige Anzahl anzeigen',
+      settingsHint: '≥90% eine Stufe hoch, 70–89% bleibt, 50–69% eine Stufe zurück, <50% Neustart in 6 Stunden.',
+      statePath: 'Datendatei',
+      saved: 'Gespeichert',
+      saveSettings: 'Einstellungen speichern',
+      add: 'Hinzufügen',
+      cancelAdd: 'Abbrechen',
+      overdue: 'Überfällig',
+      tomorrow: 'Morgen',
+      colon: ': ',
+      gradePerfect: 'Wortgetreu',
+      gradeStrong: 'Sehr sicher',
+      gradeGood: 'Fast vollständig',
+      gradePass: 'Ausreichend',
+      gradeVague: 'Vage',
+      gradeBlank: 'Kaum vorhanden',
+      actionUp: 'Hoch auf Stufe {n}',
+      actionStay: 'Bleibt auf Stufe {n}',
+      actionShrink: 'Zurück auf Stufe {n}',
+      actionReset: 'Neustart auf Stufe 1 in 6 Stunden',
+      moreDue: '{n} weitere fällig',
+      moreUpcoming: '{n} weitere',
+      libEmpty: 'Die Bibliothek ist leer.',
+      libAddFirst: 'Ersten Text hinzufügen',
+      libTrunc: 'Erste 200 von {n} angezeigt – Suche zum Eingrenzen nutzen.',
+      metaDesc: 'Eigene Textsammlung in DeepSeek Harness anlegen und das Erinnern auf einer Ebbinghaus-Leiter üben: Die Seite zeigt, was fällig ist, der Text wird aus dem Gedächtnis eingegeben, und Recite bewertet die Passung, benennt fehlende Teilsätze und plant die nächste Wiederholung.'
+    };
+
+    const RU = {
+      title: 'Recite',
+      subtitle: 'Интервальное повторение · диктант · совпадение',
+      nav: 'Recite',
+      tabToday: 'Сегодня',
+      tabLibrary: 'Библиотека',
+      tabHistory: 'История',
+      tabSettings: 'Настройки',
+      loading: 'Загрузка…',
+      loadFailed: 'Не удалось загрузить данные',
+      backToChat: 'Назад в чат',
+      dueNow: 'Сейчас к повторению',
+      upcoming: 'Ближайшие 7 дней',
+      dueEmpty: 'Ничего не нужно повторять.',
+      statDue: 'К повторению',
+      statToday: 'Сегодня выполнено',
+      statAvg: 'Ср. совпадение',
+      start: 'Вспомнить',
+      cancel: 'Сбросить',
+      skip: 'Знаю',
+      skipAsk: 'Отметить как выученное? Проверка будет пропущена, ступень повысится.',
+      skipConfirmBtn: 'Отметить выученным',
+      skipped: 'Выучено',
+      skippedNote: 'Отмечено как выученное',
+      deleteAsk: 'Удалить этот текст? История сохранится.',
+      deleteConfirm: 'Удалить',
+      submit: 'Проверить',
+      practiceHint: 'Напишите текст по памяти; знаки препинания и пробелы не учитываются.',
+      needText: 'Сначала напишите что-нибудь',
+      written: 'Написано',
+      chars: 'симв.',
+      original: 'Оригинал',
+      yourText: 'Ваш текст',
+      elapsed: 'Затрачено',
+      metricChar: 'Совпадение символов',
+      metricWord: 'Совпадение слов',
+      metricSentence: 'Воспроизведение предложений',
+      metricClause: 'Покрытие частей',
+      nextReview: 'Следующее повторение',
+      missed: 'Пропущенные части',
+      diff: 'Сравнение',
+      diffHint: 'Красный: пропущено или неверно. Зелёный: добавлено вами.',
+      again: 'Вспомнить снова',
+      done: 'К сегодняшнему',
+      addArticle: 'Новый текст',
+      fTitle: 'Название',
+      fContent: 'Текст',
+      fTags: 'Теги (необязательно, через запятую)',
+      saveEdit: 'Сохранить изменения',
+      delete: 'Удалить',
+      edit: 'Изменить',
+      recall: 'Вспомнить',
+      search: 'Поиск по названию, тексту или тегам…',
+      stage: 'Ступень',
+      last: 'Последнее',
+      never: 'Никогда',
+      historyEmpty: 'Попыток ещё не было.',
+      time: 'Время',
+      articleName: 'Текст',
+      score: 'Совпадение',
+      duration: 'Длительность',
+      rung: 'Смена ступени',
+      intervals: 'Интервалы повторений (дни)',
+      intervalsHint: 'Через запятую, например 1, 3, 7, 21',
+      strict: 'Учитывать пунктуацию и пробелы',
+      badgeSetting: 'Счётчик в боковой панели',
+      badgeHint: 'Показывает на значке Recite число текстов к повторению; отключите, чтобы скрыть число.',
+      badgeToggle: 'Показывать число к повторению',
+      settingsHint: '≥90% — ступень выше, 70–89% — без изменений, 50–69% — ступень ниже, <50% — сброс через 6 часов.',
+      statePath: 'Файл данных',
+      saved: 'Сохранено',
+      saveSettings: 'Сохранить настройки',
+      add: 'Добавить',
+      cancelAdd: 'Отмена',
+      overdue: 'Просрочено',
+      tomorrow: 'Завтра',
+      colon: ': ',
+      gradePerfect: 'Слово в слово',
+      gradeStrong: 'Очень уверенно',
+      gradeGood: 'В целом близко',
+      gradePass: 'Сносно',
+      gradeVague: 'Смутно',
+      gradeBlank: 'Почти ничего',
+      actionUp: 'Выше до ступени {n}',
+      actionStay: 'Остаётся на ступени {n}',
+      actionShrink: 'Назад на ступень {n}',
+      actionReset: 'Сброс на ступень 1 через 6 часов',
+      moreDue: 'Ещё {n} к повторению',
+      moreUpcoming: 'Ещё {n}',
+      libEmpty: 'Библиотека пуста.',
+      libAddFirst: 'Добавить первый текст',
+      libTrunc: 'Показаны первые 200 из {n} — сузьте поиском.',
+      metaDesc: 'Своя библиотека текстов в DeepSeek Harness и тренировка памяти по лестнице Эббингауза: страница показывает, что пора повторять, вы вводите текст по памяти, а Recite оценивает совпадение, указывает пропущенные части и назначает следующее повторение.'
+    };
+
+    const DICTS = { zh: ZH, en: EN, ja: JA, fr: FR, es: ES, pt: PT, de: DE, ru: RU };
+
+    /* Server error strings are stable English keys; translate them at the edge. */
+    const ERROR_DICTS = {
+      zh: { errNotFound: '找不到这篇文章', errTitleContent: '标题和正文不能为空', errIdText: '缺少 id 或默写内容', errId: '缺少 id' },
+      en: { errNotFound: 'Article not found', errTitleContent: 'Title and text are required', errIdText: 'id and written text are required', errId: 'id is required' },
+      ja: { errNotFound: '文章が見つかりません', errTitleContent: 'タイトルと本文は必須です', errIdText: 'id と書き出し内容が必要です', errId: 'id が必要です' },
+      fr: { errNotFound: 'Texte introuvable', errTitleContent: 'Le titre et le texte sont requis', errIdText: 'id et texte requis', errId: 'id requis' },
+      es: { errNotFound: 'Texto no encontrado', errTitleContent: 'Se requieren título y texto', errIdText: 'Se requieren id y texto', errId: 'Se requiere id' },
+      pt: { errNotFound: 'Texto não encontrado', errTitleContent: 'Título e texto são obrigatórios', errIdText: 'id e texto são obrigatórios', errId: 'id é obrigatório' },
+      de: { errNotFound: 'Text nicht gefunden', errTitleContent: 'Titel und Text sind erforderlich', errIdText: 'id und Text sind erforderlich', errId: 'id ist erforderlich' },
+      ru: { errNotFound: 'Текст не найден', errTitleContent: 'Нужны название и текст', errIdText: 'Нужны id и текст', errId: 'Нужен id' }
+    };
+    Object.keys(ERROR_DICTS).forEach((id) => { if (DICTS[id]) Object.assign(DICTS[id], ERROR_DICTS[id]); });
+
+    const SERVER_ERRORS = {
+      'Article not found': 'errNotFound',
+      'title and content are required': 'errTitleContent',
+      'id and text are required': 'errIdText',
+      'id is required': 'errId'
     };
 
     let localeRef = null;
+    let themeRef = null;
+    let colorScheme = 'light';
     let navDue = 0;
     let navBadgeOn = true;
     let navRefresh = null;
-    function tr(key) {
-      const id = localeRef && localeRef.getLocale ? (localeRef.getLocale().id || 'zh') : 'zh';
-      const dict = String(id).toLowerCase().startsWith('en') ? EN : ZH;
-      return dict[key] != null ? dict[key] : (ZH[key] != null ? ZH[key] : key);
+    const runtimeListeners = new Set();
+
+    function notifyRuntime() {
+      runtimeListeners.forEach((fn) => {
+        try { fn(); } catch { /* one listener must not stop the rest */ }
+      });
+    }
+
+    function activeLocaleId() {
+      if (localeRef && localeRef.getLocale) {
+        try {
+          const snap = localeRef.getLocale();
+          if (snap && typeof snap === 'object') {
+            if (snap.active) return String(snap.active);
+            if (snap.id) return String(snap.id);
+          }
+        } catch { /* fall through to the browser language */ }
+      }
+      if (typeof navigator !== 'undefined' && navigator.language) return String(navigator.language);
+      return 'zh';
+    }
+
+    function dictFor(locale) {
+      const head = String(locale || '').toLowerCase().split(/[-_]/)[0];
+      return DICTS[head] || DICTS.en;
+    }
+
+    function tr(key, params) {
+      const dict = dictFor(activeLocaleId());
+      let out = dict[key] != null ? dict[key] : (DICTS.en[key] != null ? DICTS.en[key] : key);
+      if (params) {
+        out = String(out).replace(/\{(\w+)\}/g, (m, name) => (params[name] != null ? String(params[name]) : m));
+      }
+      return out;
+    }
+
+    function errorText(message) {
+      const key = SERVER_ERRORS[String(message || '')];
+      return key ? tr(key) : String(message || '');
+    }
+
+    /* Re-render mounted views when the host locale or theme changes. */
+    function useRuntimeSignal() {
+      const [, setRev] = useState(0);
+      useEffect(() => {
+        const fn = () => setRev((n) => n + 1);
+        runtimeListeners.add(fn);
+        return () => { runtimeListeners.delete(fn); };
+      }, []);
+      return colorScheme;
     }
 
     /* ------------------------------------------------------------------ *
      * Styles — host tokens, page layout
      * ------------------------------------------------------------------ */
     const CSS = `
-.rc-page{height:100%;overflow:auto;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#111);font-size:13px;line-height:1.55;}
+.rc-page{height:100%;overflow:auto;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#111);font-size:13px;line-height:1.55;color-scheme:inherit;}
 .rc-wrap{max-width:880px;margin:0 auto;padding:28px 32px 48px;}
-.rc-page-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px;}
+.rc-page-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px;margin-bottom:20px;}
 .rc-page-head h1{margin:0;font-size:18px;font-weight:600;line-height:1.3;}
 .rc-page-head p{margin:2px 0 0;font-size:12px;color:var(--dsw-alias-label-secondary,#888);}
 .rc-grow{flex:1;}
-.rc-tabs{display:flex;gap:20px;border-bottom:1px solid var(--dsw-alias-border-l1,#e8e8e8);margin-bottom:18px;}
+.rc-tabs{display:flex;flex-wrap:wrap;gap:4px 20px;border-bottom:1px solid var(--dsw-alias-border-l1,#e8e8e8);margin-bottom:18px;}
 .rc-tab{position:relative;border:0;background:transparent;color:var(--dsw-alias-label-secondary,#888);padding:0 0 10px;font:inherit;font-size:13px;cursor:pointer;}
 .rc-tab:hover{color:var(--dsw-alias-label-primary,#111);}
 .rc-tab.on{color:var(--dsw-alias-label-primary,#111);font-weight:500;}
-.rc-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--dsw-alias-brand-primary,#4a6bff);border-radius:2px;}
+.rc-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--dsw-alias-label-primary,#111);border-radius:2px;}
  .rc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
 .rc-tile{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:10px 12px;background:var(--dsw-alias-bg-layer-2,#fafafa);}
 .rc-tile b{display:block;font-size:20px;font-weight:600;line-height:1.2;}
@@ -213,17 +881,17 @@ window.__ModuleLoader__.load({
 .rc-h:first-child{margin-top:0;}
 .rc-h .n{font-weight:400;color:var(--dsw-alias-label-secondary,#999);}
 .rc-h .ln{flex:1;height:1px;background:var(--dsw-alias-border-l1,#eee);margin-left:4px;}
-.rc-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;margin-bottom:8px;background:var(--dsw-alias-bg-layer-1,#fff);}
+.rc-item{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:11px 12px;border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;margin-bottom:8px;background:var(--dsw-alias-bg-layer-1,#fff);}
 .rc-item.over{border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 40%,var(--dsw-alias-border-l1,#e8e8e8));}
-.rc-item .main{flex:1;min-width:0;}
+.rc-item .main{flex:1 1 240px;min-width:0;}
 .rc-item .main b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.rc-item .main span{display:block;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-top:1px;}
+.rc-item .main span{display:block;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-top:1px;overflow-wrap:anywhere;}
 .rc-pill{font-size:11px;line-height:1;padding:4px 8px;border-radius:6px;background:var(--dsw-alias-bg-layer-2,#f3f3f3);color:var(--dsw-alias-label-secondary,#777);white-space:nowrap;}
 .rc-pill.bad{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent);color:var(--dsw-alias-state-error-primary,#e5484d);}
-.rc-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--dsw-alias-border-l1,#e0e0e0);background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,#111);border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;}
+.rc-btn{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:1px solid var(--dsw-alias-border-l1,#e0e0e0);background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,#111);border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .rc-btn:hover{background:var(--dsw-alias-bg-layer-2,#f7f7f7);}
-.rc-btn.primary{background:var(--dsw-alias-brand-primary,#4a6bff);border-color:transparent;color:#fff;}
-.rc-btn.primary:hover{filter:brightness(1.06);}
+.rc-btn.primary{background:var(--dsw-alias-brand-primary,#151517);border-color:transparent;color:var(--dsw-alias-bg-base,#fff);}
+.rc-btn.primary:hover{opacity:.88;}
 .rc-btn.ghost{border-color:transparent;background:transparent;}
 .rc-btn.ghost:hover{background:var(--dsw-alias-bg-layer-2,#f3f3f3);}
 .rc-btn.danger{border-color:transparent;background:transparent;color:var(--dsw-alias-state-error-primary,#e5484d);}
@@ -239,18 +907,18 @@ window.__ModuleLoader__.load({
 .rc-field{margin-bottom:10px;}
 .rc-field label{display:block;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-bottom:4px;}
 .rc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
-.rc-muted{color:var(--dsw-alias-label-secondary,#888);font-size:11.5px;}
+.rc-muted{color:var(--dsw-alias-label-secondary,#888);font-size:11.5px;overflow-wrap:anywhere;}
 .rc-practice-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
-.rc-practice-head b{font-size:14px;font-weight:600;}
+.rc-practice-head b{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .rc-timer{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--dsw-alias-label-secondary,#888);border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:6px;padding:2px 8px;}
 .rc-write{min-height:340px;}
-.rc-foot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);}
-.rc-score{display:flex;align-items:center;gap:18px;padding:14px 16px;border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;margin-bottom:14px;}
+.rc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);}
+.rc-score{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:14px 16px;border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;margin-bottom:14px;}
 .rc-score .num{font-size:38px;font-weight:650;line-height:1;font-variant-numeric:tabular-nums;}
 .rc-score .num i{font-style:normal;font-size:14px;font-weight:400;color:var(--dsw-alias-label-secondary,#888);margin-left:2px;}
 .rc-score .meta{flex:1;min-width:0;}
-.rc-score .meta b{font-size:14px;font-weight:600;}
-.rc-score .meta span{display:block;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);}
+.rc-score .meta b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rc-score .meta span{display:block;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);overflow-wrap:anywhere;}
 .rc-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;margin-bottom:14px;}
 .rc-metric .top{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-bottom:3px;}
 .rc-metric .top b{color:var(--dsw-alias-label-primary,#111);font-weight:500;font-variant-numeric:tabular-nums;}
@@ -258,26 +926,28 @@ window.__ModuleLoader__.load({
 .rc-track i{display:block;height:100%;border-radius:99px;background:var(--dsw-alias-brand-primary,#4a6bff);}
 .rc-track i.ok{background:var(--dsw-alias-state-success-primary,#2ea043);}
 .rc-track i.low{background:var(--dsw-alias-state-error-primary,#e5484d);}
-.rc-note{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:12.5px;background:var(--dsw-alias-bg-layer-2,#fafafa);}
-.rc-miss{border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12.5px;background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#f5a524) 8%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary,#f5a524) 20%,transparent);display:flex;gap:10px;}
+.rc-note{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:12.5px;background:var(--dsw-alias-bg-layer-2,#fafafa);overflow-wrap:anywhere;}
+.rc-miss{border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12.5px;background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#f5a524) 8%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary,#f5a524) 20%,transparent);display:flex;align-items:flex-start;gap:10px;}
+.rc-miss span{min-width:0;overflow-wrap:anywhere;}
 .rc-miss .sim{margin-left:auto;color:var(--dsw-alias-label-secondary,#888);font-size:11.5px;white-space:nowrap;}
 .rc-diff{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .rc-pane{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:8px;overflow:hidden;background:var(--dsw-alias-bg-layer-1,#fff);}
 .rc-pane .ph{padding:6px 10px;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);border-bottom:1px solid var(--dsw-alias-border-l1,#eee);background:var(--dsw-alias-bg-layer-2,#fafafa);}
-.rc-pane .bx{padding:10px;max-height:240px;overflow:auto;white-space:pre-wrap;line-height:1.85;font-size:12.5px;}
+.rc-pane .bx{padding:10px;max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;font-size:12.5px;}
 .rc-del{color:var(--dsw-alias-state-error-primary,#e5484d);background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 14%,transparent);border-radius:3px;text-decoration:line-through;}
 .rc-ins{color:var(--dsw-alias-state-success-primary,#2ea043);background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#2ea043) 14%,transparent);border-radius:3px;}
+.rc-tablewrap{width:100%;overflow-x:auto;}
 .rc-table{width:100%;border-collapse:collapse;font-size:12.5px;}
 .rc-table th{text-align:left;font-weight:500;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1,#e8e8e8);}
-.rc-table td{padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1,#f0f0f0);}
+.rc-table td{padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1,#f0f0f0);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .rc-setting{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:12px 14px;margin-bottom:10px;}
-.rc-setting b{display:block;font-size:13px;font-weight:600;margin-bottom:2px;}
-.rc-setting .h{font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-bottom:8px;}
-.rc-check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;}
+.rc-setting b{display:block;font-size:13px;font-weight:600;margin-bottom:2px;overflow-wrap:anywhere;}
+.rc-setting .h{font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-bottom:8px;overflow-wrap:anywhere;}
+.rc-check{display:inline-flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.5;}
 .rc-err{margin-bottom:12px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 10%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 26%,transparent);color:var(--dsw-alias-state-error-primary,#b42318);font-size:12.5px;}
 .rc-ok{margin-bottom:12px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#2ea043) 10%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-success-primary,#2ea043) 26%,transparent);color:var(--dsw-alias-state-success-primary,#1a7f37);font-size:12.5px;}
 .rc-navicon{position:relative;display:inline-flex;align-items:center;justify-content:center;color:currentColor;}
-.rc-count{position:absolute;top:-6px;right:-6px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--dsw-alias-state-error-primary,#e5484d);color:#fff;font-size:9.5px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px var(--dsw-alias-bg-layer-1,#fff);}
+.rc-count{position:absolute;top:-6px;right:-6px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--dsw-alias-state-error-primary,#e5484d);color:var(--dsw-alias-bg-base,#fff);font-size:9.5px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px var(--dsw-alias-bg-layer-1,#fff);}
 .rc-dot{position:absolute;right:0;bottom:0;width:5px;height:5px;border-radius:50%;background:var(--dsw-alias-state-error-primary,#e5484d);}
 @media (max-width:760px){.rc-page .rc-wrap{padding:20px 16px 40px}.rc-grid{grid-template-columns:1fr 1fr}.rc-diff{grid-template-columns:1fr}.rc-metrics{grid-template-columns:1fr}}
 `;
@@ -296,7 +966,7 @@ window.__ModuleLoader__.load({
       const res = await fetch('/recite/api/' + route, init);
       let data = null;
       try { data = await res.json(); } catch { data = null; }
-      if (!res.ok) throw new Error((data && data.error) || ('HTTP ' + res.status));
+      if (!res.ok) throw new Error(errorText(data && data.error) || ('HTTP ' + res.status));
       return data;
     }
 
@@ -347,12 +1017,12 @@ window.__ModuleLoader__.load({
     }
 
     function gradeText(score) {
-      if (score >= 99) return '过目成诵';
-      if (score >= 95) return '非常扎实';
-      if (score >= 85) return '基本掌握';
-      if (score >= 70) return '及格线';
-      if (score >= 55) return '记忆模糊';
-      return '几乎没记住';
+      if (score >= 99) return tr('gradePerfect');
+      if (score >= 95) return tr('gradeStrong');
+      if (score >= 85) return tr('gradeGood');
+      if (score >= 70) return tr('gradePass');
+      if (score >= 55) return tr('gradeVague');
+      return tr('gradeBlank');
     }
 
     /* ------------------------------------------------------------------ *
@@ -377,6 +1047,7 @@ window.__ModuleLoader__.load({
      * Page
      * ------------------------------------------------------------------ */
     function Page() {
+      useRuntimeSignal();
       const [tab, setTab] = useState('today');
       const [data, setData] = useState(null);
       const [err, setErr] = useState('');
@@ -500,8 +1171,8 @@ window.__ModuleLoader__.load({
             metric(tr('metricSentence'), report.metrics.sentRecall),
             metric(tr('metricClause'), report.metrics.clauseRecall)),
           h('div', { className: 'rc-note' },
-            h('b', null, tr('nextReview') + '：'),
-            dueText(report.schedule.dueAt) + '（' + nextActionText(report.schedule) + '）'),
+            h('b', null, tr('nextReview') + tr('colon')),
+            dueText(report.schedule.dueAt) + ' (' + nextActionText(report.schedule) + ')'),
           miss.length
             ? h('div', null,
               h('div', { className: 'rc-h' }, h('span', null, tr('missed')), h('span', { className: 'n' }, miss.length), h('span', { className: 'ln' })),
@@ -523,7 +1194,7 @@ window.__ModuleLoader__.load({
             h('button', { className: 'rc-btn primary', type: 'button', onClick: () => startRecall(report.article.id) }, tr('again'))));
       } else if (tab === 'today') {
         body = !data
-          ? h('div', { className: 'rc-muted' }, err ? tr('loadFailed') + '：' + err : tr('loading'))
+          ? h('div', { className: 'rc-muted' }, err ? tr('loadFailed') + tr('colon') + err : tr('loading'))
           : renderToday(data, startRecall);
       } else if (tab === 'library') {
         body = h(Library, { data, onChanged: load, onStart: startRecall });
@@ -587,10 +1258,11 @@ window.__ModuleLoader__.load({
     }
 
     function nextActionText(schedule) {
-      if (schedule.action === 'up') return '升到第 ' + (schedule.stage + 1) + ' 档';
-      if (schedule.action === 'stay') return '留在第 ' + (schedule.stage + 1) + ' 档';
-      if (schedule.action === 'shrink') return '退到第 ' + (schedule.stage + 1) + ' 档';
-      return '回到第 1 档，6 小时后再来';
+      const rung = schedule.stage + 1;
+      if (schedule.action === 'up') return tr('actionUp', { n: rung });
+      if (schedule.action === 'stay') return tr('actionStay', { n: rung });
+      if (schedule.action === 'shrink') return tr('actionShrink', { n: rung });
+      return tr('actionReset');
     }
 
     function renderToday(data, startRecall) {
@@ -613,7 +1285,7 @@ window.__ModuleLoader__.load({
             h('button', { className: 'rc-btn primary', type: 'button', onClick: () => startRecall(a.id) }, tr('start'))))
            : h('div', { className: 'rc-empty' }, tr('dueEmpty')),
         due.length > 50
-          ? h('div', { className: 'rc-muted', style: { marginTop: '6px' } }, '还有 ' + (due.length - 50) + ' 篇到期')
+          ? h('div', { className: 'rc-muted', style: { marginTop: '6px' } }, tr('moreDue', { n: due.length - 50 }))
           : null,
         upcoming.length
           ? h('div', null,
@@ -625,7 +1297,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'rc-pill' }, dueText(a.dueAt)),
               h('button', { className: 'rc-btn', type: 'button', onClick: () => startRecall(a.id) }, tr('recall')))),
             upcoming.length > 30
-              ? h('div', { className: 'rc-muted', style: { marginTop: '6px' } }, '还有 ' + (upcoming.length - 30) + ' 篇')
+              ? h('div', { className: 'rc-muted', style: { marginTop: '6px' } }, tr('moreUpcoming', { n: upcoming.length - 30 }))
               : null)
           : null);
     }
@@ -712,10 +1384,10 @@ window.__ModuleLoader__.load({
                 h('button', { className: 'rc-btn danger', type: 'button', onClick: () => remove(a) }, tr('deleteConfirm')))
               : h('button', { className: 'rc-btn danger', type: 'button', onClick: () => setConfirmId(a.id) }, tr('delete'))))
           : h('div', { className: 'rc-empty' },
-            h('div', null, '文章库还是空的。'),
-            h('div', { style: { marginTop: '12px' } }, h('button', { className: 'rc-btn primary', type: 'button', onClick: beginAdd }, '添加第一篇'))),
+            h('div', null, tr('libEmpty')),
+            h('div', { style: { marginTop: '12px' } }, h('button', { className: 'rc-btn primary', type: 'button', onClick: beginAdd }, tr('libAddFirst')))),
         filtered.length > 200
-          ? h('div', { className: 'rc-muted', style: { marginTop: '8px' } }, '共 ' + filtered.length + ' 篇，先显示前 200 篇，用搜索缩小范围。')
+          ? h('div', { className: 'rc-muted', style: { marginTop: '8px' } }, tr('libTrunc', { n: filtered.length }))
           : null);
     }
 
@@ -727,42 +1399,46 @@ window.__ModuleLoader__.load({
       useEffect(() => { api('history?limit=60').then((d) => setRows(d.sessions || [])).catch(() => setRows([])); }, []);
       if (!rows) return h('div', { className: 'rc-muted' }, tr('loading'));
       if (!rows.length) return h('div', { className: 'rc-empty' }, tr('historyEmpty'));
-      return h('table', { className: 'rc-table' },
-        h('thead', null, h('tr', null,
-          h('th', null, tr('time')), h('th', null, tr('articleName')), h('th', null, tr('score')),
-          h('th', null, tr('duration')), h('th', null, tr('rung')))),
-        h('tbody', null, rows.map((s) => h('tr', { key: s.id },
-          h('td', { className: 'rc-muted' }, fmtDate(s.at)),
-          h('td', null, s.title),
-          s.skipped
-            ? h('td', null, h('span', { className: 'rc-pill' }, tr('skipped')))
-            : h('td', { style: { color: scoreColor(s.score), fontWeight: 500 } }, s.score + '%'),
-          h('td', { className: 'rc-muted' }, fmtClock(s.elapsedSec)),
-          h('td', { className: 'rc-muted' }, (s.stageBefore + 1) + ' → ' + (s.stageAfter + 1))))));
+      return h('div', { className: 'rc-tablewrap' },
+        h('table', { className: 'rc-table' },
+          h('thead', null, h('tr', null,
+            h('th', null, tr('time')), h('th', null, tr('articleName')), h('th', null, tr('score')),
+            h('th', null, tr('duration')), h('th', null, tr('rung')))),
+          h('tbody', null, rows.map((s) => h('tr', { key: s.id },
+            h('td', { className: 'rc-muted' }, fmtDate(s.at)),
+            h('td', null, s.title),
+            s.skipped
+              ? h('td', null, h('span', { className: 'rc-pill' }, tr('skipped')))
+              : h('td', { style: { color: scoreColor(s.score), fontWeight: 500 } }, s.score + '%'),
+            h('td', { className: 'rc-muted' }, fmtClock(s.elapsedSec)),
+            h('td', { className: 'rc-muted' }, (s.stageBefore + 1) + ' → ' + (s.stageAfter + 1)))))));
     }
 
     /* ------------------------------------------------------------------ *
      * Settings
      * ------------------------------------------------------------------ */
     function Settings(props) {
-      const st = (props.data && props.data.settings) || { intervals: [1], dailyGoal: 2, strictPunct: false };
+      const st = (props.data && props.data.settings) || { intervals: [1], strictPunct: false };
       const [intervals, setIntervals] = useState((st.intervals || []).join(', '));
       const [strict, setStrict] = useState(!!st.strictPunct);
       const [badge, setBadge] = useState(st.showBadge !== false);
       const [saved, setSaved] = useState(false);
+      const [err, setErr] = useState('');
 
       const save = async () => {
         try {
           await api('settings', { intervals, strictPunct: strict, showBadge: badge });
           setSaved(true);
+          setErr('');
           setTimeout(() => setSaved(false), 1500);
           props.refresh();
         } catch (e) {
-          window.alert(String(e.message || e));
+          setErr(String(e.message || e));
         }
       };
 
       return h('div', { style: { maxWidth: '560px' } },
+        err ? h('div', { className: 'rc-err' }, err) : null,
         h('div', { className: 'rc-setting' },
           h('b', null, tr('intervals')),
           h('div', { className: 'h' }, tr('intervalsHint')),
@@ -783,13 +1459,14 @@ window.__ModuleLoader__.load({
           h('button', { className: 'rc-btn primary', type: 'button', onClick: save }, tr('saveSettings')),
           saved ? h('span', { className: 'rc-muted' }, tr('saved')) : null),
         h('div', { className: 'rc-muted', style: { marginTop: '16px', wordBreak: 'break-all' } },
-          tr('statePath') + '：' + ((props.data && props.data.statePath) || '—')));
+          tr('statePath') + tr('colon') + ((props.data && props.data.statePath) || '—')));
     }
 
     /* ------------------------------------------------------------------ *
      * Client plugin
      * ------------------------------------------------------------------ */
     return {
+      locales: DICTS,
       inject: ['slots'],
       apply(ctx) {
         const styles = stylesBuiltin || ctx.get('styles');
@@ -798,13 +1475,32 @@ window.__ModuleLoader__.load({
         }
 
         localeRef = ctx.get('locale') || null;
+        themeRef = ctx.get('theme') || null;
         ctxLayout = ctx.get('layout') || null;
         try {
-          if (localeRef && localeRef.register) {
-            localeRef.register('recite', 'zh', ZH);
-            localeRef.register('recite', 'en', EN);
+          if (themeRef && themeRef.getTheme) {
+            const snap = themeRef.getTheme();
+            if (snap && snap.active && snap.active.colorScheme) colorScheme = snap.active.colorScheme;
           }
-        } catch { /* local dictionary remains */ }
+        } catch { /* keep the light default */ }
+        if (localeRef && localeRef.register) {
+          Object.keys(DICTS).forEach((id) => {
+            try { localeRef.register('recite', id, DICTS[id]); } catch { /* one bad locale must not stop the rest */ }
+          });
+        }
+        if (typeof ctx.on === 'function') {
+          ctx.effect(() => {
+            const offLocale = ctx.on('locale/change', notifyRuntime);
+            const offTheme = ctx.on('theme/change', (snap) => {
+              if (snap && snap.active && snap.active.colorScheme) colorScheme = snap.active.colorScheme;
+              notifyRuntime();
+            });
+            return () => {
+              if (typeof offLocale === 'function') offLocale();
+              if (typeof offTheme === 'function') offTheme();
+            };
+          }, 'recite:runtime-signals');
+        }
 
         // The sidebar resolves its row label from this registration, so the due
         // count rides in the label ("Recite · 3") and updates by re-registering.

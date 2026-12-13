@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Recite",
+    "description": "Sua biblioteca de textos no DeepSeek Harness e revisão com uma escala de Ebbinghaus: a página lista o que está pendente, você digita o texto de memória e o Recite pontua a similaridade, aponta as orações perdidas e agenda a próxima revisão.",
+    "detail": "docs/DETAIL.md"
+  }
+}

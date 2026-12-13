@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Recite",
+    "description": "Biblioteca de textos propia en DeepSeek Harness y repaso con una escala de Ebbinghaus: la página muestra lo pendiente, escribes el texto de memoria y Recite puntúa la coincidencia, señala las cláusulas omitidas y programa el próximo repaso.",
+    "detail": "docs/DETAIL.md"
+  }
+}

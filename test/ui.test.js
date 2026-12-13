@@ -52,12 +52,33 @@ async function waitFor(fn, ms = 3000) {
   return false;
 }
 
-async function makeWorld(seed) {
+async function makeWorld(seed, options = {}) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'recite-ui-'));
   const store = new Store(path.join(dir, 'state.json'));
   await store.write(defaults());
   const api = createApi({ store, statePath: path.join(dir, 'state.json') });
   if (seed) await seed(api, store);
+
+  const listeners = new Map();
+  const locale = {
+    active: options.locale || 'zh',
+    dicts: {},
+    register(ns, id, dict) { this.dicts[id] = dict; },
+    getLocale() { return { active: this.active, locales: [{ id: 'zh' }, { id: 'en' }], revision: 0 }; }
+  };
+  const theme = {
+    scheme: options.scheme || 'light',
+    getTheme() {
+      return {
+        preference: this.scheme,
+        active: { id: this.scheme, colorScheme: this.scheme },
+        themes: [],
+        fontSizes: {},
+        fontFamilies: {},
+        revision: 0
+      };
+    }
+  };
 
   let definition = null;
   window.__ModuleLoader__ = { load(def) { definition = def; } };
@@ -96,12 +117,18 @@ async function makeWorld(seed) {
   const navLabels = [];
   const ctx = {
     get(name) {
-      if (name === 'locale') return null;
+      if (name === 'locale') return locale;
+      if (name === 'theme') return theme;
       if (name === 'styles') return null;
       if (name === 'layout') return { selectPanel: (id) => panels.push(id) };
       return null;
     },
     effect(fn) { const d = fn(); return typeof d === 'function' ? d : () => {}; },
+    on(name, fn) {
+      if (!listeners.has(name)) listeners.set(name, new Set());
+      listeners.get(name).add(fn);
+      return () => { listeners.get(name).delete(fn); };
+    },
     slots: {
       inject(name, cb) { cb(); },
       register(def, Comp) {
@@ -118,10 +145,15 @@ async function makeWorld(seed) {
   assert.ok(pageReg && navReg, 'main page and sidebar icon registered');
 
   return {
-    store, api, panels, navLabels,
+    store, api, panels, navLabels, locale, theme, plugin,
     Page: pageReg.Comp,
     NavIcon: navReg.Comp,
-    setFail(value) { failMode = value; }
+    setFail(value) { failMode = value; },
+    setLocale(id) {
+      locale.active = id;
+      const snap = locale.getLocale();
+      (listeners.get('locale/change') || []).forEach((fn) => fn(snap));
+    }
   };
 }
 
@@ -335,5 +367,60 @@ test('A failing API surfaces an error banner', async () => {
   const { container, unmount } = mount(world, world.Page);
   assert.ok(await waitFor(() => container.querySelector('.rc-err')), 'error banner appears');
   assert.ok(container.textContent.includes('读取数据失败'));
+  unmount();
+});
+
+test('All eight locale dictionaries carry the same keys and placeholders', async () => {
+  const world = await makeWorld();
+  const locales = world.plugin.locales;
+  const ids = Object.keys(locales).sort();
+  assert.deepEqual(ids, ['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'zh']);
+  const baseKeys = Object.keys(locales.zh).sort();
+  for (const id of ids) {
+    assert.deepEqual(Object.keys(locales[id]).sort(), baseKeys, 'keys of ' + id);
+    for (const key of baseKeys) {
+      const placeholders = (value) => (String(value).match(/\{\w+\}/g) || []).sort().join(',');
+      assert.equal(placeholders(locales[id][key]), placeholders(locales.zh[key]), id + ' placeholder ' + key);
+    }
+    assert.equal(world.locale.dicts[id], locales[id], 'dictionary registered with the locale service: ' + id);
+  }
+});
+
+test('The UI follows the host locale, including a live switch', async () => {
+  const world = await makeWorld(null, { locale: 'en' });
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => container.textContent.includes('Done today')), 'English tiles render');
+  assert.ok(container.textContent.includes('Due now'));
+  assert.ok(buttonByText(container, 'Library'));
+
+  world.setLocale('de');
+  assert.ok(await waitFor(() => container.textContent.includes('Heute erledigt')), 'switches to German live');
+  assert.ok(buttonByText(container, 'Bibliothek'));
+
+  world.setLocale('zh');
+  assert.ok(await waitFor(() => container.textContent.includes('今日已默写')), 'switches back to Chinese');
+  unmount();
+});
+
+test('A failing settings save is reported inline', async () => {
+  const world = await makeWorld();
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '设置'));
+  assert.ok(await waitFor(() => buttonByText(container, '保存设置')));
+  world.setFail(true);
+  click(buttonByText(container, '保存设置'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-err')), 'inline error appears');
+  unmount();
+});
+
+test('A very long title renders without breaking the row', async () => {
+  const long = 'W'.repeat(190);
+  const world = await makeWorld(async (api) => {
+    await api.handle({ method: 'POST', path: 'add', body: { title: long, content: TEXT } });
+  });
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '文章库'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-item .main b')), 'row renders');
+  assert.equal(container.querySelector('.rc-item .main b').textContent, long);
   unmount();
 });

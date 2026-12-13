@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Recite",
+    "description": "Textsammlung in DeepSeek Harness anlegen und das Erinnern auf einer Ebbinghaus-Leiter üben: Die Seite zeigt, was fällig ist, der Text wird aus dem Gedächtnis eingegeben, und Recite bewertet die Passung, benennt fehlende Teilsätze und plant die nächste Wiederholung.",
+    "detail": "docs/DETAIL.md"
+  }
+}

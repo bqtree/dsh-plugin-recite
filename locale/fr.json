@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Recite",
+    "description": "Votre bibliothèque de textes dans DeepSeek Harness, avec un entraînement du rappel sur une échelle d'Ebbinghaus : la page liste ce qui est à réviser, vous tapez le texte de mémoire et Recite évalue la correspondance, nomme les propositions manquées et planifie la prochaine révision.",
+    "detail": "docs/DETAIL.md"
+  }
+}
