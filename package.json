@@ -15,8 +15,21 @@
     "dsh-plugin",
     "deepseek-harness",
     "spaced-repetition",
+    "ebbinghaus",
     "recall",
-    "memorization"
+    "memorization",
+    "memorize",
+    "flashcards",
+    "dictation",
+    "study",
+    "learning",
+    "考研",
+    "记忆曲线",
+    "记忆",
+    "学习",
+    "默写",
+    "背诵",
+    "艾宾浩斯"
   ],
   "engines": {
     "node": ">=22.19",

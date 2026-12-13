@@ -34,6 +34,16 @@ dsh plugin add dsh-plugin-recite
 
 Or install this folder as a local bundle from **Plugins → Add plugin → local directory**. Requires DSH `^0.3.0-rc.1` and Node `>=22.19`.
 
+## Find it in Discover
+
+DSH Discover searches plugin indexes, not npm. The repository ships `market/index.json` (format 1, Chinese and English titles, labels such as 记忆曲线 / 记忆 / 学习 / 默写 / 考研); host it at a public HTTPS address and add that address in **Discover → Add source**. When this repository is public, the address is:
+
+```text
+https://raw.githubusercontent.com/bqtree/dsh-plugin-recite/main/market/index.json
+```
+
+Then search 记忆曲线, 记忆, 学习, 默写 or spaced repetition. The same terms are npm keywords, so npm search finds the package once it is published.
+
 ## Scoring and scheduling
 
 | Component | Weight | Method |
