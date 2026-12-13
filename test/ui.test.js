@@ -213,6 +213,26 @@ test('Recall flow: start, write, submit, report', async () => {
   unmount();
 });
 
+test('Practice previews the text and the skip button marks it known', async () => {
+  const world = await makeWorld();
+  await seedDue(world);
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(container, '开始默写')));
+  click(buttonByText(container, '开始默写'));
+  assert.ok(await waitFor(() => container.querySelector('textarea.rc-write')));
+  const placeholder = container.querySelector('textarea.rc-write').getAttribute('placeholder');
+  assert.ok(String(placeholder).startsWith('庆历四年春'), 'placeholder previews the article: ' + placeholder);
+  assert.ok(buttonByText(container, '我已熟记'), 'skip button exists');
+
+  click(buttonByText(container, '我已熟记'));
+  assert.ok(await waitFor(() => !container.querySelector('textarea.rc-write')), 'practice closes');
+  assert.ok(await waitFor(() => container.textContent.includes('已标记熟记')), 'notice shown');
+  const history = await world.api.handle({ method: 'GET', path: 'history' });
+  assert.equal(history.body.sessions[0].skipped, true);
+  assert.ok(await waitFor(() => world.navLabels[world.navLabels.length - 1] === 'Recite'), 'badge cleared');
+  unmount();
+});
+
 test('Library: add, edit and delete an article', async () => {
   const world = await makeWorld();
   const { container, unmount } = mount(world, world.Page);

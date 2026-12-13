@@ -10,6 +10,7 @@ Recall practice for DeepSeek Harness (DSH). Keep a personal article library, wri
 - **Ebbinghaus ladder** — default `1 / 2 / 4 / 7 / 15 / 30 / 60 / 120` days, configurable.
   Score ≥ 90 moves up a rung, 70–89 stays, 50–69 steps back with half the interval, < 50 restarts in 6 hours.
 - **Recall report** — fit score 0–100 and four dimensions: character F1 (40%), word F1 (22%), sentence recall (18%), clause coverage (20%); plus the missed clauses, added sentences and a word-level diff.
+- **Skip the check** — 「我已熟记」 marks the attempt as memorised, moves up a rung and records it as a skipped attempt (excluded from the fit average).
 - **History** — every attempt with its score, duration and rung change.
 - **Agent tools** — the model can create articles, list what is due, and grade a recall it was given.
 

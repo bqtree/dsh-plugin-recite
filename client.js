@@ -38,6 +38,10 @@ window.__ModuleLoader__.load({
       statAvg: '平均拟合度',
       start: '开始默写',
       cancel: '放弃',
+      skip: '我已熟记',
+      skipConfirm: '标记为已熟记？会跳过一次检查，档位直接进到下一级。',
+      skipped: '熟记',
+      skippedNote: '已标记熟记',
       submit: '提交检查',
       practiceHint: '凭记忆默写全文，标点和空格不计入差异。',
       needText: '先写点内容再提交',
@@ -114,6 +118,10 @@ window.__ModuleLoader__.load({
       statAvg: 'Avg fit',
       start: 'Recall',
       cancel: 'Discard',
+      skip: 'I know it',
+      skipConfirm: 'Mark as memorised? This skips the check and moves up a rung.',
+      skipped: 'Known',
+      skippedNote: 'Marked as memorised',
       submit: 'Check',
       practiceHint: 'Write the text from memory; punctuation and spacing are ignored.',
       needText: 'Write something first',
@@ -265,6 +273,7 @@ window.__ModuleLoader__.load({
 .rc-setting .h{font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-bottom:8px;}
 .rc-check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;}
 .rc-err{margin-bottom:12px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 10%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 26%,transparent);color:var(--dsw-alias-state-error-primary,#b42318);font-size:12.5px;}
+.rc-ok{margin-bottom:12px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#2ea043) 10%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-success-primary,#2ea043) 26%,transparent);color:var(--dsw-alias-state-success-primary,#1a7f37);font-size:12.5px;}
 .rc-navicon{position:relative;display:inline-flex;align-items:center;justify-content:center;color:currentColor;}
 .rc-count{position:absolute;top:-6px;right:-6px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--dsw-alias-state-error-primary,#e5484d);color:#fff;font-size:9.5px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px var(--dsw-alias-bg-layer-1,#fff);}
 .rc-dot{position:absolute;right:0;bottom:0;width:5px;height:5px;border-radius:50%;background:var(--dsw-alias-state-error-primary,#e5484d);}
@@ -353,6 +362,7 @@ window.__ModuleLoader__.load({
       const [tab, setTab] = useState('today');
       const [data, setData] = useState(null);
       const [err, setErr] = useState('');
+      const [notice, setNotice] = useState('');
       const [practice, setPractice] = useState(null);
       const [report, setReport] = useState(null);
       const [text, setText] = useState('');
@@ -382,8 +392,9 @@ window.__ModuleLoader__.load({
         try {
           const d = await api('article?id=' + encodeURIComponent(id));
           setReport(null);
-          setPractice({ id: d.article.id, title: d.article.title, meta: d.article });
+          setPractice({ id: d.article.id, title: d.article.title, meta: d.article, content: d.content });
           setText('');
+          setNotice('');
           setStartedAt(Date.now());
           setNow(Date.now());
           setTimeout(() => areaRef.current && areaRef.current.focus(), 40);
@@ -409,8 +420,27 @@ window.__ModuleLoader__.load({
         }
       };
 
+      const skip = async () => {
+        if (!window.confirm(tr('skipConfirm'))) return;
+        try {
+          const r = await api('skip', {
+            id: practice.id,
+            durationSec: Math.round((Date.now() - startedAt) / 1000)
+          });
+          setPractice(null);
+          setText('');
+          setErr('');
+          setNotice(tr('skippedNote') + ' · ' + tr('nextReview') + ' ' + dueText(r.schedule.dueAt));
+          load();
+        } catch (e) {
+          setErr(String(e.message || e));
+        }
+      };
+
       let body;
       if (practice) {
+        const core = Array.from(String(practice.content || '').replace(/\s+/g, ''));
+        const placeholder = core.length > 12 ? core.slice(0, 12).join('') + '…' : tr('yourText') + '…';
         body = h('div', null,
           h('div', { className: 'rc-practice-head' },
             h('button', { className: 'rc-iconbtn', title: tr('done'), onClick: () => { setPractice(null); setText(''); setErr(''); } }, '←'),
@@ -421,13 +451,14 @@ window.__ModuleLoader__.load({
             className: 'rc-textarea rc-write',
             ref: areaRef,
             value: text,
-            placeholder: tr('yourText') + '…',
+            placeholder,
             onChange: (e) => setText(e.target.value)
           }),
           h('div', { className: 'rc-foot' },
             h('span', null, tr('written') + ' ' + Array.from(text.replace(/\s+/g, '')).length + ' ' + tr('chars')),
             h('span', { className: 'rc-grow' }),
             h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => { setPractice(null); setText(''); } }, tr('cancel')),
+            h('button', { className: 'rc-btn', type: 'button', onClick: skip }, tr('skip')),
             h('button', { className: 'rc-btn primary', type: 'button', onClick: submit, disabled: !text.trim() }, tr('submit'))));
       } else if (report) {
         const miss = report.missingClauses || [];
@@ -498,9 +529,10 @@ window.__ModuleLoader__.load({
                 key: id,
                 type: 'button',
                 className: 'rc-tab' + (tab === id && !busy ? ' on' : ''),
-                onClick: () => { setTab(id); setPractice(null); setReport(null); setErr(''); }
+                onClick: () => { setTab(id); setPractice(null); setReport(null); setErr(''); setNotice(''); }
               }, label))),
             err ? h('div', { className: 'rc-err' }, err) : null,
+            notice ? h('div', { className: 'rc-ok' }, notice) : null,
             body)));
     }
 
@@ -672,7 +704,9 @@ window.__ModuleLoader__.load({
         h('tbody', null, rows.map((s) => h('tr', { key: s.id },
           h('td', { className: 'rc-muted' }, fmtDate(s.at)),
           h('td', null, s.title),
-          h('td', { style: { color: scoreColor(s.score), fontWeight: 500 } }, s.score + '%'),
+          s.skipped
+            ? h('td', null, h('span', { className: 'rc-pill' }, tr('skipped')))
+            : h('td', { style: { color: scoreColor(s.score), fontWeight: 500 } }, s.score + '%'),
           h('td', { className: 'rc-muted' }, fmtClock(s.elapsedSec)),
           h('td', { className: 'rc-muted' }, (s.stageBefore + 1) + ' → ' + (s.stageAfter + 1))))));
     }

@@ -102,6 +102,24 @@ test('check validates required fields', async () => {
   assert.equal(r2.status, 400);
 });
 
+test('POST skip marks an article as memorised without a check', async () => {
+  const { api } = await setup();
+  const added = await api.handle({ method: 'POST', path: 'add', body: { title: 'T', content: TEXT } });
+  const id = added.body.article.id;
+  const r = await api.handle({ method: 'POST', path: 'skip', body: { id, durationSec: 4 } });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.schedule.action, 'up');
+  assert.equal(r.body.schedule.stage, 1);
+
+  const history = await api.handle({ method: 'GET', path: 'history' });
+  assert.equal(history.body.sessions[0].skipped, true);
+  assert.equal(history.body.sessions[0].score, 100);
+
+  const state = await api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles[0].lastScore, 100);
+  assert.equal(state.body.stats.avg, null, 'skipped attempts do not move the fit average');
+});
+
 test('POST settings normalizes intervals and clamps the goal', async () => {
   const { api } = await setup();
   const r = await api.handle({ method: 'POST', path: 'settings', body: { intervals: '3, 1, 7', dailyGoal: 99, strictPunct: true, showBadge: false } });
