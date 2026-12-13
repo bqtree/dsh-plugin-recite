@@ -39,9 +39,12 @@ window.__ModuleLoader__.load({
       start: '开始默写',
       cancel: '放弃',
       skip: '我已熟记',
-      skipConfirm: '标记为已熟记？会跳过一次检查，档位直接进到下一级。',
+      skipAsk: '标记为熟记？会跳过一次检查，直接进到下一档。',
+      skipConfirmBtn: '确认熟记',
       skipped: '熟记',
       skippedNote: '已标记熟记',
+      deleteAsk: '删除这篇文章？历史记录会保留。',
+      deleteConfirm: '确认删除',
       submit: '提交检查',
       practiceHint: '凭记忆默写全文，标点和空格不计入差异。',
       needText: '先写点内容再提交',
@@ -119,9 +122,12 @@ window.__ModuleLoader__.load({
       start: 'Recall',
       cancel: 'Discard',
       skip: 'I know it',
-      skipConfirm: 'Mark as memorised? This skips the check and moves up a rung.',
+      skipAsk: 'Mark as memorised? This skips the check and moves up a rung.',
+      skipConfirmBtn: 'Mark memorised',
       skipped: 'Known',
       skippedNote: 'Marked as memorised',
+      deleteAsk: 'Delete this text? History is kept.',
+      deleteConfirm: 'Delete',
       submit: 'Check',
       practiceHint: 'Write the text from memory; punctuation and spacing are ignored.',
       needText: 'Write something first',
@@ -365,6 +371,7 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = useState('');
       const [practice, setPractice] = useState(null);
       const [report, setReport] = useState(null);
+      const [confirmSkip, setConfirmSkip] = useState(false);
       const [text, setText] = useState('');
       const [startedAt, setStartedAt] = useState(0);
       const [now, setNow] = useState(Date.now());
@@ -394,6 +401,7 @@ window.__ModuleLoader__.load({
           setReport(null);
           setPractice({ id: d.article.id, title: d.article.title, meta: d.article, content: d.content });
           setText('');
+          setConfirmSkip(false);
           setNotice('');
           setStartedAt(Date.now());
           setNow(Date.now());
@@ -421,7 +429,6 @@ window.__ModuleLoader__.load({
       };
 
       const skip = async () => {
-        if (!window.confirm(tr('skipConfirm'))) return;
         try {
           const r = await api('skip', {
             id: practice.id,
@@ -429,6 +436,7 @@ window.__ModuleLoader__.load({
           });
           setPractice(null);
           setText('');
+          setConfirmSkip(false);
           setErr('');
           setNotice(tr('skippedNote') + ' · ' + tr('nextReview') + ' ' + dueText(r.schedule.dueAt));
           load();
@@ -457,9 +465,15 @@ window.__ModuleLoader__.load({
           h('div', { className: 'rc-foot' },
             h('span', null, tr('written') + ' ' + Array.from(text.replace(/\s+/g, '')).length + ' ' + tr('chars')),
             h('span', { className: 'rc-grow' }),
-            h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => { setPractice(null); setText(''); } }, tr('cancel')),
-            h('button', { className: 'rc-btn', type: 'button', onClick: skip }, tr('skip')),
-            h('button', { className: 'rc-btn primary', type: 'button', onClick: submit, disabled: !text.trim() }, tr('submit'))));
+            confirmSkip
+              ? h(React.Fragment, null,
+                h('span', { className: 'rc-muted' }, tr('skipAsk')),
+                h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setConfirmSkip(false) }, tr('cancel')),
+                h('button', { className: 'rc-btn primary', type: 'button', onClick: skip }, tr('skipConfirmBtn')))
+              : h(React.Fragment, null,
+                h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => { setPractice(null); setText(''); setConfirmSkip(false); } }, tr('cancel')),
+                h('button', { className: 'rc-btn', type: 'button', onClick: () => setConfirmSkip(true) }, tr('skip')),
+                h('button', { className: 'rc-btn primary', type: 'button', onClick: submit, disabled: !text.trim() }, tr('submit')))));
       } else if (report) {
         const miss = report.missingClauses || [];
         body = h('div', null,
@@ -616,6 +630,7 @@ window.__ModuleLoader__.load({
       const [q, setQ] = useState('');
       const [form, setForm] = useState(null);
       const [err, setErr] = useState('');
+      const [confirmId, setConfirmId] = useState(null);
       const articles = (props.data && props.data.articles) || [];
       const filtered = q.trim()
         ? articles.filter((a) => (a.title + ' ' + a.preview + ' ' + (a.tags || []).join(' ')).toLowerCase().includes(q.trim().toLowerCase()))
@@ -648,8 +663,7 @@ window.__ModuleLoader__.load({
       };
 
       const remove = async (a) => {
-        if (!window.confirm(tr('confirmDelete'))) return;
-        try { await api('remove', { id: a.id }); props.onChanged(); } catch (e) { setErr(String(e.message || e)); }
+        try { await api('remove', { id: a.id }); setConfirmId(null); props.onChanged(); } catch (e) { setErr(String(e.message || e)); }
       };
 
       return h('div', null,
@@ -680,7 +694,12 @@ window.__ModuleLoader__.load({
             h('span', { className: 'rc-pill' + (new Date(a.dueAt).getTime() <= Date.now() ? ' bad' : '') }, dueText(a.dueAt)),
             h('button', { className: 'rc-btn', type: 'button', onClick: () => props.onStart(a.id) }, tr('recall')),
             h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => beginEdit(a) }, tr('edit')),
-            h('button', { className: 'rc-btn danger', type: 'button', onClick: () => remove(a) }, tr('delete'))))
+            confirmId === a.id
+              ? h(React.Fragment, null,
+                h('span', { className: 'rc-muted' }, tr('deleteAsk')),
+                h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setConfirmId(null) }, tr('cancel')),
+                h('button', { className: 'rc-btn danger', type: 'button', onClick: () => remove(a) }, tr('deleteConfirm')))
+              : h('button', { className: 'rc-btn danger', type: 'button', onClick: () => setConfirmId(a.id) }, tr('delete'))))
           : h('div', { className: 'rc-empty' },
             h('div', null, '文章库还是空的。'),
             h('div', { style: { marginTop: '12px' } }, h('button', { className: 'rc-btn primary', type: 'button', onClick: beginAdd }, '添加第一篇'))),

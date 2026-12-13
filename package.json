@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-recite",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Recall practice for any text inside DeepSeek Harness: keep an article library, write from memory on an Ebbinghaus ladder, and get a fit score with the clauses you missed.",
   "type": "module",
   "license": "MIT",

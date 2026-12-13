@@ -225,6 +225,8 @@ test('Practice previews the text and the skip button marks it known', async () =
   assert.ok(buttonByText(container, '我已熟记'), 'skip button exists');
 
   click(buttonByText(container, '我已熟记'));
+  assert.ok(await waitFor(() => buttonByText(container, '确认熟记')), 'inline confirm appears');
+  click(buttonByText(container, '确认熟记'));
   assert.ok(await waitFor(() => !container.querySelector('textarea.rc-write')), 'practice closes');
   assert.ok(await waitFor(() => container.textContent.includes('已标记熟记')), 'notice shown');
   const history = await world.api.handle({ method: 'GET', path: 'history' });
@@ -257,6 +259,8 @@ test('Library: add, edit and delete an article', async () => {
 
   const row2 = Array.from(container.querySelectorAll('.rc-item')).find((r) => r.textContent.includes('改过的文章'));
   click(buttonByText(row2, '删除'));
+  assert.ok(await waitFor(() => buttonByText(container, '确认删除')));
+  click(buttonByText(container, '确认删除'));
   assert.ok(await waitFor(() => !container.textContent.includes('改过的文章')), 'row removed');
   const state = await world.api.handle({ method: 'GET', path: 'state' });
   assert.equal(state.body.articles.length, 0);
