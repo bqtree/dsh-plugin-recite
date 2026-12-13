@@ -171,6 +171,8 @@ window.__ModuleLoader__.load({
     };
 
     let localeRef = null;
+    let navDue = 0;
+    let navBadgeOn = true;
     function tr(key) {
       const id = localeRef && localeRef.getLocale ? (localeRef.getLocale().id || 'zh') : 'zh';
       const dict = String(id).toLowerCase().startsWith('en') ? EN : ZH;
@@ -264,6 +266,7 @@ window.__ModuleLoader__.load({
 .rc-err{margin-bottom:12px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 10%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 26%,transparent);color:var(--dsw-alias-state-error-primary,#b42318);font-size:12.5px;}
 .rc-navicon{position:relative;display:inline-flex;align-items:center;justify-content:center;color:currentColor;}
 .rc-count{position:absolute;top:-6px;right:-6px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--dsw-alias-state-error-primary,#e5484d);color:#fff;font-size:9.5px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px var(--dsw-alias-bg-layer-1,#fff);}
+.rc-dot{position:absolute;right:0;bottom:0;width:5px;height:5px;border-radius:50%;background:var(--dsw-alias-state-error-primary,#e5484d);}
 @media (max-width:760px){.rc-page .rc-wrap{padding:20px 16px 40px}.rc-grid{grid-template-columns:1fr 1fr}.rc-diff{grid-template-columns:1fr}.rc-metrics{grid-template-columns:1fr}}
 `;
 
@@ -329,19 +332,6 @@ window.__ModuleLoader__.load({
      * ------------------------------------------------------------------ */
     function NavIcon(props) {
       const size = props && props.size ? props.size : 16;
-      const [due, setDue] = useState(0);
-      const [show, setShow] = useState(true);
-      useEffect(() => {
-        let alive = true;
-        const poll = () => api('state').then((d) => {
-          if (!alive) return;
-          setDue(d.due ? d.due.length : 0);
-          setShow(!d.settings || d.settings.showBadge !== false);
-        }).catch(() => {});
-        poll();
-        const id = setInterval(poll, 120000);
-        return () => { alive = false; clearInterval(id); };
-      }, []);
       return h(React.Fragment, null,
         h(StyleTag),
         h('span', { className: 'rc-navicon', style: { width: size, height: size }, 'aria-hidden': true },
@@ -352,9 +342,7 @@ window.__ModuleLoader__.load({
           h('path', { d: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20' }),
             h('path', { d: 'M6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3z' }),
             h('path', { d: 'M9 8l2.5 2.5L16 6' })),
-          show && due > 0
-            ? h('span', { className: 'rc-count' }, due > 99 ? '99+' : String(due))
-            : null));
+          navDue > 0 ? h('span', { className: 'rc-dot' }) : null));
     }
 
     /* ------------------------------------------------------------------ *
@@ -757,12 +745,39 @@ window.__ModuleLoader__.load({
           }
         } catch { /* local dictionary remains */ }
 
-        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-          name: 'sidebar.panellist',
-          id: 'recite',
-          order: 15,
-          label: () => tr('nav')
-        }, NavIcon));
+        // The sidebar resolves its row label from this registration, so the due
+        // count rides in the label ("Recite · 3") and updates by re-registering.
+        const navLabel = () => (navBadgeOn && navDue > 0 ? tr('nav') + ' · ' + navDue : tr('nav'));
+        ctx.slots.inject('sidebar.panellist', () => {
+          let last = navLabel();
+          let dispose = ctx.slots.register({
+            name: 'sidebar.panellist',
+            id: 'recite',
+            order: 15,
+            label: last
+          }, NavIcon);
+          const poll = async () => {
+            try {
+              const d = await api('state');
+              navDue = d.due ? d.due.length : 0;
+              navBadgeOn = !d.settings || d.settings.showBadge !== false;
+              const next = navLabel();
+              if (next !== last) {
+                last = next;
+                dispose();
+                dispose = ctx.slots.register({
+                  name: 'sidebar.panellist',
+                  id: 'recite',
+                  order: 15,
+                  label: next
+                }, NavIcon);
+              }
+            } catch { /* keep the previous label */ }
+          };
+          poll();
+          const id = setInterval(poll, 60000);
+          return () => { clearInterval(id); dispose(); };
+        });
 
         ctx.slots.inject('main', () => ctx.slots.register({
           name: 'main',

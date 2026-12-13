@@ -52,11 +52,12 @@ async function waitFor(fn, ms = 3000) {
   return false;
 }
 
-async function makeWorld() {
+async function makeWorld(seed) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'recite-ui-'));
   const store = new Store(path.join(dir, 'state.json'));
   await store.write(defaults());
   const api = createApi({ store, statePath: path.join(dir, 'state.json') });
+  if (seed) await seed(api, store);
 
   let definition = null;
   window.__ModuleLoader__ = { load(def) { definition = def; } };
@@ -84,13 +85,15 @@ async function makeWorld() {
   };
 
   const run = new Function('window', 'document', 'require', 'fetch', 'Intl', 'setInterval', 'clearInterval', 'setTimeout', 'console', CLIENT_SOURCE);
-  run(window, window.document, fakeRequire, mockFetch, Intl, setInterval, clearInterval, setTimeout, console);
+  // No real timers: the first poll still runs, and the process can exit cleanly.
+  run(window, window.document, fakeRequire, mockFetch, Intl, () => 0, () => {}, setTimeout, console);
 
   assert.ok(definition, 'client module registers itself');
   const plugin = definition.factory(fakeRequire);
 
   const registered = [];
   const panels = [];
+  const navLabels = [];
   const ctx = {
     get(name) {
       if (name === 'locale') return null;
@@ -102,6 +105,7 @@ async function makeWorld() {
     slots: {
       inject(name, cb) { cb(); },
       register(def, Comp) {
+        if (def.name === 'sidebar.panellist') navLabels.push(def.label);
         registered.push({ slot: def.name, key: def.key || def.id, Comp });
         return () => {};
       }
@@ -114,7 +118,7 @@ async function makeWorld() {
   assert.ok(pageReg && navReg, 'main page and sidebar icon registered');
 
   return {
-    store, api, panels,
+    store, api, panels, navLabels,
     Page: pageReg.Comp,
     NavIcon: navReg.Comp,
     setFail(value) { failMode = value; }
@@ -170,13 +174,15 @@ test('Today renders the four stats and the due list', async () => {
   unmount();
 });
 
-test('Sidebar icon renders and shows a due dot', async () => {
-  const world = await makeWorld();
-  await seedDue(world);
+test('Sidebar row label carries the due count', async () => {
+  const world = await makeWorld(async (api, store) => {
+    await api.handle({ method: 'POST', path: 'add', body: { title: '岳阳楼记', content: TEXT } });
+    await store.mutate((data) => { data.articles[0].dueAt = new Date(Date.now() - 3600000).toISOString(); });
+  });
+  assert.ok(await waitFor(() => world.navLabels.some((l) => typeof l === 'string' && /·\s*1$/.test(l))), 'label updated to a count: ' + JSON.stringify(world.navLabels));
   const { container, unmount } = mount(world, world.NavIcon, { size: 18, active: false });
   assert.ok(await waitFor(() => container.querySelector('svg')));
-  assert.ok(await waitFor(() => container.querySelector('.rc-count')), 'due count appears');
-  assert.equal(container.querySelector('.rc-count').textContent, '1');
+  assert.ok(await waitFor(() => container.querySelector('.rc-dot')), 'due dot appears');
   unmount();
 });
 
