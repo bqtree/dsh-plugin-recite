@@ -167,6 +167,7 @@ test('Today renders the four stats and the due list', async () => {
   const { container, unmount } = mount(world, world.Page);
   assert.ok(await waitFor(() => container.querySelector('.rc-tile')), 'stats render');
   assert.equal(container.querySelectorAll('.rc-tile').length, 4);
+  assert.ok(container.textContent.includes('0 / 2'), 'daily goal progress shown');
   assert.ok(await waitFor(() => container.textContent.includes('岳阳楼记')));
   assert.ok(container.textContent.includes('现在该默写'));
   assert.ok(buttonByText(container, '开始默写'));

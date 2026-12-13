@@ -213,6 +213,7 @@ window.__ModuleLoader__.load({
 .rc-tile{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:10px 12px;background:var(--dsw-alias-bg-layer-2,#fafafa);}
 .rc-tile b{display:block;font-size:20px;font-weight:600;line-height:1.2;}
 .rc-tile span{font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);}
+.rc-tile.ok{border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary,#2ea043) 45%,var(--dsw-alias-border-l1,#e8e8e8));}
 .rc-h{display:flex;align-items:baseline;gap:8px;margin:20px 0 8px;font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-secondary,#777);}
 .rc-h:first-child{margin-top:0;}
 .rc-h .n{font-weight:400;color:var(--dsw-alias-label-secondary,#999);}
@@ -586,10 +587,12 @@ window.__ModuleLoader__.load({
       const due = data.due || [];
       const upcoming = (data.articles || []).filter((a) => new Date(a.dueAt).getTime() > Date.now());
       const stats = data.stats || {};
+      const goal = (data.settings && data.settings.dailyGoal) || 0;
+      const todayDone = stats.today || 0;
       return h('div', null,
         h('div', { className: 'rc-grid' },
           tile(stats.due != null ? stats.due : due.length, tr('statDue')),
-          tile(stats.today || 0, tr('statToday')),
+          tile(goal > 0 ? todayDone + ' / ' + goal : String(todayDone), tr('statToday'), goal > 0 && todayDone >= goal),
           tile(stats.streak || 0, tr('statStreak')),
           tile(stats.avg == null ? '—' : stats.avg + '%', tr('statAvg'))),
         h('div', { className: 'rc-h' }, h('span', null, tr('dueNow')), h('span', { className: 'n' }, due.length), h('span', { className: 'ln' })),
@@ -619,8 +622,8 @@ window.__ModuleLoader__.load({
           : null);
     }
 
-    function tile(value, label) {
-      return h('div', { className: 'rc-tile' }, h('b', null, String(value)), h('span', null, label));
+    function tile(value, label, ok) {
+      return h('div', { className: 'rc-tile' + (ok ? ' ok' : '') }, h('b', null, String(value)), h('span', null, label));
     }
 
     /* ------------------------------------------------------------------ *
