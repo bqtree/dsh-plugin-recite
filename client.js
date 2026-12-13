@@ -539,8 +539,10 @@ window.__ModuleLoader__.load({
       const tabs = [['today', tr('tabToday')], ['library', tr('tabLibrary')], ['history', tr('tabHistory')], ['settings', tr('tabSettings')]];
       const busySub = practice || report;
 
-      return h('div', { className: 'rc-root' },
-        h('div', { className: 'rc-mask', onMouseDown: (e) => { if (e.target === e.currentTarget) ui.set({ open: false }); } },
+      return h(React.Fragment, null,
+        h(StyleTag),
+        h('div', { className: 'rc-root' },
+          h('div', { className: 'rc-mask', onMouseDown: (e) => { if (e.target === e.currentTarget) ui.set({ open: false }); } },
           h('div', { className: 'rc-panel' },
             h('div', { className: 'rc-head' },
               h('div', null,
@@ -557,7 +559,7 @@ window.__ModuleLoader__.load({
               }, label))),
             h('div', { className: 'rc-body' },
               err ? h('div', { className: 'rc-err' }, err) : null,
-              body))));
+              body)))));
     }
 
     function metric(label, value) {
