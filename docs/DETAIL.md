@@ -1,5 +1,3 @@
-![Recite panel with a recall report](preview.svg)
-
 **Recite** turns DeepSeek Harness into a recall trainer: keep a library of texts, let the Ebbinghaus ladder tell you what is due, type the text from memory, and read a fit report with the clauses you missed and the date of the next review.
 
 ## What the panel gives you
