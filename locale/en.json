@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Recite",
+    "description": "Keep an article library inside DSH and practise recall on an Ebbinghaus ladder: the panel lists what is due, you write the text from memory, and Recite reports the fit score, the clauses you missed, and the next review date. Open it from the Recite row at the sidebar foot. Articles and attempts stay on this machine in $DSH_HOME/recite/state.json.",
+    "detail": "docs/DETAIL.md"
+  }
+}

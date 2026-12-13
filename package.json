@@ -1,0 +1,51 @@
+{
+  "name": "dsh-plugin-recite",
+  "version": "0.1.0",
+  "description": "Recall practice for any text inside DeepSeek Harness: keep an article library, write from memory on an Ebbinghaus ladder, and get a fit score with the clauses you missed.",
+  "type": "module",
+  "license": "MIT",
+  "author": "bqtree",
+  "homepage": "https://github.com/bqtree/dsh-plugin-recite",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bqtree/dsh-plugin-recite.git"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "spaced-repetition",
+    "recall",
+    "memorization"
+  ],
+  "engines": {
+    "node": ">=22.19",
+    "dsh": "^0.3.0-rc.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "默写",
+    "description": "在 DSH 里维护一个文章库，按记忆曲线提醒你默写：面板列出该默写的文章，你凭记忆写出来，它给出拟合度、漏掉的分句和下次复习时间。从侧栏底部的「默写」入口打开。文章和记录只存在本机 $DSH_HOME/recite/state.json。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
