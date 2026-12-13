@@ -167,7 +167,7 @@ test('Today renders the four stats and the due list', async () => {
   const { container, unmount } = mount(world, world.Page);
   assert.ok(await waitFor(() => container.querySelector('.rc-tile')), 'stats render');
   assert.equal(container.querySelectorAll('.rc-tile').length, 4);
-  assert.ok(container.textContent.includes('0 / 2'), 'daily goal progress shown');
+  assert.ok(container.textContent.includes('今日已默写'));
   assert.ok(await waitFor(() => container.textContent.includes('岳阳楼记')));
   assert.ok(container.textContent.includes('现在该默写'));
   assert.ok(buttonByText(container, '开始默写'));
@@ -288,14 +288,12 @@ test('Settings saves intervals and goal', async () => {
   assert.ok(await waitFor(() => container.querySelectorAll('.rc-setting').length >= 2));
   const inputs = container.querySelectorAll('.rc-setting .rc-input');
   setValue(inputs[0], '1, 3, 7');
-  setValue(inputs[1], '5');
   const checks = container.querySelectorAll('.rc-check input');
   click(checks[1]);
   click(buttonByText(container, '保存设置'));
   await sleep(120);
   const state = await world.api.handle({ method: 'GET', path: 'state' });
   assert.deepEqual(state.body.settings.intervals, [1, 3, 7]);
-  assert.equal(state.body.settings.dailyGoal, 5);
   assert.equal(state.body.settings.showBadge, false);
   unmount();
 });

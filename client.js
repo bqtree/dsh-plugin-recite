@@ -86,7 +86,6 @@ window.__ModuleLoader__.load({
       rung: '档位变化',
       intervals: '复习间隔（天）',
       intervalsHint: '用逗号分隔，例如 1, 3, 7, 21',
-      dailyGoal: '每日目标',
       strict: '标点与空格也算差异',
       badgeSetting: '侧栏数字提醒',
       badgeHint: '有到期的文章时，在侧栏 Recite 图标上显示数量；关掉后不再显示。',
@@ -169,7 +168,6 @@ window.__ModuleLoader__.load({
       rung: 'Rung change',
       intervals: 'Review intervals (days)',
       intervalsHint: 'Comma separated, e.g. 1, 3, 7, 21',
-      dailyGoal: 'Daily goal',
       strict: 'Punctuation and spacing count',
       badgeSetting: 'Sidebar count badge',
       badgeHint: 'Shows how many texts are due on the Recite icon; turn it off to hide the number.',
@@ -213,7 +211,6 @@ window.__ModuleLoader__.load({
 .rc-tile{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:10px 12px;background:var(--dsw-alias-bg-layer-2,#fafafa);}
 .rc-tile b{display:block;font-size:20px;font-weight:600;line-height:1.2;}
 .rc-tile span{font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);}
-.rc-tile.ok{border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary,#2ea043) 45%,var(--dsw-alias-border-l1,#e8e8e8));}
 .rc-h{display:flex;align-items:baseline;gap:8px;margin:20px 0 8px;font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-secondary,#777);}
 .rc-h:first-child{margin-top:0;}
 .rc-h .n{font-weight:400;color:var(--dsw-alias-label-secondary,#999);}
@@ -587,12 +584,11 @@ window.__ModuleLoader__.load({
       const due = data.due || [];
       const upcoming = (data.articles || []).filter((a) => new Date(a.dueAt).getTime() > Date.now());
       const stats = data.stats || {};
-      const goal = (data.settings && data.settings.dailyGoal) || 0;
       const todayDone = stats.today || 0;
       return h('div', null,
         h('div', { className: 'rc-grid' },
           tile(stats.due != null ? stats.due : due.length, tr('statDue')),
-          tile(goal > 0 ? todayDone + ' / ' + goal : String(todayDone), tr('statToday'), goal > 0 && todayDone >= goal),
+          tile(todayDone, tr('statToday')),
           tile(stats.streak || 0, tr('statStreak')),
           tile(stats.avg == null ? '—' : stats.avg + '%', tr('statAvg'))),
         h('div', { className: 'rc-h' }, h('span', null, tr('dueNow')), h('span', { className: 'n' }, due.length), h('span', { className: 'ln' })),
@@ -739,14 +735,13 @@ window.__ModuleLoader__.load({
     function Settings(props) {
       const st = (props.data && props.data.settings) || { intervals: [1], dailyGoal: 2, strictPunct: false };
       const [intervals, setIntervals] = useState((st.intervals || []).join(', '));
-      const [goal, setGoal] = useState(String(st.dailyGoal == null ? 2 : st.dailyGoal));
       const [strict, setStrict] = useState(!!st.strictPunct);
       const [badge, setBadge] = useState(st.showBadge !== false);
       const [saved, setSaved] = useState(false);
 
       const save = async () => {
         try {
-          await api('settings', { intervals, dailyGoal: goal, strictPunct: strict, showBadge: badge });
+          await api('settings', { intervals, strictPunct: strict, showBadge: badge });
           setSaved(true);
           setTimeout(() => setSaved(false), 1500);
           props.refresh();
@@ -760,10 +755,6 @@ window.__ModuleLoader__.load({
           h('b', null, tr('intervals')),
           h('div', { className: 'h' }, tr('intervalsHint')),
           h('input', { className: 'rc-input', value: intervals, onChange: (e) => setIntervals(e.target.value) })),
-        h('div', { className: 'rc-setting' },
-          h('b', null, tr('dailyGoal')),
-          h('div', { className: 'h' }, tr('settingsHint')),
-          h('input', { className: 'rc-input', style: { maxWidth: '120px' }, value: goal, onChange: (e) => setGoal(e.target.value) })),
         h('div', { className: 'rc-setting' },
           h('b', null, tr('strict')),
           h('div', { className: 'h' }, tr('settingsHint')),
