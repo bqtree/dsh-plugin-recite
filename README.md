@@ -42,6 +42,12 @@ DSH Discover searches plugin indexes, not npm. The repository ships `market/inde
 https://raw.githubusercontent.com/bqtree/dsh-plugin-recite/main/market/index.json
 ```
 
+Or, once the package is on npm, jsDelivr serves the same file without exposing the repository:
+
+```text
+https://cdn.jsdelivr.net/npm/dsh-plugin-recite/market/index.json
+```
+
 Then search 记忆曲线, 记忆, 学习, 默写 or spaced repetition. The same terms are npm keywords, so npm search finds the package once it is published.
 
 ## Scoring and scheduling
