@@ -34,7 +34,6 @@ window.__ModuleLoader__.load({
       dueEmpty: '现在没有到期的文章。',
       statDue: '待复习',
       statToday: '今日已默写',
-      statStreak: '连续打卡',
       statAvg: '平均拟合度',
       start: '开始默写',
       cancel: '放弃',
@@ -116,7 +115,6 @@ window.__ModuleLoader__.load({
       dueEmpty: 'Nothing is due.',
       statDue: 'Due',
       statToday: 'Done today',
-      statStreak: 'Streak',
       statAvg: 'Avg fit',
       start: 'Recall',
       cancel: 'Discard',
@@ -207,7 +205,7 @@ window.__ModuleLoader__.load({
 .rc-tab:hover{color:var(--dsw-alias-label-primary,#111);}
 .rc-tab.on{color:var(--dsw-alias-label-primary,#111);font-weight:500;}
 .rc-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--dsw-alias-brand-primary,#4a6bff);border-radius:2px;}
-.rc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+ .rc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
 .rc-tile{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:10px 12px;background:var(--dsw-alias-bg-layer-2,#fafafa);}
 .rc-tile b{display:block;font-size:20px;font-weight:600;line-height:1.2;}
 .rc-tile span{font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);}
@@ -589,7 +587,6 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rc-grid' },
           tile(stats.due != null ? stats.due : due.length, tr('statDue')),
           tile(todayDone, tr('statToday')),
-          tile(stats.streak || 0, tr('statStreak')),
           tile(stats.avg == null ? '—' : stats.avg + '%', tr('statAvg'))),
         h('div', { className: 'rc-h' }, h('span', null, tr('dueNow')), h('span', { className: 'n' }, due.length), h('span', { className: 'ln' })),
         due.length

@@ -161,13 +161,14 @@ async function seedDue(world, title = '岳阳楼记', content = TEXT) {
   return added.body.article;
 }
 
-test('Today renders the four stats and the due list', async () => {
+test('Today renders the three stats and the due list', async () => {
   const world = await makeWorld();
   await seedDue(world);
   const { container, unmount } = mount(world, world.Page);
   assert.ok(await waitFor(() => container.querySelector('.rc-tile')), 'stats render');
-  assert.equal(container.querySelectorAll('.rc-tile').length, 4);
+  assert.equal(container.querySelectorAll('.rc-tile').length, 3);
   assert.ok(container.textContent.includes('今日已默写'));
+  assert.ok(!container.textContent.includes('连续打卡'));
   assert.ok(await waitFor(() => container.textContent.includes('岳阳楼记')));
   assert.ok(container.textContent.includes('现在该默写'));
   assert.ok(buttonByText(container, '开始默写'));
