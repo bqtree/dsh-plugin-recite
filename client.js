@@ -44,7 +44,7 @@ window.__ModuleLoader__.load({
     const ZH = {
       title: '默写',
       subtitle: '记忆曲线 · 默写 · 拟合度',
-      entry: '默写',
+      entry: 'Recite',
       dueBadge: '篇到期',
       close: '关闭',
       tabToday: '今日',
