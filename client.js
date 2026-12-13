@@ -324,6 +324,22 @@ window.__ModuleLoader__.load({
       return d === 1 ? tr('tomorrow') : d + 'd';
     }
 
+    /* Placeholder hint: first 12 non-space characters, but keep the original
+     * spacing so English texts are not glued together ("If you can keep…"). */
+    function hintOf(content) {
+      const src = String(content || '').trim();
+      let seen = 0;
+      let end = 0;
+      for (const ch of src) {
+        if (!/\s/.test(ch)) seen += 1;
+        end += ch.length;
+        if (seen >= 12) break;
+      }
+      const more = seen >= 12 && Array.from(src.replace(/\s+/g, '')).length > 12;
+      if (!more) return tr('yourText') + '…';
+      return src.slice(0, end).replace(/\s+/g, ' ').trim() + '…';
+    }
+
     function scoreColor(score) {
       if (score >= 90) return 'var(--dsw-alias-state-success-primary,#2ea043)';
       if (score >= 70) return 'var(--dsw-alias-state-warn-primary,#b26b00)';
@@ -443,8 +459,7 @@ window.__ModuleLoader__.load({
 
       let body;
       if (practice) {
-        const core = Array.from(String(practice.content || '').replace(/\s+/g, ''));
-        const placeholder = core.length > 12 ? core.slice(0, 12).join('') + '…' : tr('yourText') + '…';
+        const placeholder = hintOf(practice.content);
         body = h('div', null,
           h('div', { className: 'rc-practice-head' },
             h('button', { className: 'rc-iconbtn', title: tr('done'), onClick: () => { setPractice(null); setText(''); setErr(''); } }, '←'),

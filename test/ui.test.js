@@ -237,6 +237,18 @@ test('Practice previews the text and the skip button marks it known', async () =
   unmount();
 });
 
+test('Practice hint keeps the words of an English article apart', async () => {
+  const world = await makeWorld();
+  await seedDue(world, 'If—', 'If you can keep your head when all about you\n  Are losing theirs and blaming it on you,');
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(container, '开始默写')));
+  click(buttonByText(container, '开始默写'));
+  assert.ok(await waitFor(() => container.querySelector('textarea.rc-write')));
+  const placeholder = container.querySelector('textarea.rc-write').getAttribute('placeholder');
+  assert.equal(placeholder, 'If you can keep…');
+  unmount();
+});
+
 test('Library: add, edit and delete an article', async () => {
   const world = await makeWorld();
   const { container, unmount } = mount(world, world.Page);
