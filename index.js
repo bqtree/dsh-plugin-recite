@@ -13,6 +13,11 @@ import { createApi } from './lib/api.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
+// Wait for the tool registry before applying: without this, a boot-time
+// activation can run before `tools`/`webServer` exist, register nothing, and
+// leave the row "active" with no tools and no route.
+export const inject = ['tools'];
+
 function dshHome() {
   return process.env.DSH_HOME || path.join(os.homedir(), '.dsh');
 }
@@ -90,8 +95,8 @@ export function apply(ctx, config = {}) {
   /* ------------------------------------------------------------------ *
    * Model tools
    * ------------------------------------------------------------------ */
-  const tools = ctx.get('tools');
-  if (tools) {
+  const tools = ctx.tools;
+  {
     ctx.effect(() => tools.register({
       name: 'recite_add',
       description: 'Add an article to the local Recite library and schedule its first recall by the Ebbinghaus ladder. Returns the article id and first due time.',
@@ -240,8 +245,8 @@ export function apply(ctx, config = {}) {
   /* ------------------------------------------------------------------ *
    * JSON API for the Client page (handler route: every HTTP method)
    * ------------------------------------------------------------------ */
-  const webServer = ctx.get('webServer');
-  if (webServer) {
+  ctx.inject(['webServer'], (scope) => {
+    const webServer = scope.webServer;
     ctx.effect(() => webServer.register({
       kind: 'prefix',
       path: '/recite',
@@ -275,5 +280,5 @@ export function apply(ctx, config = {}) {
         res.end(JSON.stringify(payload));
       }
     }), 'recite:web-route');
-  }
+  });
 }
