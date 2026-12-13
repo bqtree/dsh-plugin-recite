@@ -208,6 +208,8 @@ test('Recall flow: start, write, submit, report', async () => {
   assert.ok(container.textContent.includes('前人之述备矣'), 'missed clause listed');
   assert.ok(container.textContent.includes('下次复习'));
   assert.equal(container.querySelectorAll('.rc-pane').length, 2, 'diff panes');
+  assert.ok(await waitFor(() => world.navLabels.some((l) => typeof l === 'string' && /·\s*1$/.test(l))), 'badge showed the due count');
+  assert.ok(await waitFor(() => world.navLabels[world.navLabels.length - 1] === 'Recite'), 'badge cleared right after the recall');
   unmount();
 });
 

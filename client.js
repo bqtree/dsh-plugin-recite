@@ -173,6 +173,7 @@ window.__ModuleLoader__.load({
     let localeRef = null;
     let navDue = 0;
     let navBadgeOn = true;
+    let navRefresh = null;
     function tr(key) {
       const id = localeRef && localeRef.getLocale ? (localeRef.getLocale().id || 'zh') : 'zh';
       const dict = String(id).toLowerCase().startsWith('en') ? EN : ZH;
@@ -364,6 +365,7 @@ window.__ModuleLoader__.load({
           const d = await api('state');
           setData(d);
           setErr('');
+          if (navRefresh) navRefresh(d);
         } catch (e) {
           setErr(String(e.message || e));
         }
@@ -756,9 +758,9 @@ window.__ModuleLoader__.load({
             order: 15,
             label: last
           }, NavIcon);
-          const poll = async () => {
+          const poll = async (preloaded) => {
             try {
-              const d = await api('state');
+              const d = preloaded || await api('state');
               navDue = d.due ? d.due.length : 0;
               navBadgeOn = !d.settings || d.settings.showBadge !== false;
               const next = navLabel();
@@ -774,9 +776,10 @@ window.__ModuleLoader__.load({
               }
             } catch { /* keep the previous label */ }
           };
+          navRefresh = poll;
           poll();
           const id = setInterval(poll, 60000);
-          return () => { clearInterval(id); dispose(); };
+          return () => { clearInterval(id); dispose(); if (navRefresh === poll) navRefresh = null; };
         });
 
         ctx.slots.inject('main', () => ctx.slots.register({
