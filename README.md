@@ -16,6 +16,7 @@ Recall practice for DeepSeek Harness (DSH). Keep a personal article library, wri
 ## Where it lives in DSH
 
 - Sidebar navigation: a **Recite** row with a due dot sits beside Plugins / Scheduled tasks and switches the central column to the Recite page (the same `sidebar.panellist` + `main` mechanism those pages use).
+- Due badge: the sidebar icon shows the number of due texts; switch it off in Settings (`Sidebar count badge`).
 - The page is a native-styled surface (host tokens, no custom palette) with Today / Library / History / Settings tabs; practice and the report are steps inside Today.
 - Data: `$DSH_HOME/recite/state.json` (no network, no telemetry).
 
@@ -73,6 +74,8 @@ docs/             detail page and preview
 - Chinese segmentation relies on the ICU data shipped with Node/Chromium; other LTR languages work but are segmented less precisely.
 - The panel is one modal: no per-session state, and closing DSH closes the panel.
 - Reminders appear in the sidebar badge and the panel; there is no OS-level notification while DSH is closed.
+- Long lists render the first 50 due rows, 30 upcoming rows and 200 library rows; the rest are summarized.
+- Texts above about 20k characters still grade, but the diff view is dropped and scoring uses approximate LCS; 50k characters takes about 3 s.
 
 ## License
 

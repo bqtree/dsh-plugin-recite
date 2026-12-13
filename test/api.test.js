@@ -25,7 +25,7 @@ test('GET state starts empty with default settings', async () => {
   const { api } = await setup();
   const r = await api.handle({ method: 'GET', path: 'state' });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.settings, { intervals: [1, 2, 4, 7, 15, 30, 60, 120], strictPunct: false, dailyGoal: 2 });
+  assert.deepEqual(r.body.settings, { intervals: [1, 2, 4, 7, 15, 30, 60, 120], strictPunct: false, dailyGoal: 2, showBadge: true });
   assert.equal(r.body.articles.length, 0);
   assert.equal(r.body.due.length, 0);
   assert.equal(r.body.stats.total, 0);
@@ -104,11 +104,12 @@ test('check validates required fields', async () => {
 
 test('POST settings normalizes intervals and clamps the goal', async () => {
   const { api } = await setup();
-  const r = await api.handle({ method: 'POST', path: 'settings', body: { intervals: '3, 1, 7', dailyGoal: 99, strictPunct: true } });
+  const r = await api.handle({ method: 'POST', path: 'settings', body: { intervals: '3, 1, 7', dailyGoal: 99, strictPunct: true, showBadge: false } });
   assert.equal(r.status, 200);
   assert.deepEqual(r.body.settings.intervals, [1, 3, 7]);
   assert.equal(r.body.settings.dailyGoal, 30);
   assert.equal(r.body.settings.strictPunct, true);
+  assert.equal(r.body.settings.showBadge, false);
 });
 
 test('POST remove deletes and keeps history', async () => {

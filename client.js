@@ -81,6 +81,9 @@ window.__ModuleLoader__.load({
       intervalsHint: '用逗号分隔，例如 1, 3, 7, 21',
       dailyGoal: '每日目标',
       strict: '标点与空格也算差异',
+      badgeSetting: '侧栏数字提醒',
+      badgeHint: '有到期的文章时，在侧栏 Recite 图标上显示数量；关掉后不再显示。',
+      badgeToggle: '显示到期数量',
       settingsHint: '≥90% 升一档，70–89% 留档，50–69% 降档减半，<50% 回第 1 档 6 小时后重来。',
       statePath: '数据文件',
       saved: '已保存',
@@ -154,6 +157,9 @@ window.__ModuleLoader__.load({
       intervalsHint: 'Comma separated, e.g. 1, 3, 7, 21',
       dailyGoal: 'Daily goal',
       strict: 'Punctuation and spacing count',
+      badgeSetting: 'Sidebar count badge',
+      badgeHint: 'Shows how many texts are due on the Recite icon; turn it off to hide the number.',
+      badgeToggle: 'Show the due count',
       settingsHint: '≥90% up a rung, 70–89% stays, 50–69% steps back, <50% restarts in 6 hours.',
       statePath: 'State file',
       saved: 'Saved',
@@ -257,7 +263,7 @@ window.__ModuleLoader__.load({
 .rc-check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;}
 .rc-err{margin-bottom:12px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 10%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 26%,transparent);color:var(--dsw-alias-state-error-primary,#b42318);font-size:12.5px;}
 .rc-navicon{position:relative;display:inline-flex;align-items:center;justify-content:center;color:currentColor;}
-.rc-dot{position:absolute;top:-1px;right:-2px;width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-error-primary,#e5484d);}
+.rc-count{position:absolute;top:-6px;right:-6px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--dsw-alias-state-error-primary,#e5484d);color:#fff;font-size:9.5px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px var(--dsw-alias-bg-layer-1,#fff);}
 @media (max-width:760px){.rc-page .rc-wrap{padding:20px 16px 40px}.rc-grid{grid-template-columns:1fr 1fr}.rc-diff{grid-template-columns:1fr}.rc-metrics{grid-template-columns:1fr}}
 `;
 
@@ -324,9 +330,14 @@ window.__ModuleLoader__.load({
     function NavIcon(props) {
       const size = props && props.size ? props.size : 16;
       const [due, setDue] = useState(0);
+      const [show, setShow] = useState(true);
       useEffect(() => {
         let alive = true;
-        const poll = () => api('state').then((d) => { if (alive) setDue(d.due ? d.due.length : 0); }).catch(() => {});
+        const poll = () => api('state').then((d) => {
+          if (!alive) return;
+          setDue(d.due ? d.due.length : 0);
+          setShow(!d.settings || d.settings.showBadge !== false);
+        }).catch(() => {});
         poll();
         const id = setInterval(poll, 120000);
         return () => { alive = false; clearInterval(id); };
@@ -339,9 +350,11 @@ window.__ModuleLoader__.load({
             stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round'
           },
           h('path', { d: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20' }),
-          h('path', { d: 'M6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3z' }),
-          h('path', { d: 'M9 8l2.5 2.5L16 6' })),
-          due ? h('span', { className: 'rc-dot' }) : null));
+            h('path', { d: 'M6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3z' }),
+            h('path', { d: 'M9 8l2.5 2.5L16 6' })),
+          show && due > 0
+            ? h('span', { className: 'rc-count' }, due > 99 ? '99+' : String(due))
+            : null));
     }
 
     /* ------------------------------------------------------------------ *
@@ -545,22 +558,28 @@ window.__ModuleLoader__.load({
           tile(stats.avg == null ? '—' : stats.avg + '%', tr('statAvg'))),
         h('div', { className: 'rc-h' }, h('span', null, tr('dueNow')), h('span', { className: 'n' }, due.length), h('span', { className: 'ln' })),
         due.length
-          ? due.map((a) => h('div', { className: 'rc-item over', key: a.id },
+          ? due.slice(0, 50).map((a) => h('div', { className: 'rc-item over', key: a.id },
             h('div', { className: 'main' },
               h('b', null, a.title),
               h('span', null, tr('stage') + ' ' + (a.stage + 1) + ' · ' + a.chars + ' ' + tr('chars') + ' · ' + tr('last') + ' ' + (a.lastScore == null ? tr('never') : a.lastScore + '%'))),
             h('span', { className: 'rc-pill bad' }, dueText(a.dueAt)),
             h('button', { className: 'rc-btn primary', type: 'button', onClick: () => startRecall(a.id) }, tr('start'))))
-          : h('div', { className: 'rc-empty' }, tr('dueEmpty')),
+           : h('div', { className: 'rc-empty' }, tr('dueEmpty')),
+        due.length > 50
+          ? h('div', { className: 'rc-muted', style: { marginTop: '6px' } }, '还有 ' + (due.length - 50) + ' 篇到期')
+          : null,
         upcoming.length
           ? h('div', null,
             h('div', { className: 'rc-h', style: { marginTop: '24px' } }, h('span', null, tr('upcoming')), h('span', { className: 'ln' })),
-            upcoming.map((a) => h('div', { className: 'rc-item', key: a.id },
+            upcoming.slice(0, 30).map((a) => h('div', { className: 'rc-item', key: a.id },
               h('div', { className: 'main' },
                 h('b', null, a.title),
                 h('span', null, tr('stage') + ' ' + (a.stage + 1) + ' · ' + a.chars + ' ' + tr('chars'))),
               h('span', { className: 'rc-pill' }, dueText(a.dueAt)),
-              h('button', { className: 'rc-btn', type: 'button', onClick: () => startRecall(a.id) }, tr('recall')))))
+              h('button', { className: 'rc-btn', type: 'button', onClick: () => startRecall(a.id) }, tr('recall')))),
+            upcoming.length > 30
+              ? h('div', { className: 'rc-muted', style: { marginTop: '6px' } }, '还有 ' + (upcoming.length - 30) + ' 篇')
+              : null)
           : null);
     }
 
@@ -632,7 +651,7 @@ window.__ModuleLoader__.load({
               h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setForm(null) }, tr('cancelAdd'))))
           : null,
         filtered.length
-          ? filtered.map((a) => h('div', { className: 'rc-item', key: a.id },
+          ? filtered.slice(0, 200).map((a) => h('div', { className: 'rc-item', key: a.id },
             h('div', { className: 'main' },
               h('b', null, a.title),
               h('span', null, tr('stage') + ' ' + (a.stage + 1) + ' · ' + a.chars + ' ' + tr('chars') + ' · ' + tr('last') + ' ' + (a.lastScore == null ? tr('never') : a.lastScore + '%'))),
@@ -642,7 +661,10 @@ window.__ModuleLoader__.load({
             h('button', { className: 'rc-btn danger', type: 'button', onClick: () => remove(a) }, tr('delete'))))
           : h('div', { className: 'rc-empty' },
             h('div', null, '文章库还是空的。'),
-            h('div', { style: { marginTop: '12px' } }, h('button', { className: 'rc-btn primary', type: 'button', onClick: beginAdd }, '添加第一篇'))));
+            h('div', { style: { marginTop: '12px' } }, h('button', { className: 'rc-btn primary', type: 'button', onClick: beginAdd }, '添加第一篇'))),
+        filtered.length > 200
+          ? h('div', { className: 'rc-muted', style: { marginTop: '8px' } }, '共 ' + filtered.length + ' 篇，先显示前 200 篇，用搜索缩小范围。')
+          : null);
     }
 
     /* ------------------------------------------------------------------ *
@@ -673,11 +695,12 @@ window.__ModuleLoader__.load({
       const [intervals, setIntervals] = useState((st.intervals || []).join(', '));
       const [goal, setGoal] = useState(String(st.dailyGoal == null ? 2 : st.dailyGoal));
       const [strict, setStrict] = useState(!!st.strictPunct);
+      const [badge, setBadge] = useState(st.showBadge !== false);
       const [saved, setSaved] = useState(false);
 
       const save = async () => {
         try {
-          await api('settings', { intervals, dailyGoal: goal, strictPunct: strict });
+          await api('settings', { intervals, dailyGoal: goal, strictPunct: strict, showBadge: badge });
           setSaved(true);
           setTimeout(() => setSaved(false), 1500);
           props.refresh();
@@ -701,6 +724,12 @@ window.__ModuleLoader__.load({
           h('label', { className: 'rc-check' },
             h('input', { type: 'checkbox', checked: strict, onChange: (e) => setStrict(e.target.checked) }),
             h('span', null, tr('strict')))),
+        h('div', { className: 'rc-setting' },
+          h('b', null, tr('badgeSetting')),
+          h('div', { className: 'h' }, tr('badgeHint')),
+          h('label', { className: 'rc-check' },
+            h('input', { type: 'checkbox', checked: badge, onChange: (e) => setBadge(e.target.checked) }),
+            h('span', null, tr('badgeToggle')))),
         h('div', { className: 'rc-row' },
           h('button', { className: 'rc-btn primary', type: 'button', onClick: save }, tr('saveSettings')),
           saved ? h('span', { className: 'rc-muted' }, tr('saved')) : null),

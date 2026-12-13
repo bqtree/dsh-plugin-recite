@@ -175,7 +175,8 @@ test('Sidebar icon renders and shows a due dot', async () => {
   await seedDue(world);
   const { container, unmount } = mount(world, world.NavIcon, { size: 18, active: false });
   assert.ok(await waitFor(() => container.querySelector('svg')));
-  assert.ok(await waitFor(() => container.querySelector('.rc-dot')), 'due dot appears');
+  assert.ok(await waitFor(() => container.querySelector('.rc-count')), 'due count appears');
+  assert.equal(container.querySelector('.rc-count').textContent, '1');
   unmount();
 });
 
@@ -255,11 +256,14 @@ test('Settings saves intervals and goal', async () => {
   const inputs = container.querySelectorAll('.rc-setting .rc-input');
   setValue(inputs[0], '1, 3, 7');
   setValue(inputs[1], '5');
+  const checks = container.querySelectorAll('.rc-check input');
+  click(checks[1]);
   click(buttonByText(container, '保存设置'));
   await sleep(120);
   const state = await world.api.handle({ method: 'GET', path: 'state' });
   assert.deepEqual(state.body.settings.intervals, [1, 3, 7]);
   assert.equal(state.body.settings.dailyGoal, 5);
+  assert.equal(state.body.settings.showBadge, false);
   unmount();
 });
 
