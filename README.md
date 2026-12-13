@@ -15,8 +15,8 @@ Recall practice for DeepSeek Harness (DSH). Keep a personal article library, wri
 
 ## Where it lives in DSH
 
-- Sidebar foot: a **Recite** row with a due badge opens a focused panel.
-- The panel is a native-styled dialog (host tokens, no custom palette) with Today / Library / History / Settings tabs; practice and the report are steps inside Today.
+- Sidebar navigation: a **Recite** row with a due dot sits beside Plugins / Scheduled tasks and switches the central column to the Recite page (the same `sidebar.panellist` + `main` mechanism those pages use).
+- The page is a native-styled surface (host tokens, no custom palette) with Today / Library / History / Settings tabs; practice and the report are steps inside Today.
 - Data: `$DSH_HOME/recite/state.json` (no network, no telemetry).
 
 ## Install

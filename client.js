@@ -1,8 +1,9 @@
 /**
- * Recite 0.2.0 — Client half.
+ * Recite 0.3.0 — Client half.
  *
- * Native-styled modal panel: today's due list, recall practice, fit report,
- * article library, history, settings. All data lives on the Host.
+ * A first-class sidebar panel: the `sidebar.panellist` icon switches the
+ * central column to the `main` panel keyed `recite`, exactly like Plugins or
+ * Scheduled tasks. Native page layout, host theme tokens, no modal.
  */
 window.__ModuleLoader__.load({
   id: 'dsh-plugin-recite',
@@ -15,57 +16,27 @@ window.__ModuleLoader__.load({
     try { stylesBuiltin = require('styles'); } catch { stylesBuiltin = null; }
 
     /* ------------------------------------------------------------------ *
-     * Shared UI state
-     * ------------------------------------------------------------------ */
-    function createStore() {
-      let state = { open: false, due: 0 };
-      const subs = new Set();
-      return {
-        get: () => state,
-        set(patch) {
-          state = { ...state, ...patch };
-          subs.forEach((fn) => fn());
-        },
-        sub(fn) {
-          subs.add(fn);
-          return () => subs.delete(fn);
-        }
-      };
-    }
-    const ui = createStore();
-
-    function useUi() {
-      const [, force] = useState(0);
-      useEffect(() => ui.sub(() => force((n) => n + 1)), []);
-      return ui.get();
-    }
-
-    /* ------------------------------------------------------------------ *
-     * i18n (dictionary local to the plugin; language from the host locale service)
+     * i18n
      * ------------------------------------------------------------------ */
     const ZH = {
       title: 'Recite',
-      subtitle: '记忆曲线默写与拟合度检查',
-      entry: 'Recite',
-      close: '关闭',
+      subtitle: '记忆曲线 · 默写 · 拟合度',
+      nav: 'Recite',
       tabToday: '今日',
       tabLibrary: '文章库',
       tabHistory: '记录',
       tabSettings: '设置',
       loading: '加载中…',
       loadFailed: '读取数据失败',
-      retry: '重试',
+      backToChat: '返回对话',
       dueNow: '现在该默写',
       upcoming: '接下来 7 天',
-      dueEmpty: '现在没有到期的文章，可以先歇一会儿。',
-      emptyLibrary: '文章库还是空的。',
-      addFirst: '添加第一篇',
+      dueEmpty: '现在没有到期的文章。',
       statDue: '待复习',
       statToday: '今日已默写',
       statStreak: '连续打卡',
       statAvg: '平均拟合度',
       start: '开始默写',
-      back: '返回',
       cancel: '放弃',
       submit: '提交检查',
       needText: '先写点内容再提交',
@@ -74,22 +45,18 @@ window.__ModuleLoader__.load({
       original: '原文',
       yourText: '你的默写',
       elapsed: '用时',
-      report: '拟合度报告',
-      grade: '等级',
       metricChar: '字符拟合',
       metricWord: '用词贴合',
       metricSentence: '句子召回',
       metricClause: '分句覆盖',
       nextReview: '下次复习',
       missed: '没写出来的分句',
-      extra: '原文里没有的内容',
       diff: '逐字对照',
       diffHint: '红色为漏掉或写错，绿色为你多写的部分。',
       again: '再默写一次',
       done: '返回今日',
       addArticle: '新增文章',
       editArticle: '编辑文章',
-      newArticle: '新增文章',
       fTitle: '标题',
       fContent: '正文',
       fTags: '标签（可选，逗号分隔）',
@@ -109,7 +76,6 @@ window.__ModuleLoader__.load({
       score: '拟合度',
       duration: '用时',
       rung: '档位变化',
-      settings: '设置',
       intervals: '复习间隔（天）',
       intervalsHint: '用逗号分隔，例如 1, 3, 7, 21',
       dailyGoal: '每日目标',
@@ -118,42 +84,31 @@ window.__ModuleLoader__.load({
       statePath: '数据文件',
       saved: '已保存',
       saveSettings: '保存设置',
-      emptySaved: '已保存',
-      stats: '最近 20 次平均',
-      recentDue: '到期',
       add: '添加',
       cancelAdd: '取消',
-      charsUnit: '字',
-      rungUnit: '档',
       overdue: '逾期',
-      todayShort: '今天',
-      tomorrow: '明天',
-      later: '后'
+      tomorrow: '明天'
     };
 
     const EN = {
       title: 'Recite',
-      subtitle: 'Spaced recall with a fit report',
-      entry: 'Recite',
-      close: 'Close',
+      subtitle: 'Spaced recall · dictation · fit score',
+      nav: 'Recite',
       tabToday: 'Today',
       tabLibrary: 'Library',
       tabHistory: 'History',
       tabSettings: 'Settings',
       loading: 'Loading…',
       loadFailed: 'Could not load data',
-      retry: 'Retry',
+      backToChat: 'Back to chat',
       dueNow: 'Due now',
       upcoming: 'Next 7 days',
-      dueEmpty: 'Nothing is due. Take a break.',
-      emptyLibrary: 'The library is empty.',
-      addFirst: 'Add the first text',
+      dueEmpty: 'Nothing is due.',
       statDue: 'Due',
       statToday: 'Done today',
       statStreak: 'Streak',
       statAvg: 'Avg fit',
       start: 'Recall',
-      back: 'Back',
       cancel: 'Discard',
       submit: 'Check',
       needText: 'Write something first',
@@ -162,22 +117,18 @@ window.__ModuleLoader__.load({
       original: 'Original',
       yourText: 'Your recall',
       elapsed: 'Elapsed',
-      report: 'Fit report',
-      grade: 'Grade',
       metricChar: 'Character fit',
       metricWord: 'Word fit',
       metricSentence: 'Sentence recall',
       metricClause: 'Clause coverage',
       nextReview: 'Next review',
       missed: 'Missed clauses',
-      extra: 'Not in the original',
       diff: 'Diff',
       diffHint: 'Red: missed or wrong. Green: added by you.',
       again: 'Recall again',
       done: 'Back to today',
       addArticle: 'New text',
       editArticle: 'Edit text',
-      newArticle: 'New text',
       fTitle: 'Title',
       fContent: 'Text',
       fTags: 'Tags (optional, comma separated)',
@@ -197,7 +148,6 @@ window.__ModuleLoader__.load({
       score: 'Fit',
       duration: 'Duration',
       rung: 'Rung change',
-      settings: 'Settings',
       intervals: 'Review intervals (days)',
       intervalsHint: 'Comma separated, e.g. 1, 3, 7, 21',
       dailyGoal: 'Daily goal',
@@ -206,17 +156,10 @@ window.__ModuleLoader__.load({
       statePath: 'State file',
       saved: 'Saved',
       saveSettings: 'Save settings',
-      emptySaved: 'Saved',
-      stats: 'Average of the last 20',
-      recentDue: 'Due',
       add: 'Add',
       cancelAdd: 'Cancel',
-      charsUnit: 'chars',
-      rungUnit: 'rung',
       overdue: 'Overdue',
-      todayShort: 'Today',
-      tomorrow: 'Tomorrow',
-      later: ''
+      tomorrow: 'Tomorrow'
     };
 
     let localeRef = null;
@@ -227,29 +170,25 @@ window.__ModuleLoader__.load({
     }
 
     /* ------------------------------------------------------------------ *
-     * Styles — native tokens only
+     * Styles — host tokens, page layout
      * ------------------------------------------------------------------ */
     const CSS = `
-.rc-root{--rc-radius:12px;}
-.rc-mask{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:40px;background:color-mix(in srgb,var(--dsw-alias-bg-base,#101010) 55%,transparent);}
-.rc-panel{width:min(880px,100%);height:min(82vh,860px);display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,#111);border:1px solid var(--dsw-alias-border-l1,#e5e5e5);border-radius:14px;box-shadow:0 24px 64px rgba(0,0,0,.24);overflow:hidden;font-size:13px;line-height:1.55;}
-.rc-head{display:flex;align-items:flex-start;gap:12px;padding:18px 20px 0;}
-.rc-head h2{margin:0;font-size:16px;font-weight:600;line-height:1.3;}
-.rc-head p{margin:2px 0 0;font-size:12px;color:var(--dsw-alias-label-secondary,#888);}
+.rc-page{height:100%;overflow:auto;background:var(--dsw-alias-bg-base,#fff);color:var(--dsw-alias-label-primary,#111);font-size:13px;line-height:1.55;}
+.rc-wrap{max-width:880px;margin:0 auto;padding:28px 32px 48px;}
+.rc-page-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px;}
+.rc-page-head h1{margin:0;font-size:18px;font-weight:600;line-height:1.3;}
+.rc-page-head p{margin:2px 0 0;font-size:12px;color:var(--dsw-alias-label-secondary,#888);}
 .rc-grow{flex:1;}
-.rc-iconbtn{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#888);cursor:pointer;font-size:16px;line-height:1;}
-.rc-iconbtn:hover{background:var(--dsw-alias-bg-layer-2,#f3f3f3);color:var(--dsw-alias-label-primary,#111);}
-.rc-tabs{display:flex;gap:20px;padding:14px 20px 0;border-bottom:1px solid var(--dsw-alias-border-l1,#e8e8e8);}
+.rc-tabs{display:flex;gap:20px;border-bottom:1px solid var(--dsw-alias-border-l1,#e8e8e8);margin-bottom:18px;}
 .rc-tab{position:relative;border:0;background:transparent;color:var(--dsw-alias-label-secondary,#888);padding:0 0 10px;font:inherit;font-size:13px;cursor:pointer;}
 .rc-tab:hover{color:var(--dsw-alias-label-primary,#111);}
 .rc-tab.on{color:var(--dsw-alias-label-primary,#111);font-weight:500;}
 .rc-tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--dsw-alias-brand-primary,#4a6bff);border-radius:2px;}
-.rc-body{flex:1;overflow:auto;padding:18px 20px 24px;}
-.rc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.rc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
 .rc-tile{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:10px 12px;background:var(--dsw-alias-bg-layer-2,#fafafa);}
 .rc-tile b{display:block;font-size:20px;font-weight:600;line-height:1.2;}
 .rc-tile span{font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);}
-.rc-h{display:flex;align-items:baseline;gap:8px;margin:18px 0 8px;font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-secondary,#777);}
+.rc-h{display:flex;align-items:baseline;gap:8px;margin:20px 0 8px;font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-secondary,#777);}
 .rc-h:first-child{margin-top:0;}
 .rc-h .n{font-weight:400;color:var(--dsw-alias-label-secondary,#999);}
 .rc-h .ln{flex:1;height:1px;background:var(--dsw-alias-border-l1,#eee);margin-left:4px;}
@@ -260,7 +199,6 @@ window.__ModuleLoader__.load({
 .rc-item .main span{display:block;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-top:1px;}
 .rc-pill{font-size:11px;line-height:1;padding:4px 8px;border-radius:6px;background:var(--dsw-alias-bg-layer-2,#f3f3f3);color:var(--dsw-alias-label-secondary,#777);white-space:nowrap;}
 .rc-pill.bad{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 12%,transparent);color:var(--dsw-alias-state-error-primary,#e5484d);}
-.rc-pill.warn{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#f5a524) 14%,transparent);color:var(--dsw-alias-state-warn-primary,#b26b00);}
 .rc-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--dsw-alias-border-l1,#e0e0e0);background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,#111);border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;}
 .rc-btn:hover{background:var(--dsw-alias-bg-layer-2,#f7f7f7);}
 .rc-btn.primary{background:var(--dsw-alias-brand-primary,#4a6bff);border-color:transparent;color:#fff;}
@@ -270,8 +208,10 @@ window.__ModuleLoader__.load({
 .rc-btn.danger{border-color:transparent;background:transparent;color:var(--dsw-alias-state-error-primary,#e5484d);}
 .rc-btn.danger:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 9%,transparent);}
 .rc-btn:disabled{opacity:.45;cursor:not-allowed;}
-.rc-empty{border:1px dashed var(--dsw-alias-border-l2,#ddd);border-radius:10px;padding:40px 16px;text-align:center;color:var(--dsw-alias-label-secondary,#888);font-size:12.5px;}
-.rc-input,.rc-textarea{width:100%;box-sizing:border-box;background:var(--dsw-alias-bg-base,#fff);border:1px solid var(--dsw-alias-border-l1,#e0e0e0);border-radius:8px;color:var(--dsw-alias-label-primary,#111);padding:8px 10px;font:inherit;font-size:13px;outline:none;}
+.rc-iconbtn{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#888);cursor:pointer;font-size:15px;line-height:1;}
+.rc-iconbtn:hover{background:var(--dsw-alias-bg-layer-2,#f3f3f3);color:var(--dsw-alias-label-primary,#111);}
+.rc-empty{border:1px dashed var(--dsw-alias-border-l2,#ddd);border-radius:10px;padding:44px 16px;text-align:center;color:var(--dsw-alias-label-secondary,#888);font-size:12.5px;}
+.rc-input,.rc-textarea{width:100%;box-sizing:border-box;background:var(--dsw-alias-bg-layer-1,#fff);border:1px solid var(--dsw-alias-border-l1,#e0e0e0);border-radius:8px;color:var(--dsw-alias-label-primary,#111);padding:8px 10px;font:inherit;font-size:13px;outline:none;}
 .rc-input:focus,.rc-textarea:focus{border-color:var(--dsw-alias-brand-primary,#4a6bff);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary,#4a6bff) 16%,transparent);}
 .rc-textarea{resize:vertical;line-height:1.8;}
 .rc-form{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--dsw-alias-bg-layer-2,#fafafa);}
@@ -282,7 +222,7 @@ window.__ModuleLoader__.load({
 .rc-practice-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
 .rc-practice-head b{font-size:14px;font-weight:600;}
 .rc-timer{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--dsw-alias-label-secondary,#888);border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:6px;padding:2px 8px;}
-.rc-write{min-height:320px;}
+.rc-write{min-height:340px;}
 .rc-foot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);}
 .rc-score{display:flex;align-items:center;gap:18px;padding:14px 16px;border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;margin-bottom:14px;}
 .rc-score .num{font-size:38px;font-weight:650;line-height:1;font-variant-numeric:tabular-nums;}
@@ -298,28 +238,25 @@ window.__ModuleLoader__.load({
 .rc-track i.ok{background:var(--dsw-alias-state-success-primary,#2ea043);}
 .rc-track i.low{background:var(--dsw-alias-state-error-primary,#e5484d);}
 .rc-note{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:12.5px;background:var(--dsw-alias-bg-layer-2,#fafafa);}
-.rc-note b{font-weight:600;}
 .rc-miss{border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12.5px;background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#f5a524) 8%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary,#f5a524) 20%,transparent);display:flex;gap:10px;}
 .rc-miss .sim{margin-left:auto;color:var(--dsw-alias-label-secondary,#888);font-size:11.5px;white-space:nowrap;}
 .rc-diff{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .rc-pane{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:8px;overflow:hidden;background:var(--dsw-alias-bg-layer-1,#fff);}
 .rc-pane .ph{padding:6px 10px;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);border-bottom:1px solid var(--dsw-alias-border-l1,#eee);background:var(--dsw-alias-bg-layer-2,#fafafa);}
-.rc-pane .bx{padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap;line-height:1.85;font-size:12.5px;}
+.rc-pane .bx{padding:10px;max-height:240px;overflow:auto;white-space:pre-wrap;line-height:1.85;font-size:12.5px;}
 .rc-del{color:var(--dsw-alias-state-error-primary,#e5484d);background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 14%,transparent);border-radius:3px;text-decoration:line-through;}
 .rc-ins{color:var(--dsw-alias-state-success-primary,#2ea043);background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#2ea043) 14%,transparent);border-radius:3px;}
-.rc-entry{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--dsw-alias-label-secondary,#666);padding:5px 7px;border-radius:7px;font:inherit;font-size:12.5px;cursor:pointer;}
-.rc-entry:hover{background:var(--dsw-alias-bg-layer-2,#f2f2f2);color:var(--dsw-alias-label-primary,#111);}
-.rc-badge{min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--dsw-alias-state-error-primary,#e5484d);color:#fff;font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;}
-.rc-badge.zero{background:var(--dsw-alias-bg-layer-2,#eee);color:var(--dsw-alias-label-secondary,#999);}
-.rc-err{margin-bottom:12px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 10%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 26%,transparent);color:var(--dsw-alias-state-error-primary,#b42318);font-size:12.5px;}
 .rc-table{width:100%;border-collapse:collapse;font-size:12.5px;}
 .rc-table th{text-align:left;font-weight:500;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1,#e8e8e8);}
 .rc-table td{padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1,#f0f0f0);}
 .rc-setting{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:12px 14px;margin-bottom:10px;}
 .rc-setting b{display:block;font-size:13px;font-weight:600;margin-bottom:2px;}
 .rc-setting .h{font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-bottom:8px;}
-.rc-check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--dsw-alias-label-primary,#111);}
-@media (max-width:720px){.rc-mask{padding:12px}.rc-grid{grid-template-columns:1fr 1fr}.rc-diff{grid-template-columns:1fr}.rc-metrics{grid-template-columns:1fr}}
+.rc-check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;}
+.rc-err{margin-bottom:12px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 10%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 26%,transparent);color:var(--dsw-alias-state-error-primary,#b42318);font-size:12.5px;}
+.rc-navicon{position:relative;display:inline-flex;align-items:center;justify-content:center;color:currentColor;}
+.rc-dot{position:absolute;top:-1px;right:-2px;width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-error-primary,#e5484d);}
+@media (max-width:760px){.rc-page .rc-wrap{padding:20px 16px 40px}.rc-grid{grid-template-columns:1fr 1fr}.rc-diff{grid-template-columns:1fr}.rc-metrics{grid-template-columns:1fr}}
 `;
 
     function StyleTag() {
@@ -380,36 +317,35 @@ window.__ModuleLoader__.load({
     }
 
     /* ------------------------------------------------------------------ *
-     * Entry (sidebar foot)
+     * Sidebar icon (sidebar.panellist)
      * ------------------------------------------------------------------ */
-    function Entry() {
-      const u = useUi();
+    function NavIcon(props) {
+      const size = props && props.size ? props.size : 16;
+      const [due, setDue] = useState(0);
       useEffect(() => {
-        const poll = () => {
-          if (ui.get().open) return;
-          api('state').then((d) => ui.set({ due: d.due ? d.due.length : 0 })).catch(() => {});
-        };
+        let alive = true;
+        const poll = () => api('state').then((d) => { if (alive) setDue(d.due ? d.due.length : 0); }).catch(() => {});
         poll();
         const id = setInterval(poll, 120000);
-        return () => clearInterval(id);
+        return () => { alive = false; clearInterval(id); };
       }, []);
       return h(React.Fragment, null,
         h(StyleTag),
-        h('button', {
-          className: 'rc-entry',
-          type: 'button',
-          title: tr('subtitle'),
-          onClick: () => ui.set({ open: true })
-        },
-        h('span', { style: { fontSize: '13px', lineHeight: 1 } }, '◔'),
-        h('span', null, tr('entry')),
-        h('span', { className: 'rc-badge' + (u.due ? '' : ' zero') }, String(u.due || 0))));
+        h('span', { className: 'rc-navicon', style: { width: size, height: size }, 'aria-hidden': true },
+          h('svg', {
+            width: size, height: size, viewBox: '0 0 24 24', fill: 'none',
+            stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round'
+          },
+          h('path', { d: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20' }),
+          h('path', { d: 'M6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3z' }),
+          h('path', { d: 'M9 8l2.5 2.5L16 6' })),
+          due ? h('span', { className: 'rc-dot' }) : null));
     }
 
     /* ------------------------------------------------------------------ *
-     * Panel shell
+     * Page
      * ------------------------------------------------------------------ */
-    function Panel() {
+    function Page() {
       const [tab, setTab] = useState('today');
       const [data, setData] = useState(null);
       const [err, setErr] = useState('');
@@ -472,7 +408,7 @@ window.__ModuleLoader__.load({
       if (practice) {
         body = h('div', null,
           h('div', { className: 'rc-practice-head' },
-            h('button', { className: 'rc-iconbtn', title: tr('back'), onClick: () => { setPractice(null); setText(''); setErr(''); } }, '←'),
+            h('button', { className: 'rc-iconbtn', title: tr('done'), onClick: () => { setPractice(null); setText(''); setErr(''); } }, '←'),
             h('b', null, practice.title),
             h('span', { className: 'rc-timer' }, tr('elapsed') + ' ' + fmtClock((now - startedAt) / 1000))),
           h('div', { className: 'rc-muted', style: { marginBottom: '8px' } }, tr('subtitle')),
@@ -527,7 +463,7 @@ window.__ModuleLoader__.load({
       } else if (tab === 'today') {
         body = !data
           ? h('div', { className: 'rc-muted' }, err ? tr('loadFailed') + '：' + err : tr('loading'))
-          : renderToday(data, startRecall, load);
+          : renderToday(data, startRecall);
       } else if (tab === 'library') {
         body = h(Library, { data, onChanged: load, onStart: startRecall });
       } else if (tab === 'history') {
@@ -536,31 +472,34 @@ window.__ModuleLoader__.load({
         body = h(Settings, { data, refresh: load });
       }
 
+      const busy = practice || report;
       const tabs = [['today', tr('tabToday')], ['library', tr('tabLibrary')], ['history', tr('tabHistory')], ['settings', tr('tabSettings')]];
-      const busySub = practice || report;
 
       return h(React.Fragment, null,
         h(StyleTag),
-        h('div', { className: 'rc-root' },
-          h('div', { className: 'rc-mask', onMouseDown: (e) => { if (e.target === e.currentTarget) ui.set({ open: false }); } },
-          h('div', { className: 'rc-panel' },
-            h('div', { className: 'rc-head' },
+        h('div', { className: 'rc-page' },
+          h('div', { className: 'rc-wrap' },
+            h('div', { className: 'rc-page-head' },
               h('div', null,
-                h('h2', null, tr('title')),
+                h('h1', null, tr('title')),
                 h('p', null, tr('subtitle'))),
               h('span', { className: 'rc-grow' }),
-              h('button', { className: 'rc-iconbtn', type: 'button', title: tr('close'), onClick: () => ui.set({ open: false }) }, '✕')),
+              h('button', {
+                className: 'rc-btn ghost', type: 'button',
+                onClick: () => { const layout = ctxLayout && ctxLayout.selectPanel; if (layout) ctxLayout.selectPanel('conversation'); }
+              }, '← ' + tr('backToChat'))),
             h('div', { className: 'rc-tabs' },
               tabs.map(([id, label]) => h('button', {
                 key: id,
                 type: 'button',
-                className: 'rc-tab' + (tab === id && !busySub ? ' on' : ''),
+                className: 'rc-tab' + (tab === id && !busy ? ' on' : ''),
                 onClick: () => { setTab(id); setPractice(null); setReport(null); setErr(''); }
               }, label))),
-            h('div', { className: 'rc-body' },
-              err ? h('div', { className: 'rc-err' }, err) : null,
-              body)))));
+            err ? h('div', { className: 'rc-err' }, err) : null,
+            body)));
     }
+
+    let ctxLayout = null;
 
     function metric(label, value) {
       const pct = Math.max(0, Math.min(100, Math.round((value || 0) * 100)));
@@ -592,7 +531,7 @@ window.__ModuleLoader__.load({
       return '回到第 1 档，6 小时后再来';
     }
 
-    function renderToday(data, startRecall, reload) {
+    function renderToday(data, startRecall) {
       const due = data.due || [];
       const upcoming = (data.articles || []).filter((a) => new Date(a.dueAt).getTime() > Date.now());
       const stats = data.stats || {};
@@ -613,7 +552,7 @@ window.__ModuleLoader__.load({
           : h('div', { className: 'rc-empty' }, tr('dueEmpty')),
         upcoming.length
           ? h('div', null,
-            h('div', { className: 'rc-h', style: { marginTop: '22px' } }, h('span', null, tr('upcoming')), h('span', { className: 'ln' })),
+            h('div', { className: 'rc-h', style: { marginTop: '24px' } }, h('span', null, tr('upcoming')), h('span', { className: 'ln' })),
             upcoming.map((a) => h('div', { className: 'rc-item', key: a.id },
               h('div', { className: 'main' },
                 h('b', null, a.title),
@@ -632,7 +571,7 @@ window.__ModuleLoader__.load({
      * ------------------------------------------------------------------ */
     function Library(props) {
       const [q, setQ] = useState('');
-      const [form, setForm] = useState(null); // null | {id?, title, content, tags, busy}
+      const [form, setForm] = useState(null);
       const [err, setErr] = useState('');
       const articles = (props.data && props.data.articles) || [];
       const filtered = q.trim()
@@ -682,7 +621,7 @@ window.__ModuleLoader__.load({
               h('input', { className: 'rc-input', value: form.title, onChange: (e) => setForm({ ...form, title: e.target.value }) })),
             h('div', { className: 'rc-field' },
               h('label', null, tr('fContent')),
-              h('textarea', { className: 'rc-textarea', style: { minHeight: '140px' }, value: form.content, onChange: (e) => setForm({ ...form, content: e.target.value }) })),
+              h('textarea', { className: 'rc-textarea', style: { minHeight: '160px' }, value: form.content, onChange: (e) => setForm({ ...form, content: e.target.value }) })),
             h('div', { className: 'rc-field' },
               h('label', null, tr('fTags')),
               h('input', { className: 'rc-input', value: form.tags, onChange: (e) => setForm({ ...form, tags: e.target.value }) })),
@@ -700,8 +639,8 @@ window.__ModuleLoader__.load({
             h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => beginEdit(a) }, tr('edit')),
             h('button', { className: 'rc-btn danger', type: 'button', onClick: () => remove(a) }, tr('delete'))))
           : h('div', { className: 'rc-empty' },
-            h('div', null, tr('emptyLibrary')),
-            h('div', { style: { marginTop: '12px' } }, h('button', { className: 'rc-btn primary', type: 'button', onClick: beginAdd }, tr('addFirst')))));
+            h('div', null, '文章库还是空的。'),
+            h('div', { style: { marginTop: '12px' } }, h('button', { className: 'rc-btn primary', type: 'button', onClick: beginAdd }, '添加第一篇'))));
     }
 
     /* ------------------------------------------------------------------ *
@@ -768,17 +707,18 @@ window.__ModuleLoader__.load({
     }
 
     /* ------------------------------------------------------------------ *
-     * Client plugin entry
+     * Client plugin
      * ------------------------------------------------------------------ */
     return {
       inject: ['slots'],
       apply(ctx) {
         const styles = stylesBuiltin || ctx.get('styles');
         if (styles && styles.insert) {
-          try { ctx.effect(() => styles.insert(CSS), 'recite:styles'); } catch { /* style tag fallback renders with the components */ }
+          try { ctx.effect(() => styles.insert(CSS), 'recite:styles'); } catch { /* style tags render with the components */ }
         }
 
         localeRef = ctx.get('locale') || null;
+        ctxLayout = ctx.get('layout') || null;
         try {
           if (localeRef && localeRef.register) {
             localeRef.register('recite', 'zh', ZH);
@@ -786,21 +726,17 @@ window.__ModuleLoader__.load({
           }
         } catch { /* local dictionary remains */ }
 
-        ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({
-          name: 'sidebar.footer.action',
-          id: 'recite-entry',
-          order: 20
-        }, Entry));
+        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+          name: 'sidebar.panellist',
+          id: 'recite',
+          order: 15,
+          label: () => tr('nav')
+        }, NavIcon));
 
-        ctx.slots.inject('shell.overlay', () => ctx.slots.register({
-          name: 'shell.overlay',
-          id: 'recite-panel',
-          order: 50
-        }, function ReciteOverlay() {
-          const u = useUi();
-          if (!u.open) return null;
-          return h(Panel);
-        }));
+        ctx.slots.inject('main', () => ctx.slots.register({
+          name: 'main',
+          key: 'recite'
+        }, Page));
       }
     };
   }
