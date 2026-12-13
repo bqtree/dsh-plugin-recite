@@ -51,7 +51,7 @@ Requires DSH `^0.3.0-rc.1` and Node `>=22.19`.
 ## Development
 
 ```sh
-node --test          # engine tests
+npm test             # engine + HTTP API + jsdom UI coverage (27 cases)
 node --check index.js client.js lib/*.js
 ```
 
@@ -59,9 +59,11 @@ Layout:
 
 ```
 index.js          Host half: tools, JSON API, state
-client.js         Client half: sidebar row + overlay panel
+client.js         Client half: sidebar panel icon + central page
 lib/engine.js     similarity and scheduling (pure)
 lib/store.js      JSON state, normalization, stats
+lib/api.js        HTTP API: request → response, shared by the route and tests
+test/             engine, api and jsdom UI coverage
 locale/           Plugin Manager metadata
 docs/             detail page and preview
 ```

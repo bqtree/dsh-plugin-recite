@@ -1,0 +1,291 @@
+/**
+ * UI coverage: mounts the real Client components in jsdom against the real
+ * HTTP API logic (fetch routed in-process), then drives every screen.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import os from 'node:os';
+import path from 'node:path';
+import { promises as fs } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { JSDOM } from 'jsdom';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const CLIENT_SOURCE = readFileSync(path.join(here, '..', 'client.js'), 'utf8');
+const TEXT = '庆历四年春，滕子京谪守巴陵郡。越明年，政通人和，百废具兴，乃重修岳阳楼，增其旧制，刻唐贤今人诗赋于其上，属予作文以记之。\n\n予观夫巴陵胜状，在洞庭一湖。衔远山，吞长江，浩浩汤汤，横无际涯；朝晖夕阴，气象万千。此则岳阳楼之大观也，前人之述备矣。';
+
+/* One DOM for the whole file: React DOM reads the globals, so they must exist
+ * before react-dom is imported. */
+const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+  url: 'http://localhost/',
+  pretendToBeVisual: true
+});
+const { window } = dom;
+globalThis.window = window;
+globalThis.document = window.document;
+globalThis.HTMLElement = window.HTMLElement;
+globalThis.HTMLInputElement = window.HTMLInputElement;
+globalThis.HTMLTextAreaElement = window.HTMLTextAreaElement;
+globalThis.Element = window.Element;
+globalThis.Node = window.Node;
+globalThis.getComputedStyle = window.getComputedStyle.bind(window);
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+window.confirm = () => true;
+window.alert = () => {};
+
+const React = (await import('react')).default;
+const { createRoot } = await import('react-dom/client');
+const { act } = await import('react-dom/test-utils');
+
+const { Store, defaults } = await import('../lib/store.js');
+const { createApi } = await import('../lib/api.js');
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function waitFor(fn, ms = 3000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    try { if (fn()) return true; } catch { /* keep polling */ }
+    await sleep(25);
+  }
+  return false;
+}
+
+async function makeWorld() {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'recite-ui-'));
+  const store = new Store(path.join(dir, 'state.json'));
+  await store.write(defaults());
+  const api = createApi({ store, statePath: path.join(dir, 'state.json') });
+
+  let definition = null;
+  window.__ModuleLoader__ = { load(def) { definition = def; } };
+
+  let failMode = false;
+  const mockFetch = async (url, init = {}) => {
+    if (failMode) return new Response(JSON.stringify({ error: 'boom' }), { status: 500 });
+    const u = new URL(String(url), 'http://localhost');
+    const route = u.pathname.replace(/^\/recite\/api\/?/, '');
+    const method = String(init.method || 'GET').toUpperCase();
+    const body = init.body ? JSON.parse(String(init.body)) : {};
+    const query = {};
+    u.searchParams.forEach((v, k) => { query[k] = v; });
+    const result = await api.handle({ method, path: route, body, query });
+    return new Response(JSON.stringify(result.body), {
+      status: result.status,
+      headers: { 'content-type': 'application/json' }
+    });
+  };
+
+  const fakeRequire = (name) => {
+    if (name === 'react') return React;
+    if (name === 'styles') return { insert: () => () => {} };
+    throw new Error('unexpected module ' + name);
+  };
+
+  const run = new Function('window', 'document', 'require', 'fetch', 'Intl', 'setInterval', 'clearInterval', 'setTimeout', 'console', CLIENT_SOURCE);
+  run(window, window.document, fakeRequire, mockFetch, Intl, setInterval, clearInterval, setTimeout, console);
+
+  assert.ok(definition, 'client module registers itself');
+  const plugin = definition.factory(fakeRequire);
+
+  const registered = [];
+  const panels = [];
+  const ctx = {
+    get(name) {
+      if (name === 'locale') return null;
+      if (name === 'styles') return null;
+      if (name === 'layout') return { selectPanel: (id) => panels.push(id) };
+      return null;
+    },
+    effect(fn) { const d = fn(); return typeof d === 'function' ? d : () => {}; },
+    slots: {
+      inject(name, cb) { cb(); },
+      register(def, Comp) {
+        registered.push({ slot: def.name, key: def.key || def.id, Comp });
+        return () => {};
+      }
+    }
+  };
+  plugin.apply(ctx);
+
+  const pageReg = registered.find((r) => r.slot === 'main' && r.key === 'recite');
+  const navReg = registered.find((r) => r.slot === 'sidebar.panellist' && r.key === 'recite');
+  assert.ok(pageReg && navReg, 'main page and sidebar icon registered');
+
+  return {
+    store, api, panels,
+    Page: pageReg.Comp,
+    NavIcon: navReg.Comp,
+    setFail(value) { failMode = value; }
+  };
+}
+
+function mount(world, Comp, props = {}) {
+  const container = window.document.createElement('div');
+  window.document.body.appendChild(container);
+  const root = createRoot(container);
+  act(() => { root.render(React.createElement(Comp, props)); });
+  return {
+    container,
+    unmount: () => {
+      act(() => root.unmount());
+      container.remove();
+    }
+  };
+}
+
+function click(el) {
+  act(() => { el.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
+}
+
+function setValue(el, value) {
+  const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value);
+  act(() => { el.dispatchEvent(new window.Event('input', { bubbles: true })); });
+}
+
+function buttonByText(container, text) {
+  return Array.from(container.querySelectorAll('button')).find((b) => b.textContent.includes(text));
+}
+
+async function seedDue(world, title = '岳阳楼记', content = TEXT) {
+  const added = await world.api.handle({ method: 'POST', path: 'add', body: { title, content } });
+  await world.store.mutate((data) => {
+    data.articles[0].dueAt = new Date(Date.now() - 3600000).toISOString();
+  });
+  return added.body.article;
+}
+
+test('Today renders the four stats and the due list', async () => {
+  const world = await makeWorld();
+  await seedDue(world);
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => container.querySelector('.rc-tile')), 'stats render');
+  assert.equal(container.querySelectorAll('.rc-tile').length, 4);
+  assert.ok(await waitFor(() => container.textContent.includes('岳阳楼记')));
+  assert.ok(container.textContent.includes('现在该默写'));
+  assert.ok(buttonByText(container, '开始默写'));
+  assert.equal(container.querySelectorAll('.rc-item.over').length, 1);
+  unmount();
+});
+
+test('Sidebar icon renders and shows a due dot', async () => {
+  const world = await makeWorld();
+  await seedDue(world);
+  const { container, unmount } = mount(world, world.NavIcon, { size: 18, active: false });
+  assert.ok(await waitFor(() => container.querySelector('svg')));
+  assert.ok(await waitFor(() => container.querySelector('.rc-dot')), 'due dot appears');
+  unmount();
+});
+
+test('Recall flow: start, write, submit, report', async () => {
+  const world = await makeWorld();
+  await seedDue(world);
+
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(container, '开始默写')));
+  click(buttonByText(container, '开始默写'));
+  assert.ok(await waitFor(() => container.querySelector('textarea.rc-write')), 'practice opens');
+
+  const typed = TEXT.replace('前人之述备矣', '');
+  setValue(container.querySelector('textarea.rc-write'), typed);
+  assert.ok(await waitFor(() => container.textContent.includes('已写')));
+  click(buttonByText(container, '提交检查'));
+
+  assert.ok(await waitFor(() => container.querySelector('.rc-score')), 'report opens');
+  assert.ok(container.querySelector('.rc-score .num').textContent.includes('%'));
+  ['字符拟合', '用词贴合', '句子召回', '分句覆盖'].forEach((label) => {
+    assert.ok(container.textContent.includes(label), label + ' metric');
+  });
+  assert.ok(container.textContent.includes('前人之述备矣'), 'missed clause listed');
+  assert.ok(container.textContent.includes('下次复习'));
+  assert.equal(container.querySelectorAll('.rc-pane').length, 2, 'diff panes');
+  unmount();
+});
+
+test('Library: add, edit and delete an article', async () => {
+  const world = await makeWorld();
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '文章库'));
+  assert.ok(await waitFor(() => buttonByText(container, '新增文章')));
+
+  click(buttonByText(container, '新增文章'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-form')));
+  const inputs = container.querySelectorAll('.rc-form .rc-input');
+  setValue(inputs[0], '新文章');
+  setValue(container.querySelector('.rc-form .rc-textarea'), TEXT);
+  click(buttonByText(container, '添加'));
+
+  assert.ok(await waitFor(() => container.textContent.includes('新文章') && !container.querySelector('.rc-form')), 'row added');
+
+  const row = Array.from(container.querySelectorAll('.rc-item')).find((r) => r.textContent.includes('新文章'));
+  click(buttonByText(row, '编辑'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-form')));
+  setValue(container.querySelectorAll('.rc-form .rc-input')[0], '改过的文章');
+  click(buttonByText(container, '保存修改'));
+  assert.ok(await waitFor(() => container.textContent.includes('改过的文章')));
+
+  const row2 = Array.from(container.querySelectorAll('.rc-item')).find((r) => r.textContent.includes('改过的文章'));
+  click(buttonByText(row2, '删除'));
+  assert.ok(await waitFor(() => !container.textContent.includes('改过的文章')), 'row removed');
+  const state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles.length, 0);
+  unmount();
+});
+
+test('History lists a graded attempt', async () => {
+  const world = await makeWorld();
+  const added = await world.api.handle({ method: 'POST', path: 'add', body: { title: '岳阳楼记', content: TEXT } });
+  await world.api.handle({ method: 'POST', path: 'check', body: { id: added.body.article.id, text: TEXT, durationSec: 42 } });
+
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '记录'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-table')));
+  assert.ok(container.textContent.includes('岳阳楼记'));
+  assert.ok(container.textContent.includes('100%'));
+  unmount();
+});
+
+test('Settings saves intervals and goal', async () => {
+  const world = await makeWorld();
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '设置'));
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-setting').length >= 2));
+  const inputs = container.querySelectorAll('.rc-setting .rc-input');
+  setValue(inputs[0], '1, 3, 7');
+  setValue(inputs[1], '5');
+  click(buttonByText(container, '保存设置'));
+  await sleep(120);
+  const state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.deepEqual(state.body.settings.intervals, [1, 3, 7]);
+  assert.equal(state.body.settings.dailyGoal, 5);
+  unmount();
+});
+
+test('Back to chat asks the layout service for the conversation panel', async () => {
+  const world = await makeWorld();
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(container, '返回对话')));
+  click(buttonByText(container, '返回对话'));
+  assert.deepEqual(world.panels, ['conversation']);
+  unmount();
+});
+
+test('Empty library offers the first-article entry point', async () => {
+  const world = await makeWorld();
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '文章库'));
+  assert.ok(await waitFor(() => container.textContent.includes('文章库还是空的')));
+  assert.ok(buttonByText(container, '添加第一篇'));
+  unmount();
+});
+
+test('A failing API surfaces an error banner', async () => {
+  const world = await makeWorld();
+  world.setFail(true);
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => container.querySelector('.rc-err')), 'error banner appears');
+  assert.ok(container.textContent.includes('读取数据失败'));
+  unmount();
+});
