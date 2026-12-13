@@ -243,7 +243,7 @@ test('Recall flow: start, write, submit, report', async () => {
   assert.ok(container.textContent.includes('下次复习'));
   assert.equal(container.querySelectorAll('.rc-pane').length, 2, 'diff panes');
   assert.ok(await waitFor(() => world.navLabels.some((l) => typeof l === 'string' && /·\s*1$/.test(l))), 'badge showed the due count');
-  assert.ok(await waitFor(() => world.navLabels[world.navLabels.length - 1] === 'Recite'), 'badge cleared right after the recall');
+  assert.ok(await waitFor(() => world.navLabels[world.navLabels.length - 1] === '默写'), 'badge cleared right after the recall');
   unmount();
 });
 
@@ -265,7 +265,7 @@ test('Practice previews the text and the skip button marks it known', async () =
   assert.ok(await waitFor(() => container.textContent.includes('已标记熟记')), 'notice shown');
   const history = await world.api.handle({ method: 'GET', path: 'history' });
   assert.equal(history.body.sessions[0].skipped, true);
-  assert.ok(await waitFor(() => world.navLabels[world.navLabels.length - 1] === 'Recite'), 'badge cleared');
+  assert.ok(await waitFor(() => world.navLabels[world.navLabels.length - 1] === '默写'), 'badge cleared');
   unmount();
 });
 
@@ -396,6 +396,7 @@ test('The UI follows the host locale, including a live switch', async () => {
   world.setLocale('de');
   assert.ok(await waitFor(() => container.textContent.includes('Heute erledigt')), 'switches to German live');
   assert.ok(buttonByText(container, 'Bibliothek'));
+  assert.ok(world.navLabels.includes('Wiederholung'), 'sidebar row relabels: ' + JSON.stringify(world.navLabels));
 
   world.setLocale('zh');
   assert.ok(await waitFor(() => container.textContent.includes('今日已默写')), 'switches back to Chinese');

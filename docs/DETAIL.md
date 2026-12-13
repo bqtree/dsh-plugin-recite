@@ -10,7 +10,7 @@
 - **Library** — add, edit, search and delete texts; each row shows rung, size, last score and due pill. Deletes ask inline before removing.
 - **History** — the last 60 attempts with time, text, score (or `Known`), duration and rung change.
 - **Settings** — Ebbinghaus intervals, strict punctuation mode, and the sidebar count badge.
-- **Sidebar row** — a `Recite` row with a due dot and, in the expanded sidebar, the live due count in the label.
+- **Sidebar row** — the localized Recite row (`Recite` in English, 默写 in Chinese, 暗唱 in Japanese …) with a due dot and, in the expanded sidebar, the live due count in the label.
 
 ## Highlights
 
@@ -20,4 +20,4 @@
 - Data stays on this machine in `$DSH_HOME/recite/state.json`.
 - The agent can add texts, list what is due and grade a recall with the `recite_*` tools.
 
-Open the panel from the **Recite** row at the sidebar foot. Full documentation lives in the package README.
+Open the panel from that row at the sidebar foot. Full documentation lives in the package README.

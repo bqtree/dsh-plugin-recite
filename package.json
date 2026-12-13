@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-recite",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Recall practice for any text inside DeepSeek Harness: an Ebbinghaus ladder, a four-dimension fit score, a character diff, eight UI languages and native light/dark themes.",
   "type": "module",
   "license": "MIT",

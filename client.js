@@ -19,9 +19,9 @@ window.__ModuleLoader__.load({
      * i18n
      * ------------------------------------------------------------------ */
     const ZH = {
-      title: 'Recite',
-      subtitle: '记忆曲线 · 默写 · 拟合度',
-      nav: 'Recite',
+      title: '默写',
+      subtitle: '记忆曲线 · 拟合度 · 逐字对照',
+      nav: '默写',
       tabToday: '今日',
       tabLibrary: '文章库',
       tabHistory: '记录',
@@ -209,9 +209,9 @@ window.__ModuleLoader__.load({
     };
 
     const JA = {
-      title: 'Recite',
-      subtitle: '間隔反復 · 書き出し · 適合度',
-      nav: 'Recite',
+      title: '暗唱',
+      subtitle: '間隔反復 · 適合度 · 差分',
+      nav: '暗唱',
       tabToday: '今日',
       tabLibrary: 'ライブラリ',
       tabHistory: '履歴',
@@ -304,9 +304,9 @@ window.__ModuleLoader__.load({
     };
 
     const FR = {
-      title: 'Recite',
+      title: 'Rappel',
       subtitle: "Rappel espacé · dictée · correspondance",
-      nav: 'Recite',
+      nav: 'Rappel',
       tabToday: "Aujourd'hui",
       tabLibrary: 'Bibliothèque',
       tabHistory: 'Historique',
@@ -399,9 +399,9 @@ window.__ModuleLoader__.load({
     };
 
     const ES = {
-      title: 'Recite',
+      title: 'Repaso',
       subtitle: 'Repaso espaciado · dictado · coincidencia',
-      nav: 'Recite',
+      nav: 'Repaso',
       tabToday: 'Hoy',
       tabLibrary: 'Biblioteca',
       tabHistory: 'Historial',
@@ -494,9 +494,9 @@ window.__ModuleLoader__.load({
     };
 
     const PT = {
-      title: 'Recite',
+      title: 'Revisão',
       subtitle: 'Revisão espaçada · ditado · similaridade',
-      nav: 'Recite',
+      nav: 'Revisão',
       tabToday: 'Hoje',
       tabLibrary: 'Biblioteca',
       tabHistory: 'Histórico',
@@ -589,9 +589,9 @@ window.__ModuleLoader__.load({
     };
 
     const DE = {
-      title: 'Recite',
+      title: 'Wiederholung',
       subtitle: 'Verteiltes Erinnern · Diktat · Passung',
-      nav: 'Recite',
+      nav: 'Wiederholung',
       tabToday: 'Heute',
       tabLibrary: 'Bibliothek',
       tabHistory: 'Verlauf',
@@ -684,9 +684,9 @@ window.__ModuleLoader__.load({
     };
 
     const RU = {
-      title: 'Recite',
+      title: 'Повторение',
       subtitle: 'Интервальное повторение · диктант · совпадение',
-      nav: 'Recite',
+      nav: 'Повторение',
       tabToday: 'Сегодня',
       tabLibrary: 'Библиотека',
       tabHistory: 'История',
@@ -806,6 +806,7 @@ window.__ModuleLoader__.load({
     let navDue = 0;
     let navBadgeOn = true;
     let navRefresh = null;
+    let navRelabel = null;
     const runtimeListeners = new Set();
 
     function notifyRuntime() {
@@ -1490,7 +1491,10 @@ window.__ModuleLoader__.load({
         }
         if (typeof ctx.on === 'function') {
           ctx.effect(() => {
-            const offLocale = ctx.on('locale/change', notifyRuntime);
+            const offLocale = ctx.on('locale/change', () => {
+              if (navRelabel) navRelabel();
+              notifyRuntime();
+            });
             const offTheme = ctx.on('theme/change', (snap) => {
               if (snap && snap.active && snap.active.colorScheme) colorScheme = snap.active.colorScheme;
               notifyRuntime();
@@ -1506,35 +1510,38 @@ window.__ModuleLoader__.load({
         // count rides in the label ("Recite · 3") and updates by re-registering.
         const navLabel = () => (navBadgeOn && navDue > 0 ? tr('nav') + ' · ' + navDue : tr('nav'));
         ctx.slots.inject('sidebar.panellist', () => {
-          let last = navLabel();
-          let dispose = ctx.slots.register({
+          const mount = (label) => ctx.slots.register({
             name: 'sidebar.panellist',
             id: 'recite',
             order: 15,
-            label: last
+            label
           }, NavIcon);
+          let last = navLabel();
+          let dispose = mount(last);
+          navRelabel = () => {
+            const next = navLabel();
+            if (next === last) return;
+            last = next;
+            dispose();
+            dispose = mount(next);
+          };
           const poll = async (preloaded) => {
             try {
               const d = preloaded || await api('state');
               navDue = d.due ? d.due.length : 0;
               navBadgeOn = !d.settings || d.settings.showBadge !== false;
-              const next = navLabel();
-              if (next !== last) {
-                last = next;
-                dispose();
-                dispose = ctx.slots.register({
-                  name: 'sidebar.panellist',
-                  id: 'recite',
-                  order: 15,
-                  label: next
-                }, NavIcon);
-              }
+              navRelabel();
             } catch { /* keep the previous label */ }
           };
           navRefresh = poll;
           poll();
           const id = setInterval(poll, 60000);
-          return () => { clearInterval(id); dispose(); if (navRefresh === poll) navRefresh = null; };
+          return () => {
+            clearInterval(id);
+            dispose();
+            if (navRefresh === poll) navRefresh = null;
+            navRelabel = null;
+          };
         });
 
         ctx.slots.inject('main', () => ctx.slots.register({
