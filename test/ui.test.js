@@ -60,7 +60,7 @@ async function makeWorld(seed, options = {}) {
   if (seed) await seed(api, store);
 
   const listeners = new Map();
-  const locale = {
+  const locale = options.noLocale ? null : {
     active: options.locale || 'zh',
     dicts: {},
     register(ns, id, dict) { this.dicts[id] = dict; },
@@ -424,4 +424,18 @@ test('A very long title renders without breaking the row', async () => {
   assert.ok(await waitFor(() => container.querySelector('.rc-item .main b')), 'row renders');
   assert.equal(container.querySelector('.rc-item .main b').textContent, long);
   unmount();
+});
+
+test('The client depends on the locale service', async () => {
+  const world = await makeWorld();
+  assert.ok(world.plugin.inject.includes('locale'), 'inject: ' + JSON.stringify(world.plugin.inject));
+});
+
+test('Falls back to the document language when the locale service is absent', async () => {
+  window.document.documentElement.lang = 'de';
+  const world = await makeWorld(null, { noLocale: true });
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => container.textContent.includes('Heute erledigt')), 'German from <html lang>');
+  unmount();
+  window.document.documentElement.lang = 'en';
 });

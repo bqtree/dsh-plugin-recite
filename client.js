@@ -801,6 +801,9 @@ window.__ModuleLoader__.load({
     };
 
     let localeRef = null;
+    let localeSnapshot = null;
+    let dictsRegistered = false;
+    let ctxRef = null;
     let themeRef = null;
     let colorScheme = 'light';
     let navDue = 0;
@@ -815,16 +818,46 @@ window.__ModuleLoader__.load({
       });
     }
 
+    function registerLocaleDicts() {
+      if (!localeRef || !localeRef.register || dictsRegistered) return;
+      Object.keys(DICTS).forEach((id) => {
+        try { localeRef.register('recite', id, DICTS[id]); } catch { /* one bad locale must not stop the rest */ }
+      });
+      dictsRegistered = true;
+    }
+
+    /* The Client plugin loads immediately, so the locale service can register
+     * after apply; resolve it lazily and retry until it is there. */
+    function ensureLocaleService() {
+      if (!localeRef && ctxRef && typeof ctxRef.get === 'function') {
+        try {
+          const svc = ctxRef.get('locale');
+          if (svc && svc.getLocale) {
+            localeRef = svc;
+            try { localeSnapshot = svc.getLocale(); } catch { localeSnapshot = null; }
+            registerLocaleDicts();
+            return true;
+          }
+        } catch { /* keep the previous state */ }
+      }
+      return false;
+    }
+
     function activeLocaleId() {
+      ensureLocaleService();
       if (localeRef && localeRef.getLocale) {
         try {
           const snap = localeRef.getLocale();
           if (snap && typeof snap === 'object') {
+            localeSnapshot = snap;
             if (snap.active) return String(snap.active);
             if (snap.id) return String(snap.id);
           }
-        } catch { /* fall through to the browser language */ }
+        } catch { /* fall through to the cached snapshot */ }
       }
+      if (localeSnapshot && localeSnapshot.active) return String(localeSnapshot.active);
+      const lang = typeof document !== 'undefined' && document.documentElement ? document.documentElement.lang : '';
+      if (lang) return String(lang);
       if (typeof navigator !== 'undefined' && navigator.language) return String(navigator.language);
       return 'zh';
     }
@@ -1468,14 +1501,16 @@ window.__ModuleLoader__.load({
      * ------------------------------------------------------------------ */
     return {
       locales: DICTS,
-      inject: ['slots'],
+      inject: ['slots', 'locale'],
       apply(ctx) {
+        ctxRef = ctx;
         const styles = stylesBuiltin || ctx.get('styles');
         if (styles && styles.insert) {
           try { ctx.effect(() => styles.insert(CSS), 'recite:styles'); } catch { /* style tags render with the components */ }
         }
 
         localeRef = ctx.get('locale') || null;
+        try { localeSnapshot = localeRef && localeRef.getLocale ? localeRef.getLocale() : null; } catch { localeSnapshot = null; }
         themeRef = ctx.get('theme') || null;
         ctxLayout = ctx.get('layout') || null;
         try {
@@ -1484,14 +1519,11 @@ window.__ModuleLoader__.load({
             if (snap && snap.active && snap.active.colorScheme) colorScheme = snap.active.colorScheme;
           }
         } catch { /* keep the light default */ }
-        if (localeRef && localeRef.register) {
-          Object.keys(DICTS).forEach((id) => {
-            try { localeRef.register('recite', id, DICTS[id]); } catch { /* one bad locale must not stop the rest */ }
-          });
-        }
+        registerLocaleDicts();
         if (typeof ctx.on === 'function') {
           ctx.effect(() => {
-            const offLocale = ctx.on('locale/change', () => {
+            const offLocale = ctx.on('locale/change', (snap) => {
+              if (snap && typeof snap === 'object') localeSnapshot = snap;
               if (navRelabel) navRelabel();
               notifyRuntime();
             });
@@ -1526,6 +1558,7 @@ window.__ModuleLoader__.load({
             dispose = mount(next);
           };
           const poll = async (preloaded) => {
+            if (ensureLocaleService()) notifyRuntime();
             try {
               const d = preloaded || await api('state');
               navDue = d.due ? d.due.length : 0;
