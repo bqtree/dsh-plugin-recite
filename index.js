@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 import { Store, publicArticle, dueList, statsOf, newId } from './lib/store.js';
 import { compare, scheduleNext, initialSchedule, normalizeIntervals } from './lib/engine.js';
 import { createApi } from './lib/api.js';
+import {
+  MAX_BODY_BYTES, MAX_ARTICLE_CHARS, MAX_RECALL_CHARS, tooLong
+} from './lib/limits.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -24,6 +27,29 @@ function dshHome() {
 
 function jsonRender(args, value) {
   return [{ type: 'text', text: JSON.stringify(value, null, 2) }];
+}
+
+/** Read a request body with a hard byte cap; throws a 413-tagged error when over. */
+export async function readRequestBody(req, maxBytes = MAX_BODY_BYTES) {
+  const chunks = [];
+  let total = 0;
+  let tooLarge = false;
+  for await (const chunk of req) {
+    total += chunk.length;
+    if (total > maxBytes) {
+      tooLarge = true;
+      chunks.length = 0;
+      continue;
+    }
+    if (!tooLarge) chunks.push(chunk);
+  }
+  if (tooLarge) {
+    const error = new Error('Request body too large');
+    error.status = 413;
+    error.code = 'BODY_TOO_LARGE';
+    throw error;
+  }
+  return Buffer.concat(chunks).toString('utf8');
 }
 
 function findArticle(data, key) {
@@ -55,6 +81,11 @@ export function apply(ctx, config = {}) {
 
   async function grade(input) {
     const { key, text, durationSec } = input;
+    if (tooLong(text, MAX_RECALL_CHARS)) {
+      const error = new Error('Recall text is too long');
+      error.status = 400;
+      throw error;
+    }
     return store.mutate((data) => {
       const article = findArticle(data, key);
       if (!article) throw new Error('Article not found: ' + key);
@@ -114,6 +145,11 @@ export function apply(ctx, config = {}) {
       async execute(args) {
         const a = args || {};
         if (!a.title || !a.content) throw new Error('title and content are required');
+        if (tooLong(a.content, MAX_ARTICLE_CHARS)) {
+          const error = new Error('Article is too long');
+          error.status = 400;
+          throw error;
+        }
         return store.mutate((d) => {
           const sch = initialSchedule(d.settings.intervals, Date.now());
           const article = {
@@ -259,9 +295,16 @@ export function apply(ctx, config = {}) {
 
         let body = {};
         if (req.method && req.method !== 'GET' && req.method !== 'HEAD') {
-          const chunks = [];
-          for await (const chunk of req) chunks.push(chunk);
-          const raw = Buffer.concat(chunks).toString('utf8');
+          let raw;
+          try {
+            raw = await readRequestBody(req);
+          } catch (error) {
+            res.statusCode = error.status || 400;
+            res.setHeader('content-type', 'application/json; charset=utf-8');
+            res.setHeader('cache-control', 'no-store');
+            res.end(JSON.stringify({ error: String(error.message || error), code: error.code }));
+            return;
+          }
           if (raw) {
             try { body = JSON.parse(raw); } catch { body = {}; }
           }

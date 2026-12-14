@@ -147,7 +147,7 @@ npm install
 npm test
 ```
 
-61 tests cover the engine (including unified timeline parsing/validation and the explicit score weights), the HTTP API and storage (including legacy two-axis migration, backup round-trips, merge conflicts, replace safety copies and concurrent sample seeding), assets (icon geometry/gradient and market icon sync, sample diversity), the real React page in jsdom (including single-field schedule settings, sample loading, export download and import confirmation) and an 800-article stress case.
+64 tests cover the engine (including unified timeline parsing/validation, interval caps and the explicit score weights), the HTTP API and storage (including corrupt-state preservation, legacy two-axis migration, backup round-trips, limits, merge conflicts, replace safety copies and concurrent sample seeding), assets (icon geometry/gradient and market icon sync, sample diversity), the real React page in jsdom (including single-field schedule settings, sample loading, export download and import confirmation) and an 800-article stress case.
 
 ```text
 index.js        Host: tools, JSON API, state
@@ -168,6 +168,8 @@ docs/           Detail pages and scoring notes
 - Texts above about 20k characters still grade but skip the diff; 50k characters takes about 3 s.
 - Reminders live in the sidebar dot and the panel; DSH must be open to see them.
 - Legacy state files (`version: 1`, day-only rungs plus `settings.firstReviewHours`) are migrated on read to the unified timeline; their articles keep their stored `dueAt`, while stages are shifted by one to preserve the next-rung mapping.
+- **Input limits:** HTTP request bodies are capped at 5 MiB, article content and recall submissions at 200,000 characters, schedules at 36,500 days per entry, and backups at 5,000 articles / 5,000 history entries. Oversized input is rejected without changing local state.
+- **Corrupt state:** if `state.json` cannot be parsed, the raw file is renamed to `state.json.corrupt-<timestamp>-<suffix>` and an error is shown; the plugin does not silently treat it as an empty library.
 - **Data boundary:** “local only” means the plugin makes no network calls, has no telemetry and stores its state in `$DSH_HOME/recite/state.json`. Article text sent through agent tools such as `recite_add` or `recite_check` is part of the DSH conversation context and session logs, can be sent to the model provider with that conversation, and may appear in logs — that is outside what the plugin’s local-only storage controls. Exported backup files are plain JSON; keep them somewhere you trust.
 
 ## 中文

@@ -95,6 +95,11 @@ test('intervals normalize and fall back', () => {
   assert.throws(() => parseIntervals('12h, 24h, 1d'), /Invalid review schedule/, '1d equals 24h, not strictly increasing');
   assert.throws(() => parseIntervals('12h, 12h, 2d'), /Invalid review schedule/, 'duplicate timing');
   assert.throws(() => parseIntervals('12h, 24h, 4d, 2d'), /Invalid review schedule/, 'days must increase');
+  assert.throws(() => parseIntervals('12h, 24h, 999999999999999999d'), /Invalid review schedule/, 'absurd day count');
+  assert.throws(() => parseIntervals('12h, 24h, 36501d'), /Invalid review schedule/, 'above the 100-year cap');
+  assert.deepEqual(parseIntervals('12h, 24h, 36500d'), ['12h', '24h', '36500d'], 'the 100-year cap itself is usable');
+  const far = scheduleNext({ stage: 2 }, 95, ['12h', '24h', '36500d']);
+  assert.ok(Number.isFinite(Date.parse(far.dueAt)), 'a capped schedule still produces a valid due date');
 });
 
 test('the timeline has one ordered set of hours', () => {

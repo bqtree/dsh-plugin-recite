@@ -2,6 +2,15 @@
 
 All notable changes to this plugin are recorded here. Versions follow SemVer for the npm package (pre-1.0: minor versions carry features, patch versions carry fixes).
 
+## [0.9.1] - 2026-12-15
+
+### Fixed
+
+- **Corrupt state files are no longer treated as an empty library.** When `state.json` cannot be parsed (or has an invalid top-level shape), the plugin renames the bad file to `state.json.corrupt-<timestamp>-<suffix>`, reports `State file is corrupted` with the preserved path and stops the read/write instead of silently replacing the user's articles with defaults.
+- **Bounded requests and inputs.** The HTTP route caps request bodies at 5 MiB; stored article content and recall submissions are capped at 200,000 characters; backup imports are capped at 5,000 articles, 5,000 history entries and 200,000 characters per article. Rejections return clear errors and leave local state untouched. Backup merge now uses maps/sets for duplicate checks instead of quadratic scans.
+- **Review-schedule bounds.** Interval entries are capped at 36,500 days (876,000 hours). Extremely large values such as `999999999999999999d` are rejected at parse time instead of producing a `RangeError` later when computing a due date.
+- New error messages are localized in all eight UI languages; the market index advertises 0.9.1 (timestamp synced after npm publish).
+
 ## [0.9.0] - 2026-12-14
 
 ### Added
@@ -17,7 +26,7 @@ All notable changes to this plugin are recorded here. Versions follow SemVer for
 - Settings now has the single unified timeline field and backup controls; new strings are localized in all eight UI languages.
 - The plugin icon is now a transparent 36×36 blue-gradient glyph matching the official DSH icon treatment (no self-drawn tile; render size is controlled by the host), and the bundled market index copies the same SVG.
 - Settings hints were shortened and localized in all eight UI languages.
-- README corrected to describe four tabs plus the Practice/Report views, timeline rules, backup merge semantics, cropped real screenshots of Today, Practice, Report, Library, History and Settings, and the current test count (61).
+- README corrected to describe four tabs plus the Practice/Report views, timeline rules, backup merge semantics, cropped real screenshots of Today, Practice, Report, Library, History and Settings, and the current test count (64).
 - Package version bumped to 0.9.0; bundled market index updated to advertise it.
 
 ## [0.8.2] - 2026-12-14

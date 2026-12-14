@@ -6,6 +6,7 @@ import { promises as fs } from 'node:fs';
 import { Store } from '../lib/store.js';
 import { createApi } from '../lib/api.js';
 import { makeBackup } from '../lib/backup.js';
+import { MAX_ARTICLES, MAX_ARTICLE_CHARS, MAX_RECALL_CHARS } from '../lib/limits.js';
 
 const TEXT = '庆历四年春，滕子京谪守巴陵郡。越明年，政通人和，百废具兴，乃重修岳阳楼，增其旧制，刻唐贤今人诗赋于其上，属予作文以记之。\n\n予观夫巴陵胜状，在洞庭一湖。衔远山，吞长江，浩浩汤汤，横无际涯；朝晖夕阴，气象万千。此则岳阳楼之大观也，前人之述备矣。';
 
@@ -443,4 +444,61 @@ test('seed-samples never touches a non-empty library and refuses duplicates', as
   const after = await empty.store.read();
   assert.equal(after.articles.length, 6, 'the loser did not add a second copy');
   assert.equal((await store.read()).articles.length, 1);
+});
+
+test('corrupt state is preserved as a .corrupt copy and never overwritten silently', async () => {
+  const { api, dir } = await setup();
+  const statePath = path.join(dir, 'state.json');
+  const broken = '{ "settings": { "intervals": [';
+  await fs.writeFile(statePath, broken, 'utf8');
+
+  const r = await api.handle({ method: 'POST', path: 'add', body: { title: 'T', content: TEXT } });
+  assert.equal(r.status, 500);
+  assert.equal(r.body.error, 'State file is corrupted');
+  assert.equal(r.body.code, 'STATE_CORRUPT');
+  assert.ok(r.body.preservedPath, 'the preserved path is reported');
+  assert.equal(path.dirname(r.body.preservedPath), dir);
+  assert.equal(await fs.readFile(r.body.preservedPath, 'utf8'), broken, 'raw corrupt bytes are kept');
+  await assert.rejects(fs.readFile(statePath, 'utf8'), (err) => err.code === 'ENOENT', 'the bad file was moved, not left to be overwritten');
+  assert.equal((await fs.readdir(dir)).filter((f) => f.includes('.corrupt-')).length, 1);
+});
+
+test('API rejects oversized articles, recall text and backups', async () => {
+  const { api } = await setup();
+  const huge = 'x'.repeat(MAX_ARTICLE_CHARS + 1);
+
+  const badAdd = await api.handle({ method: 'POST', path: 'add', body: { title: 'T', content: huge } });
+  assert.equal(badAdd.status, 400);
+  assert.equal(badAdd.body.error, 'Article is too long');
+
+  const added = await api.handle({ method: 'POST', path: 'add', body: { title: 'T', content: TEXT } });
+  const id = added.body.article.id;
+  const badUpdate = await api.handle({ method: 'POST', path: 'update', body: { id, content: huge } });
+  assert.equal(badUpdate.status, 400);
+  assert.equal(badUpdate.body.error, 'Article is too long');
+
+  const badCheck = await api.handle({
+    method: 'POST', path: 'check', body: { id, text: 'x'.repeat(MAX_RECALL_CHARS + 1) }
+  });
+  assert.equal(badCheck.status, 400);
+  assert.equal(badCheck.body.error, 'Recall text is too long');
+
+  const wrap = (payload) => ({ format: 'recite-backup', formatVersion: 1, data: payload });
+  const badContent = await api.handle({
+    method: 'POST', path: 'import', mode: 'merge',
+    body: { backup: wrap({ settings: {}, articles: [{ id: 'a', title: 'T', content: huge }], sessions: [] }), mode: 'merge' }
+  });
+  assert.equal(badContent.status, 400);
+  assert.equal(badContent.body.error, 'Backup exceeds limits');
+
+  const many = Array.from({ length: MAX_ARTICLES + 1 }, (_, i) => ({ id: 'a' + i, title: 'T', content: 'x' }));
+  const tooMany = await api.handle({
+    method: 'POST', path: 'import',
+    body: { backup: wrap({ settings: {}, articles: many, sessions: [] }), mode: 'merge' }
+  });
+  assert.equal(tooMany.status, 400);
+  assert.equal(tooMany.body.error, 'Backup exceeds limits');
+
+  const state = await api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles.length, 1, 'rejected requests leave local state untouched');
 });

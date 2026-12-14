@@ -816,7 +816,12 @@ window.__ModuleLoader__.load({
         samplesConflict: '文章库已有内容，示例没有导入。',
         errLibraryNotEmpty: '文章库不是空的，示例未导入',
         errBadBackup: '备份文件格式无效或已损坏',
-        errSchedule: '格式不对：前两项用 h，后面用 d，且严格递增'
+        errSchedule: '格式不对：前两项用 h，后面用 d，且严格递增',
+        errStateCorrupt: '状态文件损坏，已保留损坏副本并停止读取',
+        errBodyTooLarge: '请求内容过大',
+        errBackupTooLarge: '备份超出大小限制',
+        errArticleTooLong: '文章正文超出长度限制',
+        errRecallTooLong: '默写内容超出长度限制'
       },
       en: {
         intervals: 'Review schedule',
@@ -840,7 +845,12 @@ window.__ModuleLoader__.load({
         samplesConflict: 'The library already has content; samples were not added.',
         errLibraryNotEmpty: 'The library is not empty; samples were not added.',
         errBadBackup: 'The backup file is invalid or damaged.',
-        errSchedule: 'Invalid schedule: first two in h, rest in d, strictly increasing.'
+        errSchedule: 'Invalid schedule: first two in h, rest in d, strictly increasing.',
+        errStateCorrupt: 'The state file is corrupted; a copy was preserved and reading stopped.',
+        errBodyTooLarge: 'The request is too large.',
+        errBackupTooLarge: 'The backup exceeds the size limits.',
+        errArticleTooLong: 'The article text is too long.',
+        errRecallTooLong: 'The recall text is too long.'
       },
       ja: {
         intervals: '復習スケジュール',
@@ -864,7 +874,12 @@ window.__ModuleLoader__.load({
         samplesConflict: 'ライブラリにすでに内容があるため、サンプルは追加されませんでした。',
         errLibraryNotEmpty: 'ライブラリが空ではありません。サンプルは追加されませんでした。',
         errBadBackup: 'バックアップファイルが不正か破損しています。',
-        errSchedule: '形式が正しくありません：最初の2項は h、以降は d で、厳密に増加させてください。'
+        errSchedule: '形式が正しくありません：最初の2項は h、以降は d で、厳密に増加させてください。',
+        errStateCorrupt: '状態ファイルが破損しているため、壊れたファイルを保存して読み込みを停止しました。',
+        errBodyTooLarge: 'リクエストが大きすぎます。',
+        errBackupTooLarge: 'バックアップがサイズ制限を超えています。',
+        errArticleTooLong: '本文が長すぎます。',
+        errRecallTooLong: '書き出した内容が長すぎます。'
       },
       fr: {
         intervals: 'Calendrier de révision',
@@ -888,7 +903,12 @@ window.__ModuleLoader__.load({
         samplesConflict: 'La bibliothèque contient déjà des éléments ; les exemples n’ont pas été ajoutés.',
         errLibraryNotEmpty: 'La bibliothèque n’est pas vide ; les exemples n’ont pas été ajoutés.',
         errBadBackup: 'Le fichier de sauvegarde est invalide ou endommagé.',
-        errSchedule: 'Format invalide : deux premières entrées en h, les suivantes en d, strictement croissantes.'
+        errSchedule: 'Format invalide : deux premières entrées en h, les suivantes en d, strictement croissantes.',
+        errStateCorrupt: 'Le fichier d’état est corrompu ; une copie a été conservée et la lecture a été arrêtée.',
+        errBodyTooLarge: 'La requête est trop volumineuse.',
+        errBackupTooLarge: 'La sauvegarde dépasse les limites de taille.',
+        errArticleTooLong: 'Le texte de l’article est trop long.',
+        errRecallTooLong: 'Le texte de rappel est trop long.'
       },
       es: {
         intervals: 'Calendario de repaso',
@@ -912,7 +932,12 @@ window.__ModuleLoader__.load({
         samplesConflict: 'La biblioteca ya tiene contenido; no se añadieron los ejemplos.',
         errLibraryNotEmpty: 'La biblioteca no está vacía; no se añadieron los ejemplos.',
         errBadBackup: 'El archivo de copia no es válido o está dañado.',
-        errSchedule: 'Formato no válido: las dos primeras en h, el resto en d, estrictamente crecientes.'
+        errSchedule: 'Formato no válido: las dos primeras en h, el resto en d, estrictamente crecientes.',
+        errStateCorrupt: 'El archivo de estado está dañado; se guardó una copia y se detuvo la lectura.',
+        errBodyTooLarge: 'La solicitud es demasiado grande.',
+        errBackupTooLarge: 'La copia de seguridad supera los límites de tamaño.',
+        errArticleTooLong: 'El texto del artículo es demasiado largo.',
+        errRecallTooLong: 'El texto de recuerdo es demasiado largo.'
       },
       pt: {
         intervals: 'Agenda de revisão',
@@ -936,7 +961,12 @@ window.__ModuleLoader__.load({
         samplesConflict: 'A biblioteca já tem conteúdo; os exemplos não foram adicionados.',
         errLibraryNotEmpty: 'A biblioteca não está vazia; os exemplos não foram adicionados.',
         errBadBackup: 'O arquivo de backup é inválido ou está danificado.',
-        errSchedule: 'Formato inválido: as duas primeiras em h, as demais em d, estritamente crescentes.'
+        errSchedule: 'Formato inválido: as duas primeiras em h, as demais em d, estritamente crescentes.',
+        errStateCorrupt: 'O arquivo de estado está corrompido; uma cópia foi preservada e a leitura foi interrompida.',
+        errBodyTooLarge: 'A requisição é grande demais.',
+        errBackupTooLarge: 'O backup excede os limites de tamanho.',
+        errArticleTooLong: 'O texto do artigo é longo demais.',
+        errRecallTooLong: 'O texto de recordação é longo demais.'
       },
       de: {
         intervals: 'Wiederholungsplan',
@@ -960,7 +990,12 @@ window.__ModuleLoader__.load({
         samplesConflict: 'Die Bibliothek enthält bereits Inhalt; die Beispiele wurden nicht hinzugefügt.',
         errLibraryNotEmpty: 'Die Bibliothek ist nicht leer; die Beispiele wurden nicht hinzugefügt.',
         errBadBackup: 'Die Sicherungsdatei ist ungültig oder beschädigt.',
-        errSchedule: 'Ungültiges Format: erste zwei in h, danach d, streng aufsteigend.'
+        errSchedule: 'Ungültiges Format: erste zwei in h, danach d, streng aufsteigend.',
+        errStateCorrupt: 'Die Zustandsdatei ist beschädigt; eine Kopie wurde gesichert und das Lesen gestoppt.',
+        errBodyTooLarge: 'Die Anfrage ist zu groß.',
+        errBackupTooLarge: 'Die Sicherung überschreitet die Größenlimits.',
+        errArticleTooLong: 'Der Artikeltext ist zu lang.',
+        errRecallTooLong: 'Der Erinnerungstext ist zu lang.'
       },
       ru: {
         intervals: 'Расписание повторений',
@@ -984,7 +1019,12 @@ window.__ModuleLoader__.load({
         samplesConflict: 'В библиотеке уже есть материалы; примеры не добавлены.',
         errLibraryNotEmpty: 'Библиотека не пуста; примеры не добавлены.',
         errBadBackup: 'Файл резервной копии повреждён или не подходит.',
-        errSchedule: 'Неверный формат: первые две записи в h, далее в d, строго по возрастанию.'
+        errSchedule: 'Неверный формат: первые две записи в h, далее в d, строго по возрастанию.',
+        errStateCorrupt: 'Файл состояния повреждён; копия сохранена, чтение остановлено.',
+        errBodyTooLarge: 'Слишком большой запрос.',
+        errBackupTooLarge: 'Резервная копия превышает допустимый размер.',
+        errArticleTooLong: 'Текст статьи слишком длинный.',
+        errRecallTooLong: 'Текст ответа слишком длинный.'
       }
     };
     Object.keys(EXTRA_I18N).forEach((id) => { if (DICTS[id]) Object.assign(DICTS[id], EXTRA_I18N[id]); });
@@ -996,7 +1036,12 @@ window.__ModuleLoader__.load({
       'id is required': 'errId',
       'Library is not empty': 'errLibraryNotEmpty',
       'Not a valid Recite backup': 'errBadBackup',
-      'Invalid review schedule': 'errSchedule'
+      'Invalid review schedule': 'errSchedule',
+      'State file is corrupted': 'errStateCorrupt',
+      'Request body too large': 'errBodyTooLarge',
+      'Backup exceeds limits': 'errBackupTooLarge',
+      'Article is too long': 'errArticleTooLong',
+      'Recall text is too long': 'errRecallTooLong'
     };
 
     let localeRef = null;
