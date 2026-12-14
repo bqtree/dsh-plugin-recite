@@ -5,6 +5,7 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { Store } from '../lib/store.js';
 import { createApi } from '../lib/api.js';
+import { makeBackup } from '../lib/backup.js';
 
 const TEXT = '庆历四年春，滕子京谪守巴陵郡。越明年，政通人和，百废具兴，乃重修岳阳楼，增其旧制，刻唐贤今人诗赋于其上，属予作文以记之。\n\n予观夫巴陵胜状，在洞庭一湖。衔远山，吞长江，浩浩汤汤，横无际涯；朝晖夕阴，气象万千。此则岳阳楼之大观也，前人之述备矣。';
 
@@ -25,7 +26,11 @@ test('GET state starts empty with default settings', async () => {
   const { api } = await setup();
   const r = await api.handle({ method: 'GET', path: 'state' });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.settings, { intervals: [1, 2, 4, 7, 15, 30, 60, 120], strictPunct: false, showBadge: true });
+  assert.deepEqual(r.body.settings, {
+    intervals: ['12h', '24h', '2d', '4d', '7d', '15d', '30d', '60d', '120d'],
+    strictPunct: false,
+    showBadge: true
+  });
   assert.equal(r.body.articles.length, 0);
   assert.equal(r.body.due.length, 0);
   assert.equal(r.body.stats.total, 0);
@@ -41,6 +46,8 @@ test('POST add validates and stores an article', async () => {
   assert.ok(r.body.article.id);
   assert.equal(r.body.article.chars, 119);
   assert.equal(r.body.article.stage, 0);
+  const dueIn = new Date(r.body.article.dueAt).getTime() - Date.now();
+  assert.ok(dueIn > 11.9 * 3600000 && dueIn <= 12 * 3600000, 'first review is in 12h, got ' + dueIn);
 
   const state = await api.handle({ method: 'GET', path: 'state' });
   assert.equal(state.body.articles.length, 1);
@@ -120,13 +127,25 @@ test('POST skip marks an article as memorised without a check', async () => {
   assert.equal(state.body.stats.avg, null, 'skipped attempts do not move the fit average');
 });
 
-test('POST settings normalizes intervals and clamps the goal', async () => {
+test('POST settings accepts one unified schedule and rejects invalid timelines', async () => {
   const { api } = await setup();
-  const r = await api.handle({ method: 'POST', path: 'settings', body: { intervals: '3, 1, 7', strictPunct: true, showBadge: false } });
+  const r = await api.handle({
+    method: 'POST', path: 'settings',
+    body: { intervals: '6h, 12h, 1d, 3d, 7d', strictPunct: true, showBadge: false }
+  });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.body.settings.intervals, [1, 3, 7]);
+  assert.deepEqual(r.body.settings.intervals, ['6h', '12h', '1d', '3d', '7d']);
   assert.equal(r.body.settings.strictPunct, true);
   assert.equal(r.body.settings.showBadge, false);
+  assert.equal(r.body.settings.firstReviewHours, undefined);
+
+  for (const bad of ['6h', '6d, 12h, 1d', '6h, 1d, 3d', '6h, 12h, 1d, 1d', '6h, 12h, 3d, 2d', '6h, 12h, 1h']) {
+    const rejected = await api.handle({ method: 'POST', path: 'settings', body: { intervals: bad } });
+    assert.equal(rejected.status, 400, 'rejects ' + bad);
+    assert.equal(rejected.body.error, 'Invalid review schedule');
+  }
+  const state = await api.handle({ method: 'GET', path: 'state' });
+  assert.deepEqual(state.body.settings.intervals, ['6h', '12h', '1d', '3d', '7d'], 'rejected input leaves settings untouched');
 });
 
 test('POST remove deletes and keeps history', async () => {
@@ -151,4 +170,277 @@ test('unknown route and bad method answer predictably', async () => {
   assert.equal(r.status, 404);
   const r2 = await api.handle({ method: 'DELETE', path: 'state' });
   assert.equal(r2.status, 404);
+});
+
+test('timeline changes apply to new articles only and move through hours then days', async () => {
+  const { api } = await setup();
+  const first = await api.handle({ method: 'POST', path: 'add', body: { title: 'A', content: TEXT } });
+  const firstDue = first.body.article.dueAt;
+
+  await api.handle({ method: 'POST', path: 'settings', body: { intervals: '6h, 12h, 1d, 3d' } });
+  const second = await api.handle({ method: 'POST', path: 'add', body: { title: 'B', content: TEXT } });
+  const dueIn = new Date(second.body.article.dueAt).getTime() - Date.now();
+  assert.ok(dueIn > 5.9 * 3600000 && dueIn <= 6 * 3600000, 'new article due in 6h, got ' + dueIn);
+
+  const state = await api.handle({ method: 'GET', path: 'state' });
+  const a = state.body.articles.find((x) => x.title === 'A');
+  assert.equal(a.dueAt, firstDue, 'an existing article keeps its due time');
+
+  const id = second.body.article.id;
+  const firstCheck = await api.handle({ method: 'POST', path: 'check', body: { id, text: TEXT } });
+  assert.equal(firstCheck.body.schedule.stage, 1);
+  assert.equal(firstCheck.body.schedule.intervalHours, 12);
+  const secondCheck = await api.handle({ method: 'POST', path: 'check', body: { id, text: TEXT } });
+  assert.equal(secondCheck.body.schedule.stage, 2);
+  assert.equal(secondCheck.body.schedule.intervalHours, 24);
+  const thirdCheck = await api.handle({ method: 'POST', path: 'check', body: { id, text: TEXT } });
+  assert.equal(thirdCheck.body.schedule.intervalHours, 72);
+});
+
+test('export then merge-import restores settings, content and history', async () => {
+  const src = await setup();
+  await src.api.handle({
+    method: 'POST', path: 'settings',
+    body: { intervals: '6h, 12h, 1d, 3d, 7d', strictPunct: true, showBadge: false }
+  });
+  const added = await src.api.handle({ method: 'POST', path: 'add', body: { title: '岳阳楼记', content: TEXT, tags: ['古文'] } });
+  await src.api.handle({ method: 'POST', path: 'check', body: { id: added.body.article.id, text: TEXT, durationSec: 42 } });
+
+  const exp = await src.api.handle({ method: 'GET', path: 'backup' });
+  assert.equal(exp.status, 200);
+  assert.equal(exp.body.format, 'recite-backup');
+  assert.equal(exp.body.formatVersion, 1);
+  assert.ok(!Number.isNaN(Date.parse(exp.body.exportedAt)));
+  assert.equal(exp.body.data.articles[0].content, TEXT);
+  assert.equal(exp.body.data.sessions.length, 1);
+
+  const dst = await setup();
+  const imported = await dst.api.handle({ method: 'POST', path: 'import', body: { backup: exp.body, mode: 'merge' } });
+  assert.equal(imported.status, 200);
+  assert.equal(imported.body.mode, 'merge');
+  assert.deepEqual(imported.body.articles, { added: 1, skipped: 0, renamed: 0 });
+  assert.deepEqual(imported.body.sessions, { added: 1, skipped: 0 });
+  assert.equal(imported.body.settingsAdopted, true);
+  assert.equal(imported.body.backupPath, null);
+
+  const state = await dst.api.handle({ method: 'GET', path: 'state' });
+  assert.deepEqual(state.body.settings, exp.body.data.settings);
+  assert.equal(state.body.articles.length, 1);
+  assert.equal(state.body.articles[0].title, '岳阳楼记');
+  const content = await dst.api.handle({ method: 'GET', path: 'article', query: q({ id: state.body.articles[0].id }) });
+  assert.equal(content.body.content, TEXT);
+  const history = await dst.api.handle({ method: 'GET', path: 'history' });
+  assert.equal(history.body.sessions.length, 1);
+  assert.equal(history.body.sessions[0].score, 100);
+
+  const again = await dst.api.handle({ method: 'POST', path: 'import', body: { backup: exp.body, mode: 'merge' } });
+  assert.deepEqual(again.body.articles, { added: 0, skipped: 1, renamed: 0 });
+  assert.deepEqual(again.body.sessions, { added: 0, skipped: 1 });
+  assert.equal((await dst.api.handle({ method: 'GET', path: 'state' })).body.articles.length, 1);
+});
+
+test('merge keeps local data, renames id conflicts, remaps sessions and is idempotent', async () => {
+  const dst = await setup();
+  const local = await dst.api.handle({ method: 'POST', path: 'add', body: { title: '本地', content: TEXT } });
+  const keep = await dst.api.handle({ method: 'POST', path: 'add', body: { title: '只存在本地', content: '本地独有内容。' } });
+  await dst.store.mutate((d) => {
+    d.settings.intervals = ['6h', '12h', '1d', '3d'];
+    d.articles.find((x) => x.title === '本地').id = 'same-id';
+    d.articles.find((x) => x.title === '本地').content = '本地同号但内容不同。';
+  });
+  const backup = makeBackup({
+    settings: { intervals: ['12h', '24h', '2d'], strictPunct: true, showBadge: false },
+    articles: [
+      { id: 'same-id', title: '本地', content: '备份里同号的文章内容。', tags: ['备份'] },
+      { id: 'new-id', title: '新文章', content: '备份新增内容。', tags: ['新'] }
+    ],
+    sessions: [
+      { id: 'sess-renamed', articleId: 'same-id', title: '本地', at: '2026-12-01T10:00:00.000Z', score: 88 },
+      { id: 'sess-new', articleId: 'new-id', title: '新文章', at: '2026-12-02T10:00:00.000Z', score: 77 }
+    ]
+  });
+
+  const r = await dst.api.handle({ method: 'POST', path: 'import', body: { backup, mode: 'merge' } });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.settingsAdopted, false);
+  assert.deepEqual(r.body.articles, { added: 1, skipped: 0, renamed: 1 });
+  assert.deepEqual(r.body.sessions, { added: 2, skipped: 0 });
+
+  const state = await dst.api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles.length, 4);
+  assert.deepEqual(state.body.settings.intervals, ['6h', '12h', '1d', '3d'], 'non-empty merge keeps local settings');
+  assert.ok(local.body.article.id);
+  assert.ok(state.body.articles.some((x) => x.id === 'same-id'));
+  assert.ok(state.body.articles.some((x) => x.id === keep.body.article.id));
+  const localSame = state.body.articles.find((x) => x.id === 'same-id');
+  assert.equal(localSame.preview, '本地同号但内容不同。');
+  const renamed = state.body.articles.find((x) => x.title === '本地' && x.id !== 'same-id');
+  assert.ok(renamed, 'incoming conflicting article kept under a new id');
+
+  const history = await dst.api.handle({ method: 'GET', path: 'history' });
+  const renamedSession = history.body.sessions.find((s) => s.id === 'sess-renamed');
+  assert.ok(renamedSession);
+  assert.equal(renamedSession.articleId, renamed.id, 'session follows the renamed article');
+  const newSession = history.body.sessions.find((s) => s.id === 'sess-new');
+  assert.equal(newSession.articleId, 'new-id');
+
+  const again = await dst.api.handle({ method: 'POST', path: 'import', body: { backup, mode: 'merge' } });
+  assert.deepEqual(again.body.articles, { added: 0, skipped: 2, renamed: 0 });
+  assert.deepEqual(again.body.sessions, { added: 0, skipped: 2 });
+  assert.equal((await dst.api.handle({ method: 'GET', path: 'state' })).body.articles.length, 4);
+});
+
+test('replace import overwrites atomically and saves the old state file first', async () => {
+  const src = await setup();
+  const added = await src.api.handle({ method: 'POST', path: 'add', body: { title: '备份文章', content: TEXT } });
+  await src.api.handle({ method: 'POST', path: 'check', body: { id: added.body.article.id, text: TEXT } });
+  const backup = (await src.api.handle({ method: 'GET', path: 'backup' })).body;
+
+  const dst = await setup();
+  const statePath = path.join(dst.dir, 'state.json');
+  await dst.api.handle({ method: 'POST', path: 'add', body: { title: '会被覆盖的旧文章', content: '旧内容。' } });
+  const rawBefore = await fs.readFile(statePath, 'utf8');
+
+  const r = await dst.api.handle({ method: 'POST', path: 'import', body: { backup, mode: 'replace' } });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.mode, 'replace');
+  assert.equal(r.body.settingsAdopted, true);
+  assert.deepEqual(r.body.articles, { added: 1, skipped: 0, renamed: 0 });
+  assert.ok(r.body.backupPath, 'a safety copy path is returned');
+  assert.equal(path.dirname(r.body.backupPath), dst.dir);
+  assert.equal(await fs.readFile(r.body.backupPath, 'utf8'), rawBefore, 'raw old file preserved byte for byte');
+
+  const state = await dst.api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles.length, 1);
+  assert.equal(state.body.articles[0].title, '备份文章');
+  assert.equal((await dst.api.handle({ method: 'GET', path: 'history' })).body.sessions.length, 1);
+
+  const empty = await setup();
+  const noFile = await empty.api.handle({ method: 'POST', path: 'import', body: { backup, mode: 'replace' } });
+  assert.equal(noFile.status, 200);
+  assert.equal(noFile.body.backupPath, null, 'nothing to save when no local state file exists');
+  assert.equal((await empty.api.handle({ method: 'GET', path: 'state' })).body.articles.length, 1);
+});
+
+test('invalid backups are rejected without touching local state', async () => {
+  const { api, dir, store } = await setup();
+  await api.handle({ method: 'POST', path: 'add', body: { title: 'T', content: TEXT } });
+  const before = await store.read();
+  for (const bad of [
+    null,
+    {},
+    { format: 'recite-backup', formatVersion: 2, data: { articles: [] } },
+    { format: 'other', data: { articles: [] } },
+    { articles: [{ title: '没有正文' }] },
+    { articles: [], sessions: 'wrong' }
+  ]) {
+    const r = await api.handle({ method: 'POST', path: 'import', body: { backup: bad, mode: 'replace' } });
+    assert.equal(r.status, 400, 'rejects ' + JSON.stringify(bad));
+    assert.equal(r.body.error, 'Not a valid Recite backup');
+  }
+  const after = await store.read();
+  assert.deepEqual(after, before);
+  assert.equal((await fs.readdir(dir)).filter((f) => f.includes('.bak-')).length, 0, 'no safety copy for rejected input');
+});
+
+test('raw state.json can be imported as a backup too', async () => {
+  const { api, store } = await setup();
+  const rawState = {
+    version: 1,
+    settings: { intervals: [1, 2], firstReviewHours: 8, strictPunct: false, showBadge: true },
+    articles: [{ id: 'raw-1', title: '手抄状态', content: TEXT }],
+    sessions: []
+  };
+  const r = await api.handle({ method: 'POST', path: 'import', body: { backup: rawState, mode: 'merge' } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.articles, { added: 1, skipped: 0, renamed: 0 });
+  const state = await api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.settings.intervals.join(', '), '8h, 24h, 2d');
+  assert.equal(state.body.settings.firstReviewHours, undefined);
+  assert.equal((await store.read()).version, 2);
+  assert.equal(state.body.articles[0].title, '手抄状态');
+});
+
+test('legacy two-axis state migrates into one timeline without changing due times', async () => {
+  const { store } = await setup();
+  const dueAt = '2026-12-20T08:00:00.000Z';
+  await store.write({
+    version: 1,
+    settings: {
+      intervals: [1, 3, 7, 14],
+      firstReviewHours: 6,
+      strictPunct: true,
+      showBadge: false
+    },
+    articles: [
+      { id: 'legacy-0', title: '零档', content: '正文一。', stage: 0, intervalDays: 0.25, dueAt, reviewCount: 0 },
+      { id: 'legacy-2', title: '二档', content: '正文二。', stage: 2, intervalDays: 7, dueAt: '2026-12-21T08:00:00.000Z', reviewCount: 2 }
+    ],
+    sessions: [
+      { id: 'legacy-session', articleId: 'legacy-0', title: '零档', at: '2026-12-14T00:00:00.000Z', score: 80, stageBefore: 0, stageAfter: 0 }
+    ]
+  });
+  const state = await store.read();
+  assert.equal(state.version, 2);
+  assert.deepEqual(state.settings.intervals, ['6h', '24h', '3d', '7d', '14d']);
+  assert.equal(state.settings.firstReviewHours, undefined);
+  assert.equal(state.settings.strictPunct, true);
+  assert.equal(state.settings.showBadge, false);
+  assert.equal(state.articles.find((a) => a.id === 'legacy-0').stage, 1);
+  assert.equal(state.articles.find((a) => a.id === 'legacy-2').stage, 3);
+  assert.equal(state.articles.find((a) => a.id === 'legacy-0').dueAt, dueAt, 'due time untouched');
+  assert.equal(state.sessions[0].stageBefore, 1);
+  assert.equal(state.sessions[0].stageAfter, 1);
+});
+
+test('default legacy state migrates to the unified default timeline', async () => {
+  const { store } = await setup();
+  await store.write({
+    version: 1,
+    settings: { intervals: [1, 2, 4, 7, 15, 30, 60, 120], firstReviewHours: 12, strictPunct: false, showBadge: true },
+    articles: [{ id: 'a', title: 'A', content: '正文。', stage: 7, dueAt: '2026-12-20T00:00:00.000Z' }],
+    sessions: []
+  });
+  const state = await store.read();
+  assert.deepEqual(state.settings.intervals, ['12h', '24h', '2d', '4d', '7d', '15d', '30d', '60d', '120d']);
+  assert.equal(state.articles[0].stage, 8);
+});
+
+test('seed-samples fills an empty library with six varied articles due after the configured hours', async () => {
+  const { api } = await setup();
+  const r = await api.handle({ method: 'POST', path: 'seed-samples', body: {} });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.added, 6);
+  assert.deepEqual(r.body.articles.map((a) => a.title), ['岳阳楼记', '陋室铭', '爱莲说', '春晓', 'If—', 'Sonnet 18']);
+
+  const state = await api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles.length, 6);
+  for (const a of state.body.articles) {
+    const dueIn = new Date(a.dueAt).getTime() - Date.now();
+    assert.ok(dueIn > 11.9 * 3600000 && dueIn <= 12 * 3600000, 'sample due in 12h, got ' + dueIn);
+  }
+  const full = await api.handle({ method: 'GET', path: 'article', query: q({ id: state.body.articles[0].id }) });
+  assert.match(full.body.content, /先天下之忧而忧/);
+});
+
+test('seed-samples never touches a non-empty library and refuses duplicates', async () => {
+  const { api, store } = await setup();
+  const custom = await api.handle({ method: 'POST', path: 'add', body: { title: '我的文章', content: TEXT } });
+  const conflict = await api.handle({ method: 'POST', path: 'seed-samples', body: {} });
+  assert.equal(conflict.status, 409);
+  assert.equal(conflict.body.error, 'Library is not empty');
+  const state = await api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles.length, 1);
+  assert.equal(state.body.articles[0].id, custom.body.article.id);
+  assert.equal(state.body.articles[0].title, '我的文章');
+
+  const empty = await setup();
+  const [a, b] = await Promise.all([
+    empty.api.handle({ method: 'POST', path: 'seed-samples', body: {} }),
+    empty.api.handle({ method: 'POST', path: 'seed-samples', body: {} })
+  ]);
+  assert.deepEqual([a.status, b.status].sort(), [200, 409], 'one concurrent seed wins');
+  const after = await empty.store.read();
+  assert.equal(after.articles.length, 6, 'the loser did not add a second copy');
+  assert.equal((await store.read()).articles.length, 1);
 });

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  compare, scheduleNext, initialSchedule, splitClauses, normalizeIntervals, DEFAULT_INTERVALS
+  compare, scheduleNext, initialSchedule, splitClauses, normalizeIntervals, DEFAULT_INTERVALS,
+  parseIntervals, scheduleHours, SCORE_WEIGHTS, HOUR
 } from '../lib/engine.js';
 
 const ORIG = '庆历四年春，滕子京谪守巴陵郡。越明年，政通人和，百废具兴，乃重修岳阳楼，增其旧制，刻唐贤今人诗赋于其上，属予作文以记之。\n\n予观夫巴陵胜状，在洞庭一湖。衔远山，吞长江，浩浩汤汤，横无际涯；朝晖夕阴，气象万千。此则岳阳楼之大观也，前人之述备矣。';
@@ -52,21 +53,25 @@ test('schedule climbs, holds, shrinks, resets', () => {
   const up = scheduleNext({ stage: 0 }, 95, iv);
   assert.equal(up.stage, 1);
   assert.equal(up.action, 'up');
-  assert.equal(up.intervalDays, 2);
+  assert.equal(up.intervalHours, 24);
+  assert.equal(up.intervalDays, 1);
 
   const stay = scheduleNext({ stage: 2 }, 75, iv);
   assert.equal(stay.stage, 2);
   assert.equal(stay.action, 'stay');
-  assert.equal(stay.intervalDays, iv[2]);
+  assert.equal(stay.intervalHours, 48);
+  assert.equal(stay.intervalDays, 2);
 
   const shrink = scheduleNext({ stage: 2 }, 55, iv);
   assert.equal(shrink.stage, 1);
   assert.equal(shrink.action, 'shrink');
-  assert.equal(shrink.intervalDays, iv[2] * 0.5);
+  assert.equal(shrink.intervalHours, 24);
+  assert.equal(shrink.intervalDays, 1);
 
   const reset = scheduleNext({ stage: 4 }, 20, iv);
   assert.equal(reset.stage, 0);
   assert.equal(reset.action, 'reset');
+  assert.equal(reset.intervalHours, 6);
   assert.equal(reset.intervalDays, 0.25);
 });
 
@@ -77,9 +82,52 @@ test('top rung stays at the top', () => {
 });
 
 test('intervals normalize and fall back', () => {
-  assert.deepEqual(normalizeIntervals([4, '2', -1, 'x']), [2, 4]);
+  assert.deepEqual(parseIntervals('12h, 24h, 2d, 4d'), ['12h', '24h', '2d', '4d']);
+  assert.deepEqual(parseIntervals('0.5, 12, 2, 4'), ['0.5h', '12h', '2d', '4d']);
+  assert.deepEqual(parseIntervals('5h 30h 1.5d 3d'), ['5h', '30h', '1.5d', '3d']);
+  assert.deepEqual(normalizeIntervals(['12h', '24h', '2d']), ['12h', '24h', '2d']);
   assert.deepEqual(normalizeIntervals([]), DEFAULT_INTERVALS);
-  const first = initialSchedule([3, 9]);
+  assert.deepEqual(normalizeIntervals(['nonsense']), DEFAULT_INTERVALS);
+  assert.throws(() => parseIntervals('12h'), /Invalid review schedule/);
+  assert.throws(() => parseIntervals('12d, 24h, 2d'), /Invalid review schedule/, 'first entry must be hours');
+  assert.throws(() => parseIntervals('12h, 2d, 4d'), /Invalid review schedule/, 'second entry must be hours');
+  assert.throws(() => parseIntervals('12h, 24h, 1h'), /Invalid review schedule/, 'third entry must be days');
+  assert.throws(() => parseIntervals('12h, 24h, 1d'), /Invalid review schedule/, '1d equals 24h, not strictly increasing');
+  assert.throws(() => parseIntervals('12h, 12h, 2d'), /Invalid review schedule/, 'duplicate timing');
+  assert.throws(() => parseIntervals('12h, 24h, 4d, 2d'), /Invalid review schedule/, 'days must increase');
+});
+
+test('the timeline has one ordered set of hours', () => {
+  assert.deepEqual(
+    scheduleHours(DEFAULT_INTERVALS),
+    [12, 24, 48, 96, 168, 360, 720, 1440, 2880]
+  );
+  assert.equal(DEFAULT_INTERVALS[0], '12h');
+  assert.equal(DEFAULT_INTERVALS[1], '24h');
+  assert.ok(DEFAULT_INTERVALS.slice(2).every((x) => x.endsWith('d')));
+});
+
+test('new articles use the first timeline entry', () => {
+  const now = Date.UTC(2026, 0, 2, 0, 0, 0);
+  const first = initialSchedule(DEFAULT_INTERVALS, now);
   assert.equal(first.stage, 0);
-  assert.equal(first.intervalDays, 3);
+  assert.equal(first.intervalDays, 0.5);
+  assert.equal(new Date(first.dueAt).getTime() - now, 12 * HOUR);
+
+  const custom = initialSchedule(['6h', '12h', '1d', '3d', '7d'], now);
+  assert.equal(custom.intervalDays, 0.25);
+  assert.equal(new Date(custom.dueAt).getTime() - now, 6 * HOUR);
+});
+
+test('score weights are explicit, sum to one, and produce the headline score', () => {
+  const weights = Object.values(SCORE_WEIGHTS);
+  assert.equal(weights.length, 4);
+  assert.ok(Math.abs(weights.reduce((a, b) => a + b, 0) - 1) < 1e-12);
+  const typed = ORIG.replace('前人之述备矣', '');
+  const r = compare(ORIG, typed);
+  const raw = SCORE_WEIGHTS.charF1 * r.charF1
+    + SCORE_WEIGHTS.wordF1 * r.wordF1
+    + SCORE_WEIGHTS.sentRecall * r.sentRecall
+    + SCORE_WEIGHTS.clauseRecall * r.clauseRecall;
+  assert.equal(r.score, Math.round(Math.max(0, Math.min(1, raw)) * 100));
 });

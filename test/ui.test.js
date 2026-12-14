@@ -145,7 +145,7 @@ async function makeWorld(seed, options = {}) {
   assert.ok(pageReg && navReg, 'main page and sidebar icon registered');
 
   return {
-    store, api, panels, navLabels, locale, theme, plugin,
+    store, api, dir, panels, navLabels, locale, theme, plugin,
     Page: pageReg.Comp,
     NavIcon: navReg.Comp,
     setFail(value) { failMode = value; },
@@ -326,19 +326,19 @@ test('History lists a graded attempt', async () => {
   unmount();
 });
 
-test('Settings saves intervals and goal', async () => {
+test('Settings saves the unified schedule and badge', async () => {
   const world = await makeWorld();
   const { container, unmount } = mount(world, world.Page);
   click(buttonByText(container, '设置'));
   assert.ok(await waitFor(() => container.querySelectorAll('.rc-setting').length >= 2));
   const inputs = container.querySelectorAll('.rc-setting .rc-input');
-  setValue(inputs[0], '1, 3, 7');
+  setValue(inputs[0], '6h, 12h, 1d, 3d, 7d');
   const checks = container.querySelectorAll('.rc-check input');
   click(checks[1]);
   click(buttonByText(container, '保存设置'));
   await sleep(120);
   const state = await world.api.handle({ method: 'GET', path: 'state' });
-  assert.deepEqual(state.body.settings.intervals, [1, 3, 7]);
+  assert.deepEqual(state.body.settings.intervals, ['6h', '12h', '1d', '3d', '7d']);
   assert.equal(state.body.settings.showBadge, false);
   unmount();
 });
@@ -438,4 +438,155 @@ test('Falls back to the document language when the locale service is absent', as
   assert.ok(await waitFor(() => container.textContent.includes('Heute erledigt')), 'German from <html lang>');
   unmount();
   window.document.documentElement.lang = 'en';
+});
+
+test('Settings edits one unified timeline and new articles follow its first entry', async () => {
+  const world = await makeWorld();
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => container.querySelector('.rc-tile')), 'state finishes loading first');
+  click(buttonByText(container, '设置'));
+  assert.ok(await waitFor(() => buttonByText(container, '保存设置')));
+  const inputs = container.querySelectorAll('.rc-setting .rc-input');
+  assert.equal(inputs.length, 1, 'the schedule is a single input, not two time axes');
+  assert.equal(inputs[0].value, '12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d');
+
+  setValue(inputs[0], '6h, 12h, 1d, 3d');
+  click(buttonByText(container, '保存设置'));
+  await sleep(150);
+  const state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.deepEqual(state.body.settings.intervals, ['6h', '12h', '1d', '3d']);
+
+  const added = await world.api.handle({ method: 'POST', path: 'add', body: { title: '六小时后', content: TEXT } });
+  const dueIn = new Date(added.body.article.dueAt).getTime() - Date.now();
+  assert.ok(dueIn > 5.9 * 3600000 && dueIn <= 6 * 3600000, 'new article due in 6h, got ' + dueIn);
+  unmount();
+});
+
+test('Settings rejects a malformed unified timeline inline', async () => {
+  const world = await makeWorld();
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => container.querySelector('.rc-tile')), 'state finishes loading first');
+  click(buttonByText(container, '设置'));
+  assert.ok(await waitFor(() => buttonByText(container, '保存设置')));
+  const input = container.querySelector('.rc-setting .rc-input');
+  setValue(input, '6h, 2d, 4d');
+  click(buttonByText(container, '保存设置'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-err') && container.textContent.includes('格式不对')), 'schedule error shown inline');
+  const state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.deepEqual(state.body.settings.intervals, ['12h', '24h', '2d', '4d', '7d', '15d', '30d', '60d', '120d']);
+  unmount();
+});
+
+test('Cold-start samples load from the empty Today page without clobbering anything', async () => {
+  const world = await makeWorld();
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(container, '载入示例文章')), 'empty Today offers samples');
+  assert.ok(buttonByText(container, '添加第一篇'), 'and a manual add entry point');
+  assert.ok(!buttonByText(container, '开始默写'));
+
+  click(buttonByText(container, '载入示例文章'));
+  assert.ok(await waitFor(() => container.textContent.includes('已载入 6 篇示例文章。')), 'notice shown');
+  assert.ok(await waitFor(() => container.textContent.includes('岳阳楼记') && container.textContent.includes('Sonnet 18')));
+  const state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles.length, 6);
+  assert.equal(buttonByText(container, '载入示例文章'), undefined, 'sample action disappears once the library has content');
+  unmount();
+});
+
+test('Settings exports a valid backup JSON file', async () => {
+  const world = await makeWorld(async (api) => {
+    await api.handle({ method: 'POST', path: 'add', body: { title: '要备份的文章', content: TEXT } });
+  });
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '设置'));
+  assert.ok(await waitFor(() => buttonByText(container, '导出备份')));
+
+  const originalCreate = URL.createObjectURL;
+  const originalRevoke = URL.revokeObjectURL;
+  const originalClick = window.HTMLAnchorElement.prototype.click;
+  let capturedBlob = null;
+  let capturedDownload = '';
+  URL.createObjectURL = (blob) => { capturedBlob = blob; return 'blob:recite-test'; };
+  URL.revokeObjectURL = () => {};
+  window.HTMLAnchorElement.prototype.click = function clickStub() { capturedDownload = this.download; };
+  try {
+    click(buttonByText(container, '导出备份'));
+    assert.ok(await waitFor(() => capturedBlob), 'a Blob was offered for download');
+    assert.match(capturedDownload, /^recite-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    const exported = JSON.parse(await capturedBlob.text());
+    assert.equal(exported.format, 'recite-backup');
+    assert.equal(exported.formatVersion, 1);
+    assert.equal(exported.data.articles.length, 1);
+    assert.equal(exported.data.articles[0].title, '要备份的文章');
+    assert.equal(exported.data.articles[0].content, TEXT);
+    assert.ok(await waitFor(() => container.textContent.includes('备份文件已生成。')));
+  } finally {
+    URL.createObjectURL = originalCreate;
+    URL.revokeObjectURL = originalRevoke;
+    window.HTMLAnchorElement.prototype.click = originalClick;
+    unmount();
+  }
+});
+
+function chooseImportFile(container, backup) {
+  const input = container.querySelector('.rc-import-input');
+  assert.ok(input, 'import file input exists');
+  const file = { name: 'backup.json', text: async () => JSON.stringify(backup) };
+  Object.defineProperty(input, 'files', { value: [file], configurable: true });
+  act(() => { input.dispatchEvent(new window.Event('change', { bubbles: true })); });
+}
+
+test('Settings import merges by default and only overwrites after explicit confirmation', async () => {
+  const source = await makeWorld(async (api) => {
+    await api.handle({ method: 'POST', path: 'add', body: { title: '备份文章', content: TEXT } });
+  });
+  const backup = (await source.api.handle({ method: 'GET', path: 'backup' })).body;
+  const world = await makeWorld(async (api) => {
+    await api.handle({ method: 'POST', path: 'add', body: { title: '本地文章', content: TEXT } });
+  });
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '设置'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-import-input')));
+
+  chooseImportFile(container, backup);
+  assert.ok(await waitFor(() => container.textContent.includes('备份含 1 篇文章；本地现有 1 篇。')), 'conflict summary shown');
+  assert.ok(buttonByText(container, '合并导入（保留本地）'));
+  assert.ok(buttonByText(container, '覆盖本地…'));
+
+  click(buttonByText(container, '合并导入（保留本地）'));
+  assert.ok(await waitFor(() => container.textContent.includes('已合并：新增 1 篇，改名保留 0 篇，跳过 0 篇。')));
+  let state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.deepEqual(state.body.articles.map((a) => a.title).sort(), ['备份文章', '本地文章'].sort());
+  assert.ok(!(await fs.readdir(world.dir)).some((f) => f.includes('.bak-')), 'merge makes no destructive backup file');
+
+  chooseImportFile(container, backup);
+  assert.ok(await waitFor(() => buttonByText(container, '覆盖本地…')));
+  click(buttonByText(container, '覆盖本地…'));
+  assert.ok(await waitFor(() => buttonByText(container, '确认覆盖')));
+  assert.ok(container.textContent.includes('原 state.json 会先自动另存为备份文件'));
+  click(buttonByText(container, '确认覆盖'));
+  assert.ok(await waitFor(() => container.textContent.includes('已用备份覆盖本地：共 1 篇文章，原数据已另存。')));
+  state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles.length, 1);
+  assert.equal(state.body.articles[0].title, '备份文章');
+  const backups = (await fs.readdir(world.dir)).filter((f) => f.includes('.bak-'));
+  assert.equal(backups.length, 1, 'replace created exactly one raw safety copy');
+  assert.ok((await fs.readFile(path.join(world.dir, backups[0]), 'utf8')).includes('本地文章'));
+  unmount();
+});
+
+test('Settings rejects a malformed import file without changing local data', async () => {
+  const world = await makeWorld(async (api) => {
+    await api.handle({ method: 'POST', path: 'add', body: { title: '本地文章', content: TEXT } });
+  });
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '设置'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-import-input')));
+  chooseImportFile(container, { nope: true });
+  assert.ok(await waitFor(() => container.textContent.includes('这不是有效的 Recite 备份文件。')));
+  assert.equal(buttonByText(container, '合并导入（保留本地）'), undefined);
+  const state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles.length, 1);
+  assert.equal(state.body.articles[0].title, '本地文章');
+  unmount();
 });

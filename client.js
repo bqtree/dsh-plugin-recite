@@ -793,11 +793,210 @@ window.__ModuleLoader__.load({
     };
     Object.keys(ERROR_DICTS).forEach((id) => { if (DICTS[id]) Object.assign(DICTS[id], ERROR_DICTS[id]); });
 
+    const EXTRA_I18N = {
+      zh: {
+        intervals: '复习时间表',
+        intervalsHint: '前两项用 h，后面用 d，严格递增；可省略单位。例：12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d',
+        backupTitle: '备份与恢复',
+        backupHint: '导出为 JSON 文件；导入默认合并，只有明确确认覆盖本地才会替换现有数据，并且会先自动保存一份原状态文件。',
+        exportBackup: '导出备份',
+        importBackup: '导入备份',
+        exported: '备份文件已生成。',
+        importInvalid: '这不是有效的 Recite 备份文件。',
+        importSummary: '备份含 {n} 篇文章；本地现有 {m} 篇。',
+        importMerge: '合并导入（保留本地）',
+        importReplace: '覆盖本地…',
+        importReplaceWarn: '覆盖会替换本地全部文章和默写记录，原 state.json 会先自动另存为备份文件。',
+        importReplaceConfirm: '确认覆盖',
+        importCancel: '取消导入',
+        importDoneMerge: '已合并：新增 {added} 篇，改名保留 {renamed} 篇，跳过 {skipped} 篇。',
+        importDoneReplace: '已用备份覆盖本地：共 {added} 篇文章，原数据已另存。',
+        loadSamples: '载入示例文章',
+        samplesLoaded: '已载入 {n} 篇示例文章。',
+        samplesConflict: '文章库已有内容，示例没有导入。',
+        errLibraryNotEmpty: '文章库不是空的，示例未导入',
+        errBadBackup: '备份文件格式无效或已损坏',
+        errSchedule: '格式不对：前两项用 h，后面用 d，且严格递增'
+      },
+      en: {
+        intervals: 'Review schedule',
+        intervalsHint: 'First two in h, rest in d, strictly increasing; units optional. E.g. 12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d',
+        backupTitle: 'Backup & restore',
+        backupHint: 'Export to a JSON file. Import merges by default; only an explicit overwrite replaces local data, after saving a copy of the old state file.',
+        exportBackup: 'Export backup',
+        importBackup: 'Import backup',
+        exported: 'Backup file created.',
+        importInvalid: 'This is not a valid Recite backup file.',
+        importSummary: 'The backup contains {n} articles; the local library has {m}.',
+        importMerge: 'Merge (keep local)',
+        importReplace: 'Overwrite local…',
+        importReplaceWarn: 'Overwriting replaces all local articles and recall records. The old state.json is saved automatically first.',
+        importReplaceConfirm: 'Confirm overwrite',
+        importCancel: 'Cancel import',
+        importDoneMerge: 'Merged: {added} added, {renamed} kept under a new id, {skipped} skipped.',
+        importDoneReplace: 'Local data overwritten from the backup: {added} articles. The old state was saved first.',
+        loadSamples: 'Load sample articles',
+        samplesLoaded: 'Loaded {n} sample articles.',
+        samplesConflict: 'The library already has content; samples were not added.',
+        errLibraryNotEmpty: 'The library is not empty; samples were not added.',
+        errBadBackup: 'The backup file is invalid or damaged.',
+        errSchedule: 'Invalid schedule: first two in h, rest in d, strictly increasing.'
+      },
+      ja: {
+        intervals: '復習スケジュール',
+        intervalsHint: '最初の2項は h、以降は d で厳密に増加（単位省略可）。例：12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d',
+        backupTitle: 'バックアップと復元',
+        backupHint: 'JSONファイルに書き出します。読み込みは既定で統合され、ローカルを上書きすると明示的に確認した場合のみ置き換えます。その前に元の状態ファイルを自動保存します。',
+        exportBackup: 'バックアップを書き出す',
+        importBackup: 'バックアップを読み込む',
+        exported: 'バックアップファイルを作成しました。',
+        importInvalid: '有効な Recite バックアップではありません。',
+        importSummary: 'バックアップは {n} 件の文章、ローカルには {m} 件あります。',
+        importMerge: '統合（ローカルを保持）',
+        importReplace: 'ローカルを上書き…',
+        importReplaceWarn: '上書きするとローカルの文章と記録がすべて置き換わります。元の state.json は先に自動保存されます。',
+        importReplaceConfirm: '上書きを確認',
+        importCancel: '読み込みを中止',
+        importDoneMerge: '統合しました：追加 {added} 件、別IDで保持 {renamed} 件、スキップ {skipped} 件。',
+        importDoneReplace: 'バックアップで上書きしました：{added} 件の文章。元のデータは保存済みです。',
+        loadSamples: 'サンプル文章を読み込む',
+        samplesLoaded: '{n} 件のサンプル文章を読み込みました。',
+        samplesConflict: 'ライブラリにすでに内容があるため、サンプルは追加されませんでした。',
+        errLibraryNotEmpty: 'ライブラリが空ではありません。サンプルは追加されませんでした。',
+        errBadBackup: 'バックアップファイルが不正か破損しています。',
+        errSchedule: '形式が正しくありません：最初の2項は h、以降は d で、厳密に増加させてください。'
+      },
+      fr: {
+        intervals: 'Calendrier de révision',
+        intervalsHint: 'Deux premières entrées en h, les suivantes en d, strictement croissantes ; unités facultatives. Ex. 12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d',
+        backupTitle: 'Sauvegarde et restauration',
+        backupHint: 'Exporte vers un fichier JSON. L’import fusionne par défaut ; seul un écrasement confirmé remplace les données locales, après une copie automatique de l’ancien fichier d’état.',
+        exportBackup: 'Exporter la sauvegarde',
+        importBackup: 'Importer une sauvegarde',
+        exported: 'Fichier de sauvegarde créé.',
+        importInvalid: 'Ce fichier n’est pas une sauvegarde Recite valide.',
+        importSummary: 'La sauvegarde contient {n} articles ; la bibliothèque locale en a {m}.',
+        importMerge: 'Fusionner (garder le local)',
+        importReplace: 'Écraser le local…',
+        importReplaceWarn: 'L’écrasement remplace tous les articles et l’historique locaux. L’ancien state.json est d’abord sauvegardé automatiquement.',
+        importReplaceConfirm: 'Confirmer l’écrasement',
+        importCancel: 'Annuler l’import',
+        importDoneMerge: 'Fusion terminée : {added} ajoutés, {renamed} conservés sous un nouvel id, {skipped} ignorés.',
+        importDoneReplace: 'Données locales remplacées : {added} articles. L’ancien état a été sauvegardé.',
+        loadSamples: 'Charger des articles d’exemple',
+        samplesLoaded: '{n} articles d’exemple chargés.',
+        samplesConflict: 'La bibliothèque contient déjà des éléments ; les exemples n’ont pas été ajoutés.',
+        errLibraryNotEmpty: 'La bibliothèque n’est pas vide ; les exemples n’ont pas été ajoutés.',
+        errBadBackup: 'Le fichier de sauvegarde est invalide ou endommagé.',
+        errSchedule: 'Format invalide : deux premières entrées en h, les suivantes en d, strictement croissantes.'
+      },
+      es: {
+        intervals: 'Calendario de repaso',
+        intervalsHint: 'Primeras dos en h, resto en d, estrictamente crecientes; unidades opcionales. Ej. 12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d',
+        backupTitle: 'Copia y restauración',
+        backupHint: 'Exporta a un archivo JSON. Al importar se fusiona por defecto; solo una sobrescritura confirmada reemplaza los datos locales, tras guardar automáticamente una copia del estado anterior.',
+        exportBackup: 'Exportar copia',
+        importBackup: 'Importar copia',
+        exported: 'Archivo de copia creado.',
+        importInvalid: 'Este archivo no es una copia válida de Recite.',
+        importSummary: 'La copia tiene {n} artículos; la biblioteca local tiene {m}.',
+        importMerge: 'Fusionar (conservar local)',
+        importReplace: 'Sobrescribir local…',
+        importReplaceWarn: 'Sobrescribir reemplaza todos los artículos y el historial locales. El archivo state.json anterior se guarda primero automáticamente.',
+        importReplaceConfirm: 'Confirmar sobrescritura',
+        importCancel: 'Cancelar importación',
+        importDoneMerge: 'Fusión lista: {added} añadidos, {renamed} conservados con nuevo id, {skipped} omitidos.',
+        importDoneReplace: 'Datos locales reemplazados: {added} artículos. El estado anterior se guardó primero.',
+        loadSamples: 'Cargar artículos de ejemplo',
+        samplesLoaded: 'Se cargaron {n} artículos de ejemplo.',
+        samplesConflict: 'La biblioteca ya tiene contenido; no se añadieron los ejemplos.',
+        errLibraryNotEmpty: 'La biblioteca no está vacía; no se añadieron los ejemplos.',
+        errBadBackup: 'El archivo de copia no es válido o está dañado.',
+        errSchedule: 'Formato no válido: las dos primeras en h, el resto en d, estrictamente crecientes.'
+      },
+      pt: {
+        intervals: 'Agenda de revisão',
+        intervalsHint: 'Duas primeiras em h, demais em d, estritamente crescentes; unidades opcionais. Ex.: 12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d',
+        backupTitle: 'Backup e restauração',
+        backupHint: 'Exporta para um arquivo JSON. A importação mescla por padrão; só uma substituição confirmada troca os dados locais, depois de salvar automaticamente uma cópia do arquivo de estado anterior.',
+        exportBackup: 'Exportar backup',
+        importBackup: 'Importar backup',
+        exported: 'Arquivo de backup criado.',
+        importInvalid: 'Este arquivo não é um backup válido do Recite.',
+        importSummary: 'O backup contém {n} artigos; a biblioteca local tem {m}.',
+        importMerge: 'Mesclar (manter local)',
+        importReplace: 'Substituir local…',
+        importReplaceWarn: 'Substituir apaga todos os artigos e registros locais. O state.json anterior é salvo automaticamente antes.',
+        importReplaceConfirm: 'Confirmar substituição',
+        importCancel: 'Cancelar importação',
+        importDoneMerge: 'Mesclagem concluída: {added} adicionados, {renamed} mantidos com novo id, {skipped} ignorados.',
+        importDoneReplace: 'Dados locais substituídos: {added} artigos. O estado anterior foi salvo.',
+        loadSamples: 'Carregar artigos de exemplo',
+        samplesLoaded: '{n} artigos de exemplo carregados.',
+        samplesConflict: 'A biblioteca já tem conteúdo; os exemplos não foram adicionados.',
+        errLibraryNotEmpty: 'A biblioteca não está vazia; os exemplos não foram adicionados.',
+        errBadBackup: 'O arquivo de backup é inválido ou está danificado.',
+        errSchedule: 'Formato inválido: as duas primeiras em h, as demais em d, estritamente crescentes.'
+      },
+      de: {
+        intervals: 'Wiederholungsplan',
+        intervalsHint: 'Erste zwei in h, danach d, streng aufsteigend; Einheiten optional. Z. B. 12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d',
+        backupTitle: 'Sicherung & Wiederherstellung',
+        backupHint: 'Exportiert in eine JSON-Datei. Der Import führt standardmäßig zusammen; nur ein ausdrücklich bestätigtes Überschreiben ersetzt lokale Daten und sichert vorher automatisch die alte Zustandsdatei.',
+        exportBackup: 'Sicherung exportieren',
+        importBackup: 'Sicherung importieren',
+        exported: 'Sicherungsdatei erstellt.',
+        importInvalid: 'Dies ist keine gültige Recite-Sicherung.',
+        importSummary: 'Die Sicherung enthält {n} Artikel; lokal sind {m} Artikel vorhanden.',
+        importMerge: 'Zusammenführen (Lokales behalten)',
+        importReplace: 'Lokal überschreiben…',
+        importReplaceWarn: 'Überschreiben ersetzt alle lokalen Artikel und Aufzeichnungen. Die alte state.json wird zuvor automatisch gesichert.',
+        importReplaceConfirm: 'Überschreiben bestätigen',
+        importCancel: 'Import abbrechen',
+        importDoneMerge: 'Zusammengeführt: {added} hinzugefügt, {renamed} mit neuer ID behalten, {skipped} übersprungen.',
+        importDoneReplace: 'Lokale Daten ersetzt: {added} Artikel. Der alte Stand wurde zuerst gesichert.',
+        loadSamples: 'Beispielartikel laden',
+        samplesLoaded: '{n} Beispielartikel geladen.',
+        samplesConflict: 'Die Bibliothek enthält bereits Inhalt; die Beispiele wurden nicht hinzugefügt.',
+        errLibraryNotEmpty: 'Die Bibliothek ist nicht leer; die Beispiele wurden nicht hinzugefügt.',
+        errBadBackup: 'Die Sicherungsdatei ist ungültig oder beschädigt.',
+        errSchedule: 'Ungültiges Format: erste zwei in h, danach d, streng aufsteigend.'
+      },
+      ru: {
+        intervals: 'Расписание повторений',
+        intervalsHint: 'Первые две в h, далее в d, строго по возрастанию; единицы можно опустить. Напр.: 12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d',
+        backupTitle: 'Резервная копия и восстановление',
+        backupHint: 'Экспорт в JSON-файл. Импорт по умолчанию объединяет данные; замена локальной библиотеки выполняется только после подтверждения, а старый state.json сначала автоматически сохраняется.',
+        exportBackup: 'Экспортировать копию',
+        importBackup: 'Импортировать копию',
+        exported: 'Файл резервной копии создан.',
+        importInvalid: 'Это не действительная резервная копия Recite.',
+        importSummary: 'В копии {n} статей; локально сейчас {m}.',
+        importMerge: 'Объединить (сохранить локальное)',
+        importReplace: 'Заменить локальное…',
+        importReplaceWarn: 'Замена удалит все локальные статьи и записи. Старый state.json сначала автоматически сохраняется.',
+        importReplaceConfirm: 'Подтвердить замену',
+        importCancel: 'Отменить импорт',
+        importDoneMerge: 'Объединено: добавлено {added}, сохранено с новым id {renamed}, пропущено {skipped}.',
+        importDoneReplace: 'Локальные данные заменены: статей — {added}. Прежнее состояние сохранено.',
+        loadSamples: 'Загрузить примеры',
+        samplesLoaded: 'Загружено примеров: {n}.',
+        samplesConflict: 'В библиотеке уже есть материалы; примеры не добавлены.',
+        errLibraryNotEmpty: 'Библиотека не пуста; примеры не добавлены.',
+        errBadBackup: 'Файл резервной копии повреждён или не подходит.',
+        errSchedule: 'Неверный формат: первые две записи в h, далее в d, строго по возрастанию.'
+      }
+    };
+    Object.keys(EXTRA_I18N).forEach((id) => { if (DICTS[id]) Object.assign(DICTS[id], EXTRA_I18N[id]); });
+
     const SERVER_ERRORS = {
       'Article not found': 'errNotFound',
       'title and content are required': 'errTitleContent',
       'id and text are required': 'errIdText',
-      'id is required': 'errId'
+      'id is required': 'errId',
+      'Library is not empty': 'errLibraryNotEmpty',
+      'Not a valid Recite backup': 'errBadBackup',
+      'Invalid review schedule': 'errSchedule'
     };
 
     let localeRef = null;
@@ -1092,6 +1291,7 @@ window.__ModuleLoader__.load({
       const [text, setText] = useState('');
       const [startedAt, setStartedAt] = useState(0);
       const [now, setNow] = useState(Date.now());
+      const [seedBusy, setSeedBusy] = useState(false);
       const areaRef = useRef(null);
 
       const load = useCallback(async () => {
@@ -1125,6 +1325,28 @@ window.__ModuleLoader__.load({
           setTimeout(() => areaRef.current && areaRef.current.focus(), 40);
         } catch (e) {
           setErr(String(e.message || e));
+        }
+      };
+
+      const seedSamples = async () => {
+        if (seedBusy) return;
+        setSeedBusy(true);
+        try {
+          const r = await api('seed-samples', {});
+          setNotice(tr('samplesLoaded', { n: r.added }));
+          setErr('');
+          await load();
+        } catch (e) {
+          const message = String(e.message || e);
+          if (message === tr('errLibraryNotEmpty') || message === 'Library is not empty') {
+            setNotice(tr('samplesConflict'));
+            setErr('');
+            await load();
+          } else {
+            setErr(message);
+          }
+        } finally {
+          setSeedBusy(false);
         }
       };
 
@@ -1229,9 +1451,9 @@ window.__ModuleLoader__.load({
       } else if (tab === 'today') {
         body = !data
           ? h('div', { className: 'rc-muted' }, err ? tr('loadFailed') + tr('colon') + err : tr('loading'))
-          : renderToday(data, startRecall);
+          : renderToday(data, startRecall, seedSamples, () => setTab('library'), seedBusy);
       } else if (tab === 'library') {
-        body = h(Library, { data, onChanged: load, onStart: startRecall });
+        body = h(Library, { data, onChanged: load, onStart: startRecall, onSeed: seedSamples, seedBusy });
       } else if (tab === 'history') {
         body = h(History, null);
       } else {
@@ -1299,9 +1521,10 @@ window.__ModuleLoader__.load({
       return tr('actionReset');
     }
 
-    function renderToday(data, startRecall) {
+    function renderToday(data, startRecall, seedSamples, goLibrary, seedBusy) {
       const due = data.due || [];
       const upcoming = (data.articles || []).filter((a) => new Date(a.dueAt).getTime() > Date.now());
+      const total = (data.articles || []).length;
       const stats = data.stats || {};
       const todayDone = stats.today || 0;
       return h('div', null,
@@ -1317,7 +1540,13 @@ window.__ModuleLoader__.load({
               h('span', null, tr('stage') + ' ' + (a.stage + 1) + ' · ' + a.chars + ' ' + tr('chars') + ' · ' + tr('last') + ' ' + (a.lastScore == null ? tr('never') : a.lastScore + '%'))),
             h('span', { className: 'rc-pill bad' }, dueText(a.dueAt)),
             h('button', { className: 'rc-btn primary', type: 'button', onClick: () => startRecall(a.id) }, tr('start'))))
-           : h('div', { className: 'rc-empty' }, tr('dueEmpty')),
+           : (total === 0
+             ? h('div', { className: 'rc-empty' },
+               h('div', null, tr('libEmpty')),
+               h('div', { style: { marginTop: '12px', display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' } },
+                 h('button', { className: 'rc-btn primary', type: 'button', disabled: seedBusy, onClick: seedSamples }, tr('loadSamples')),
+                 h('button', { className: 'rc-btn', type: 'button', onClick: goLibrary }, tr('libAddFirst'))))
+             : h('div', { className: 'rc-empty' }, tr('dueEmpty'))),
         due.length > 50
           ? h('div', { className: 'rc-muted', style: { marginTop: '6px' } }, tr('moreDue', { n: due.length - 50 }))
           : null,
@@ -1419,7 +1648,9 @@ window.__ModuleLoader__.load({
               : h('button', { className: 'rc-btn danger', type: 'button', onClick: () => setConfirmId(a.id) }, tr('delete'))))
           : h('div', { className: 'rc-empty' },
             h('div', null, tr('libEmpty')),
-            h('div', { style: { marginTop: '12px' } }, h('button', { className: 'rc-btn primary', type: 'button', onClick: beginAdd }, tr('libAddFirst')))),
+            h('div', { style: { marginTop: '12px', display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' } },
+              h('button', { className: 'rc-btn primary', type: 'button', disabled: props.seedBusy, onClick: () => props.onSeed && props.onSeed() }, tr('loadSamples')),
+              h('button', { className: 'rc-btn', type: 'button', onClick: beginAdd }, tr('libAddFirst')))),
         filtered.length > 200
           ? h('div', { className: 'rc-muted', style: { marginTop: '8px' } }, tr('libTrunc', { n: filtered.length }))
           : null);
@@ -1452,12 +1683,20 @@ window.__ModuleLoader__.load({
      * Settings
      * ------------------------------------------------------------------ */
     function Settings(props) {
-      const st = (props.data && props.data.settings) || { intervals: [1], strictPunct: false };
+      const st = (props.data && props.data.settings) || {
+        intervals: ['12h', '24h', '2d', '4d', '7d', '15d', '30d', '60d', '120d'],
+        strictPunct: false
+      };
+      const localCount = ((props.data && props.data.articles) || []).length;
       const [intervals, setIntervals] = useState((st.intervals || []).join(', '));
       const [strict, setStrict] = useState(!!st.strictPunct);
       const [badge, setBadge] = useState(st.showBadge !== false);
       const [saved, setSaved] = useState(false);
       const [err, setErr] = useState('');
+      const [msg, setMsg] = useState('');
+      const [pending, setPending] = useState(null);
+      const [confirmReplace, setConfirmReplace] = useState(false);
+      const [busyImport, setBusyImport] = useState(false);
 
       const save = async () => {
         try {
@@ -1471,8 +1710,72 @@ window.__ModuleLoader__.load({
         }
       };
 
+      const exportBackup = async () => {
+        try {
+          const backup = await api('backup');
+          const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'recite-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          setErr('');
+          setMsg(tr('exported'));
+        } catch (e) {
+          setErr(String(e.message || e));
+        }
+      };
+
+      const pickImport = async (e) => {
+        const input = e && e.target;
+        const file = input && input.files && input.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const payload = parsed && parsed.format === 'recite-backup' ? parsed.data : parsed;
+          if (!payload || !Array.isArray(payload.articles)) throw new Error('invalid');
+          setPending({ backup: parsed, count: payload.articles.length, name: file.name || 'backup.json' });
+          setConfirmReplace(false);
+          setErr('');
+          setMsg('');
+        } catch {
+          setPending(null);
+          setErr(tr('importInvalid'));
+        } finally {
+          if (input) input.value = '';
+        }
+      };
+
+      const runImport = async (mode) => {
+        if (!pending || busyImport) return;
+        setBusyImport(true);
+        try {
+          const r = await api('import', { backup: pending.backup, mode });
+          setPending(null);
+          setConfirmReplace(false);
+          setErr('');
+          setMsg(mode === 'replace'
+            ? tr('importDoneReplace', { added: r.articles.added })
+            : tr('importDoneMerge', {
+              added: r.articles.added,
+              renamed: r.articles.renamed,
+              skipped: r.articles.skipped
+            }));
+          await props.refresh();
+        } catch (e) {
+          setErr(String(e.message || e));
+        } finally {
+          setBusyImport(false);
+        }
+      };
+
       return h('div', { style: { maxWidth: '560px' } },
         err ? h('div', { className: 'rc-err' }, err) : null,
+        msg ? h('div', { className: 'rc-ok' }, msg) : null,
         h('div', { className: 'rc-setting' },
           h('b', null, tr('intervals')),
           h('div', { className: 'h' }, tr('intervalsHint')),
@@ -1492,6 +1795,31 @@ window.__ModuleLoader__.load({
         h('div', { className: 'rc-row' },
           h('button', { className: 'rc-btn primary', type: 'button', onClick: save }, tr('saveSettings')),
           saved ? h('span', { className: 'rc-muted' }, tr('saved')) : null),
+        h('div', { className: 'rc-setting', style: { marginTop: '22px' } },
+          h('b', null, tr('backupTitle')),
+          h('div', { className: 'h' }, tr('backupHint')),
+          h('div', { className: 'rc-row' },
+            h('button', { className: 'rc-btn', type: 'button', onClick: exportBackup }, tr('exportBackup')),
+            h('label', { className: 'rc-btn ghost', style: { cursor: 'pointer' } },
+              tr('importBackup'),
+              h('input', {
+                className: 'rc-import-input', type: 'file', accept: '.json,application/json',
+                style: { display: 'none' }, onChange: pickImport
+              }))),
+          pending
+            ? h('div', { className: 'rc-note', style: { marginTop: '10px' } },
+              h('div', null, pending.name + ' — ' + tr('importSummary', { n: pending.count, m: localCount })),
+              confirmReplace
+                ? h('div', null,
+                  h('div', { className: 'rc-muted', style: { marginTop: '8px' } }, tr('importReplaceWarn')),
+                  h('div', { className: 'rc-row', style: { marginTop: '8px' } },
+                    h('button', { className: 'rc-btn danger', type: 'button', disabled: busyImport, onClick: () => runImport('replace') }, tr('importReplaceConfirm')),
+                    h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setConfirmReplace(false) }, tr('importCancel'))))
+                : h('div', { className: 'rc-row', style: { marginTop: '8px' } },
+                  h('button', { className: 'rc-btn primary', type: 'button', disabled: busyImport, onClick: () => runImport('merge') }, tr('importMerge')),
+                  h('button', { className: 'rc-btn danger', type: 'button', disabled: busyImport, onClick: () => setConfirmReplace(true) }, tr('importReplace')),
+                  h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => { setPending(null); setConfirmReplace(false); } }, tr('importCancel'))))
+            : null),
         h('div', { className: 'rc-muted', style: { marginTop: '16px', wordBreak: 'break-all' } },
           tr('statePath') + tr('colon') + ((props.data && props.data.statePath) || '—')));
     }

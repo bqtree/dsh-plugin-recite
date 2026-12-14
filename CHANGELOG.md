@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to this plugin are recorded here. Versions follow SemVer for the npm package (pre-1.0: minor versions carry features, patch versions carry fixes).
+
+## [0.9.0] - 2026-12-14
+
+### Added
+
+- **One unified review timeline** — the separate “first review in hours” and “day intervals” axes are merged into a single Settings field. The first two entries are hours (`h`), later entries are days (`d`), and real durations must strictly increase. Default: `12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d` (Ebbinghaus points with 1 day written as `24h`). Bare numbers are interpreted by position. Invalid schedules are rejected with a localized error instead of being silently replaced. Legacy v1 state (day rungs + `firstReviewHours`) migrates on read to one timeline, shifting article stages by one to keep the next-rung mapping while leaving stored `dueAt` values untouched.
+- **Backup export and import** — versioned `recite-backup` JSON wrapper with full article content, settings and history; raw `state.json` is accepted on import too. Merge is the default and preserves local data. Same-id conflicts with different content are kept under a fresh id with sessions remapped; repeated imports are idempotent. Incoming settings are adopted only into an empty library/history. Overwrite requires explicit confirmation in the UI and automatically copies the old raw state file to `state.json.bak-<timestamp>-<suffix>` before writing.
+- **Cold-start samples** — empty Today and Library views offer one-click loading of six short and long public-domain texts in Chinese and English (`岳阳楼记`, `陋室铭`, `爱莲说`, `春晓`, `If—`, `Sonnet 18`). The server refuses with HTTP 409 if the library is non-empty, re-checked inside the serialized mutation so double clicks and concurrent adds cannot overwrite or duplicate content.
+- **Scoring notes** — `docs/SCORING.md` records the four-dimension rubric rationale, why AHP/entropy/supervised weighting need data this project does not yet have, and a validation path against a character-F1 baseline. Weights are now a named `SCORE_WEIGHTS` constant covered by a formula test.
+- **Data boundary note** — README clarifies that “local only” covers the plugin's own network and storage behaviour; article text passed through agent tools is part of the DSH conversation context/logs.
+
+### Changed
+
+- Settings now has the single unified timeline field and backup controls; new strings are localized in all eight UI languages.
+- The plugin icon is now a transparent 36×36 blue-gradient glyph matching the official DSH icon treatment (no self-drawn tile; render size is controlled by the host), and the bundled market index copies the same SVG.
+- Settings hints were shortened and localized in all eight UI languages.
+- README corrected to describe four tabs plus the Practice/Report views, timeline rules, backup merge semantics, cropped real screenshots of Today, Practice, Report, Library, History and Settings, and the current test count (61).
+- Package version bumped to 0.9.0; bundled market index updated to advertise it.
+
+## [0.8.2] - 2026-12-14
+
+### Fixed
+
+- Resolve the locale service lazily so the immediate client half registers its dictionaries after the host locale service is ready.
+- Ship the plugin-market index (`market/index.json`) in the npm package.
+
+## [0.8.1] - 2026-12-13
+
+### Added
+
+- Initial public release: article library, Ebbinghaus ladder, four-dimension fit score with character diff, recall history, eight UI languages, native light/dark themes and `recite_*` agent tools.

@@ -5,8 +5,10 @@ Recall practice for DeepSeek Harness (DSH): keep a personal article library, wri
 ## Features
 
 - **Article library** — add, edit, search and delete texts inside the panel, or let the agent add them with `recite_add`.
-- **Ebbinghaus ladder** — default `1 / 2 / 4 / 7 / 15 / 30 / 60 / 120` days, editable. Score ≥ 90 moves up a rung, 70–89 stays, 50–69 steps back with half the interval, < 50 restarts in 6 hours.
+- **One review timeline** — a single editable schedule replaces separate “first review” and “day ladder” settings. The first **two** entries are hours (`h`), every later entry is days (`d`), and actual durations must be strictly increasing. Default: `12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d` (the commonly cited Ebbinghaus points, with 1 day written as `24h` so the first two positions share the hour unit). Bare numbers are read by position: first two hours, rest days. New articles use the first entry; score ≥ 90 moves up a rung, 70–89 stays, 50–69 steps back with half the interval, < 50 restarts in 6 hours.
 - **Four-dimension fit score** — character F1 (40%), word F1 (22%), sentence recall (18%), clause coverage (20%), plus the missed clauses, the added sentences and a character-level diff.
+- **Backup and restore** — export a versioned JSON backup of settings, articles, full content and history. Import merges by default; overwriting the local library needs explicit confirmation and automatically saves the old raw `state.json` first.
+- **Cold-start samples** — an empty library offers one click to load six short and long public-domain pieces in Chinese and English (`岳阳楼记`, `陋室铭`, `爱莲说`, `春晓`, `If—`, `Sonnet 18`). The server re-checks emptiness inside the serialized mutation, so a second click or an existing article leaves the library untouched.
 - **Skip the check** — “I know it” marks the attempt as memorised, moves up a rung, and leaves it out of the average.
 - **History** — every attempt with its score, duration and rung change.
 - **Native look** — host theme tokens, light and dark palettes, eight UI languages that follow the DSH language setting.
@@ -15,16 +17,48 @@ Recall practice for DeepSeek Harness (DSH): keep a personal article library, wri
 
 ## Using it
 
-A **Recite**-named row at the sidebar foot opens the page (the label is localized: 默写, 暗唱, Wiederholung …). Tabs:
+A **Recite**-named row at the sidebar foot opens the page (the label is localized: 默写, 暗唱, Wiederholung …). There are four tabs — **Today**, **Library**, **History** and **Settings** — plus two full-screen views, **Practice** and **Report**, opened from actions in Today or Library:
 
-- **Today** — due texts with rung, size and last score; the next 7 days below.
+- **Today** — due texts with rung, size and last score; the next 7 days below. An empty library shows the sample and manual-add entry points.
 - **Practice** — full-window editor with a live timer and a short hint. Discard, mark as memorised, or check the recall.
 - **Report** — fit score, four metric bars, missed clauses, red/green diff, next review date.
-- **Library** — the article list and the add/edit form; deletes confirm in the row.
+- **Library** — the article list and the add/edit form; deletes confirm in the row. When empty it offers sample articles alongside “add the first”.
 - **History** — the last 60 attempts.
-- **Settings** — review intervals, strict punctuation mode, sidebar count badge, state file path.
+- **Settings** — one review timeline field (default `12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d`), strict punctuation mode, sidebar count badge, backup export/import, state file path.
 
 The sidebar icon shows a dot (and the due count in the label) while texts are due.
+
+## Screenshots
+
+Actual captures of the installed plugin in DSH `0.3.0-rc.2` (Chinese UI, light theme), cropped to the plugin panel; the DSH sidebar and account details are not included. The demo library and recall attempt used for captures were temporary; screenshots are not mockups.
+
+### Today
+
+![Today: due and upcoming articles](docs/screenshots/today.png)
+
+### Practice
+
+![Practice: write the text from memory](docs/screenshots/practice.png)
+
+### Report
+
+![Report: fit score, four metrics and missed clauses](docs/screenshots/report.png)
+
+### Character diff
+
+![Report: red and green character diff](docs/screenshots/report-diff.png)
+
+### Library
+
+![Library: six sample articles](docs/screenshots/library.png)
+
+### History
+
+![History: recent recall attempts](docs/screenshots/history.png)
+
+### Settings
+
+![Settings: single review timeline and backup controls](docs/screenshots/settings.png)
 
 ## Install
 
@@ -68,6 +102,30 @@ Then search 记忆曲线, 记忆, 学习, 默写 or spaced repetition. The same 
 
 The diff uses a Hirschberg linear-space LCS; very long texts drop the diff and fall back to approximate scoring.
 
+The four weights are a transparent expert rubric (`SCORE_WEIGHTS` in `lib/engine.js`), not fitted to a labelled dataset. Common alternatives are AHP (expert pairwise comparisons), entropy/CRITIC weighting (which needs a representative set of real responses) or regression on human ratings (which needs labels and should beat a character-F1-only baseline). Until that data exists the weights stay fixed, documented and covered by a formula test; see [docs/SCORING.md](docs/SCORING.md).
+
+### Review timeline rules
+
+- Exactly one field: `6h, 12h, 1d, 3d, 7d` or `6, 12, 1, 3, 7` (units implied by position).
+- Entries 1–2 must be hours (`h`), entry 3 onward must be days (`d`).
+- Durations must strictly increase in real time, including across the hour/day boundary: `24h` followed by `1d` is rejected because both are 24 hours; `24h, 2d` is valid.
+- Invalid input is rejected by the server with a localized inline error and leaves the existing schedule untouched.
+- Changing the schedule affects new articles; existing articles keep their current due time. State files from the earlier two-axis version are migrated on read to one timeline (for example `6h` + `[1, 3, 7]` days becomes `6h, 24h, 3d, 7d`), with article stages shifted so the next answer lands on the same old rung and `dueAt` left unchanged.
+
+## Backup format and merge rules
+
+Exports look like:
+
+```json
+{ "format": "recite-backup", "formatVersion": 1, "exportedAt": "…", "data": { "settings": {}, "articles": [], "sessions": [] } }
+```
+
+The import also accepts a raw `state.json` (anything with an `articles` array and valid article records). Invalid files and unsupported format versions are rejected before the store is touched.
+
+- **Merge (default)** — keeps all local articles and settings. An incoming article with the same id and identical title/content/tags is skipped; one with the same id but different content gets a fresh id, and its history sessions are remapped to that new id. Re-importing the same backup is idempotent. Sessions with an existing id are skipped. Incoming settings are adopted only when both the local library and history are empty; a merge into a non-empty local library never changes its settings.
+- **Replace (explicit only)** — the UI requires a second confirmation. The server first copies the current raw state file to `state.json.bak-<timestamp>-<suffix>` next to it (if the file exists), then atomically writes the backup contents. If no local file exists yet, no safety copy is made.
+- Exports are made from the live store and never write to `state.json`; importing without an existing file simply creates one.
+
 ## Languages and themes
 
 UI text is available in 简体中文, English, 日本語, Deutsch, Español, Français, Português and Русский; the panel, the sidebar label and the page title all follow the DSH locale, falling back to English. Styling uses only host `--dsw-alias-*` tokens, so the panel follows light, dark and custom themes, including the primary button and the count badge.
@@ -89,7 +147,7 @@ npm install
 npm test
 ```
 
-38 tests cover the engine, the HTTP API, the real React page in jsdom (including locale switching and layout guards) and an 800-article stress case.
+61 tests cover the engine (including unified timeline parsing/validation and the explicit score weights), the HTTP API and storage (including legacy two-axis migration, backup round-trips, merge conflicts, replace safety copies and concurrent sample seeding), assets (icon geometry/gradient and market icon sync, sample diversity), the real React page in jsdom (including single-field schedule settings, sample loading, export download and import confirmation) and an 800-article stress case.
 
 ```text
 index.js        Host: tools, JSON API, state
@@ -97,7 +155,10 @@ client.js       Client: sidebar row and the four tabs
 lib/engine.js   Similarity and scheduling (pure)
 lib/store.js    JSON state, normalization, stats
 lib/api.js      HTTP API shared by the route and the tests
+lib/backup.js   Backup format, validation and conflict-aware merge (pure)
+lib/samples.js  Built-in cold-start articles
 locale/         Plugin Manager metadata, eight languages
+docs/           Detail pages and scoring notes
 ```
 
 ## Limitations
@@ -106,10 +167,12 @@ locale/         Plugin Manager metadata, eight languages
 - Lists render the first 50 due rows, 30 upcoming rows and 200 library rows.
 - Texts above about 20k characters still grade but skip the diff; 50k characters takes about 3 s.
 - Reminders live in the sidebar dot and the panel; DSH must be open to see them.
+- Legacy state files (`version: 1`, day-only rungs plus `settings.firstReviewHours`) are migrated on read to the unified timeline; their articles keep their stored `dueAt`, while stages are shifted by one to preserve the next-rung mapping.
+- **Data boundary:** “local only” means the plugin makes no network calls, has no telemetry and stores its state in `$DSH_HOME/recite/state.json`. Article text sent through agent tools such as `recite_add` or `recite_check` is part of the DSH conversation context and session logs, can be sent to the model provider with that conversation, and may appear in logs — that is outside what the plugin’s local-only storage controls. Exported backup files are plain JSON; keep them somewhere you trust.
 
 ## 中文
 
-把文章放进 DSH，按记忆曲线到点提醒你默写，写完给出四维拟合度、漏掉的分句、逐字对照和下次复习时间；面板、侧栏行名和深浅色都跟随 DSH，八种界面语言，数据只存本机。
+把文章放进 DSH，按记忆曲线到点提醒你默写，写完给出四维拟合度、漏掉的分句、逐字对照和下次复习时间；复习时间表只有一个输入框，前两项是小时、后面是天且严格递增；面板、侧栏行名和深浅色都跟随 DSH，八种界面语言，支持 JSON 备份和空库示例，数据只存本机。
 
 ## License
 

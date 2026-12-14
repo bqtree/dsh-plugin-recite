@@ -1,12 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="rc-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8b7bff"/>
-      <stop offset="1" stop-color="#4aa8ff"/>
+    <linearGradient id="recite-blue" x1="9" y1="8" x2="27" y2="28" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67C7FE" />
+      <stop offset="1" stop-color="#3F77D8" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#rc-bg)"/>
-  <path d="M20 12h14l10 10v28a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z" fill="#ffffff"/>
-  <path d="M34 12l10 10H34z" fill="#cddcff"/>
-  <path d="M23 47l5.5 5.5L40 39" fill="none" stroke="#5b6bff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9 10.5C9 9.12 10.12 8 11.5 8H21.5L27 13.5V25.5C27 26.88 25.88 28 24.5 28H11.5C10.12 28 9 26.88 9 25.5V10.5Z" fill="url(#recite-blue)" />
+  <path d="M21.5 8V12.25C21.5 13.22 22.28 14 23.25 14H27" fill="#FFFFFF" fill-opacity="0.32" />
+  <path d="M13.8 19.6L16.7 22.5L22.4 16.2" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

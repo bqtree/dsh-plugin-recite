@@ -99,7 +99,7 @@ export function apply(ctx, config = {}) {
   {
     ctx.effect(() => tools.register({
       name: 'recite_add',
-      description: 'Add an article to the local Recite library and schedule its first recall by the Ebbinghaus ladder. Returns the article id and first due time.',
+      description: 'Add an article to the local Recite library and schedule its first recall from the configured review timeline (first entry in hours, default 12h). Returns the article id and first due time.',
       parameters: {
         type: 'object',
         properties: {
@@ -115,7 +115,7 @@ export function apply(ctx, config = {}) {
         const a = args || {};
         if (!a.title || !a.content) throw new Error('title and content are required');
         return store.mutate((d) => {
-          const sch = initialSchedule(d.settings.intervals);
+          const sch = initialSchedule(d.settings.intervals, Date.now());
           const article = {
             id: newId(),
             title: String(a.title).slice(0, 200),
