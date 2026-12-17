@@ -2,6 +2,22 @@
 
 All notable changes to this plugin are recorded here. Versions follow SemVer for the npm package (pre-1.0: minor versions carry features, patch versions carry fixes).
 
+## [0.10.0] - 2026-12-17
+
+### Added
+
+- **Math formula cards (`mode: "formula"`).** A new article type for memorising math formulas written in Markdown + LaTeX. The Client bundle includes **marked** and **KaTeX** (no CDN or network request); inline math (`$...$`, `\(...\)`) and block math (`$$...$$`, `\[...\]`) render with Markdown headings, lists, tables, emphasis and code. Raw HTML is escaped and unsafe link schemes are neutralised.
+- **Formula practice without input or scoring.** Opening a formula article shows the rendered original with a timer and one **I know it** button (我已熟记). There is no editor, no confirmation step, no report, no fit score and no `recite_check`; the self-mark advances one rung, records a `熟记` history row and is excluded from the fit average.
+- **Formula editor and preview.** The Library add/edit form has a Text / Math formula switch and a live rendered preview. Today and Library rows label formula cards and show their last self-mark instead of a percentage; formula articles are exposed with `mode` by the HTTP API and `recite_add` (`mode: "formula"`).
+- **Backup support.** Exports keep `mode`; merge compares title/content/mode/tags, so a mode change is treated as a conflict and preserved under a new id with its history remapped.
+- **Client build pipeline.** `client.src.js` + `client/math-markdown.js` are bundled into `client.js` by `tools/build-client.mjs` (esbuild); KaTeX woff2 fonts ship under `assets/katex/fonts` and are served through the DSH package asset route. Added `THIRD_PARTY_NOTICES.md` and the `npm run build` script.
+
+### Changed
+
+- Version bumped to 0.10.0; `recite_check` rejects formula articles with a localized error instead of scoring them; `recite_add` accepts an optional `mode`.
+- Verified against DSH `0.3.0-rc.3` (engine range unchanged at `^0.3.0-rc.1`) with Node 24.22.3; test suite expanded from 64 to 72 tests.
+- Market index advertises 0.10.0 with formula keywords and description; publish timestamp is finalized after npm publish.
+
 ## [0.9.1] - 2026-12-15
 
 ### Fixed
