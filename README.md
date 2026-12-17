@@ -1,15 +1,18 @@
 # Recite
 
-Recall practice for DeepSeek Harness (DSH): keep a personal article library, write a text from memory when the Ebbinghaus ladder says it is due, and read a fit report with the clauses you missed and the next review date.
+[![npm version](https://img.shields.io/npm/v/dsh-plugin-recite.svg)](https://www.npmjs.com/package/dsh-plugin-recite)
+
+Recall practice for DeepSeek Harness (DSH): keep a personal library of texts and math formulas, review on an Ebbinghaus ladder, write a text from memory for a fit report, or show a rendered Markdown + LaTeX formula and mark it as memorised.
 
 ## Features
 
 - **Article library** — add, edit, search and delete texts inside the panel, or let the agent add them with `recite_add`.
 - **One review timeline** — a single editable schedule replaces separate “first review” and “day ladder” settings. The first **two** entries are hours (`h`), every later entry is days (`d`), and actual durations must be strictly increasing. Default: `12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d` (the commonly cited Ebbinghaus points, with 1 day written as `24h` so the first two positions share the hour unit). Bare numbers are read by position: first two hours, rest days. New articles use the first entry; score ≥ 90 moves up a rung, 70–89 stays, 50–69 steps back with half the interval, < 50 restarts in 6 hours.
 - **Four-dimension fit score** — character F1 (40%), word F1 (22%), sentence recall (18%), clause coverage (20%), plus the missed clauses, the added sentences and a character-level diff.
+- **Math formula cards** — choose **Math formula** as the article type (or pass `mode: "formula"` to `recite_add`). Content is Markdown with LaTeX math (`$...$` inline, `$$...$$` block, also `\(...\)` / `\[...\]`), rendered in the panel by bundled **marked** and **KaTeX** with no CDN or network request. Formula practice shows the rendered original with **no text input and no scoring**; one click on **I know it** records a self-mark and advances the rung.
 - **Backup and restore** — export a versioned JSON backup of settings, articles, full content and history. Import merges by default; overwriting the local library needs explicit confirmation and automatically saves the old raw `state.json` first.
 - **Cold-start samples** — an empty library offers one click to load six short and long public-domain pieces in Chinese and English (`岳阳楼记`, `陋室铭`, `爱莲说`, `春晓`, `If—`, `Sonnet 18`). The server re-checks emptiness inside the serialized mutation, so a second click or an existing article leaves the library untouched.
-- **Skip the check** — “I know it” marks the attempt as memorised, moves up a rung, and leaves it out of the average.
+- **Skip the check** — text practice can also use “I know it” to mark the attempt as memorised, move up a rung, and leave it out of the average.
 - **History** — every attempt with its score, duration and rung change.
 - **Native look** — host theme tokens, light and dark palettes, eight UI languages that follow the DSH language setting.
 - **Agent tools** — the model can create texts, list what is due, and grade a recall it was given.
@@ -19,10 +22,11 @@ Recall practice for DeepSeek Harness (DSH): keep a personal article library, wri
 
 A **Recite**-named row at the sidebar foot opens the page (the label is localized: 默写, 暗唱, Wiederholung …). There are four tabs — **Today**, **Library**, **History** and **Settings** — plus two full-screen views, **Practice** and **Report**, opened from actions in Today or Library:
 
-- **Today** — due texts with rung, size and last score; the next 7 days below. An empty library shows the sample and manual-add entry points.
-- **Practice** — full-window editor with a live timer and a short hint. Discard, mark as memorised, or check the recall.
+- **Today** — due texts and formulas with rung, size (texts) and last score (texts) or last self-mark (formulas); the next 7 days below. An empty library shows the sample and manual-add entry points.
+- **Practice (text)** — full-window editor with a live timer and a short hint. Discard, mark as memorised, or check the recall.
+- **Practice (formula)** — shows the rendered original, a live timer and one **I know it** button. There is no editor, no confirmation step, no report and no score; the self-mark goes straight to the next rung.
 - **Report** — fit score, four metric bars, missed clauses, red/green diff, next review date.
-- **Library** — the article list and the add/edit form; deletes confirm in the row. When empty it offers sample articles alongside “add the first”.
+- **Library** — the article list and the add/edit form with a **Text / Math formula** type switch and a live Markdown + math preview for formulas; deletes confirm in the row. When empty it offers sample articles alongside “add the first”.
 - **History** — the last 60 attempts.
 - **Settings** — one review timeline field (default `12h, 24h, 2d, 4d, 7d, 15d, 30d, 60d, 120d`), strict punctuation mode, sidebar count badge, backup export/import, state file path.
 
@@ -66,7 +70,7 @@ Actual captures of the installed plugin in DSH `0.3.0-rc.2` (Chinese UI, light t
 dsh plugin add dsh-plugin-recite
 ```
 
-Or install this folder as a local bundle from **Plugins → Add plugin → local directory**. Requires DSH `^0.3.0-rc.1` and Node `>=22.19`.
+Or install this folder as a local bundle from **Plugins → Add plugin → local directory**. Requires DSH `^0.3.0-rc.1` and Node `>=22.19`; 0.10.0 is tested against DSH `0.3.0-rc.3`.
 
 ## Find it in Discover
 
@@ -85,6 +89,8 @@ https://cdn.jsdelivr.net/npm/dsh-plugin-recite/market/index.json
 Then search 记忆曲线, 记忆, 学习, 默写 or spaced repetition. The same terms are npm keywords, so npm search finds the package once it is published.
 
 ## Scoring and scheduling
+
+Scoring applies to **text** articles only. Formula cards are never graded: their only action is the self-mark “I know it”, which behaves like a skip (up one rung, excluded from the fit average).
 
 | Component | Weight | Method |
 | --- | --- | --- |
@@ -122,7 +128,7 @@ Exports look like:
 
 The import also accepts a raw `state.json` (anything with an `articles` array and valid article records). Invalid files and unsupported format versions are rejected before the store is touched.
 
-- **Merge (default)** — keeps all local articles and settings. An incoming article with the same id and identical title/content/tags is skipped; one with the same id but different content gets a fresh id, and its history sessions are remapped to that new id. Re-importing the same backup is idempotent. Sessions with an existing id are skipped. Incoming settings are adopted only when both the local library and history are empty; a merge into a non-empty local library never changes its settings.
+- **Merge (default)** — keeps all local articles and settings. An incoming article with the same id and identical title/content/mode/tags is skipped; one with the same id but different content or mode gets a fresh id, and its history sessions are remapped to that new id. Re-importing the same backup is idempotent. Sessions with an existing id are skipped. Incoming settings are adopted only when both the local library and history are empty; a merge into a non-empty local library never changes its settings.
 - **Replace (explicit only)** — the UI requires a second confirmation. The server first copies the current raw state file to `state.json.bak-<timestamp>-<suffix>` next to it (if the file exists), then atomically writes the backup contents. If no local file exists yet, no safety copy is made.
 - Exports are made from the live store and never write to `state.json`; importing without an existing file simply creates one.
 
@@ -134,24 +140,27 @@ UI text is available in 简体中文, English, 日本語, Deutsch, Español, Fra
 
 | Tool | Purpose |
 | --- | --- |
-| `recite_add` | Add an article and schedule its first recall. |
+| `recite_add` | Add an article and schedule its first recall; optional `mode: "formula"` stores a Markdown + LaTeX formula card. |
 | `recite_list` | List articles, optionally filtered by `query` or `dueOnly`. |
 | `recite_due` | What is due now, most overdue first. |
-| `recite_check` | Grade a written recall and reschedule the article. |
+| `recite_check` | Grade a written recall of a text article and reschedule it; formula cards are rejected because they are self-marked only. |
 | `recite_remove` | Remove an article; history stays. |
 
 ## Development
 
 ```sh
 npm install
+npm run build   # bundles marked + KaTeX into client.js and copies KaTeX fonts
 npm test
 ```
 
-64 tests cover the engine (including unified timeline parsing/validation, interval caps and the explicit score weights), the HTTP API and storage (including corrupt-state preservation, legacy two-axis migration, backup round-trips, limits, merge conflicts, replace safety copies and concurrent sample seeding), assets (icon geometry/gradient and market icon sync, sample diversity), the real React page in jsdom (including single-field schedule settings, sample loading, export download and import confirmation) and an 800-article stress case.
+72 tests cover the engine (including unified timeline parsing/validation, interval caps and the explicit score weights), the HTTP API and storage (including corrupt-state preservation, legacy two-axis migration, backup round-trips, limits, merge conflicts, replace safety copies, concurrent sample seeding, formula self-marking with no score and mode-preserving imports), the Markdown + KaTeX renderer (inline/block math, escaping and invalid TeX), assets (icon geometry/gradient and market icon sync, sample diversity, manifest/KaTeX asset sync), the real React page in jsdom (including single-field schedule settings, formula add/preview and one-click self-mark practice, sample loading, export download and import confirmation) and an 800-article stress case.
 
 ```text
 index.js        Host: tools, JSON API, state
-client.js       Client: sidebar row and the four tabs
+client.src.js   Client source (built to client.js by tools/build-client.mjs)
+client/math-markdown.js  Markdown + KaTeX renderer with HTML escaping
+client.js       Built client bundle: sidebar row, tabs, practice and report views
 lib/engine.js   Similarity and scheduling (pure)
 lib/store.js    JSON state, normalization, stats
 lib/api.js      HTTP API shared by the route and the tests
@@ -159,6 +168,8 @@ lib/backup.js   Backup format, validation and conflict-aware merge (pure)
 lib/samples.js  Built-in cold-start articles
 locale/         Plugin Manager metadata, eight languages
 docs/           Detail pages and scoring notes
+assets/katex/   KaTeX woff2 fonts served through DSH's package asset route
+tools/build-client.mjs  esbuild bundling of marked + KaTeX into client.js
 ```
 
 ## Limitations
@@ -171,10 +182,11 @@ docs/           Detail pages and scoring notes
 - **Input limits:** HTTP request bodies are capped at 5 MiB, article content and recall submissions at 200,000 characters, schedules at 36,500 days per entry, and backups at 5,000 articles / 5,000 history entries. Oversized input is rejected without changing local state.
 - **Corrupt state:** if `state.json` cannot be parsed, the raw file is renamed to `state.json.corrupt-<timestamp>-<suffix>` and an error is shown; the plugin does not silently treat it as an empty library.
 - **Data boundary:** “local only” means the plugin makes no network calls, has no telemetry and stores its state in `$DSH_HOME/recite/state.json`. Article text sent through agent tools such as `recite_add` or `recite_check` is part of the DSH conversation context and session logs, can be sent to the model provider with that conversation, and may appear in logs — that is outside what the plugin’s local-only storage controls. Exported backup files are plain JSON; keep them somewhere you trust.
+- **Formula cards:** math uses the LaTeX subset supported by KaTeX; invalid TeX is rendered inline as an error instead of crashing the panel. Raw HTML in Markdown is escaped and unsafe link schemes are neutralised. Formula cards are self-assessed only — no score, no fit average and no `recite_check`; clicking “I know it” always moves up one rung. Editing or importing changes `mode` alongside `title`/`content`/`tags`.
 
 ## 中文
 
-把文章放进 DSH，按记忆曲线到点提醒你默写，写完给出四维拟合度、漏掉的分句、逐字对照和下次复习时间；复习时间表只有一个输入框，前两项是小时、后面是天且严格递增；面板、侧栏行名和深浅色都跟随 DSH，八种界面语言，支持 JSON 备份和空库示例，数据只存本机。
+把文章或数学公式放进 DSH，按记忆曲线到点提醒复习：文章凭记忆默写，给出四维拟合度、漏掉的分句、逐字对照和下次复习时间；数学公式用 Markdown + LaTeX 编写并渲染原文，不需要输入，点一下“我已熟记”直接记录，不打分。复习时间表只有一个输入框，前两项是小时、后面是天且严格递增；面板、侧栏行名和深浅色都跟随 DSH，八种界面语言，支持 JSON 备份和空库示例，数据只存本机。
 
 ## License
 
