@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Recite",
-    "description": "Keep your own library of texts inside DeepSeek Harness and practise recall on an Ebbinghaus ladder: the page lists what is due, you type the text from memory, and Recite scores the fit, names the clauses you missed, and schedules the next review.",
+    "description": "Keep your own library of texts and math formulas inside DeepSeek Harness and review on an Ebbinghaus ladder: texts are written from memory and scored with missed clauses and a character diff; Markdown + LaTeX formulas show the rendered original and are marked with one click, with no typing or scoring.",
     "detail": "docs/DETAIL.md"
   }
 }

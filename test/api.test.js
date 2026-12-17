@@ -502,3 +502,73 @@ test('API rejects oversized articles, recall text and backups', async () => {
   const state = await api.handle({ method: 'GET', path: 'state' });
   assert.equal(state.body.articles.length, 1, 'rejected requests leave local state untouched');
 });
+
+test('formula articles are self-marked without a score and never graded', async () => {
+  const { api } = await setup();
+  const bad = await api.handle({ method: 'POST', path: 'add', body: { title: 'Bad', content: '$x$', mode: 'video' } });
+  assert.equal(bad.status, 400);
+  assert.equal(bad.body.error, 'Invalid article mode');
+
+  const added = await api.handle({
+    method: 'POST', path: 'add',
+    body: { title: 'Euler', content: '$$e^{i\\pi} + 1 = 0$$', mode: 'formula' }
+  });
+  assert.equal(added.status, 200);
+  assert.equal(added.body.article.mode, 'formula');
+  const id = added.body.article.id;
+
+  const textDefault = await api.handle({ method: 'POST', path: 'add', body: { title: 'Text', content: 'hello' } });
+  assert.equal(textDefault.body.article.mode, 'text');
+
+  const preview = await api.handle({ method: 'GET', path: 'article', query: { id } });
+  assert.equal(preview.body.article.mode, 'formula');
+  assert.equal(preview.body.content, '$$e^{i\\pi} + 1 = 0$$');
+
+  const graded = await api.handle({ method: 'POST', path: 'check', body: { id, text: 'x' } });
+  assert.equal(graded.status, 400);
+  assert.equal(graded.body.error, 'Formula articles are marked as memorised, not graded');
+
+  const skipped = await api.handle({ method: 'POST', path: 'skip', body: { id, durationSec: 5 } });
+  assert.equal(skipped.status, 200);
+  assert.equal(skipped.body.article.mode, 'formula');
+  assert.equal(skipped.body.article.lastScore, null);
+  assert.equal(skipped.body.article.reviewCount, 1);
+  assert.equal(skipped.body.schedule.action, 'up');
+  assert.equal(skipped.body.schedule.stage, 1);
+
+  const state = await api.handle({ method: 'GET', path: 'state' });
+  const formula = state.body.articles.find((a) => a.id === id);
+  assert.equal(formula.lastScore, null);
+  assert.equal(state.body.stats.avg, null, 'formula self-marks do not move the fit average');
+  const history = await api.handle({ method: 'GET', path: 'history' });
+  assert.equal(history.body.sessions[0].skipped, true);
+  assert.equal(history.body.sessions[0].score, null);
+
+  const updated = await api.handle({ method: 'POST', path: 'update', body: { id, mode: 'text' } });
+  assert.equal(updated.body.article.mode, 'text');
+  const invalid = await api.handle({ method: 'POST', path: 'update', body: { id, mode: 'audio' } });
+  assert.equal(invalid.status, 400);
+});
+
+test('backup round-trip and merge preserve formula mode', async () => {
+  const { api } = await setup();
+  const added = await api.handle({
+    method: 'POST', path: 'add',
+    body: { title: 'Pythagoras', content: '$a^2 + b^2 = c^2$', mode: 'formula' }
+  });
+  assert.equal(added.body.article.mode, 'formula');
+  const backup = await api.handle({ method: 'GET', path: 'backup' });
+  assert.equal(backup.body.data.articles[0].mode, 'formula');
+
+  const imported = await api.handle({ method: 'POST', path: 'import', body: { backup: backup.body, mode: 'merge' } });
+  assert.equal(imported.status, 200);
+  assert.equal(imported.body.articles.skipped, 1, 'same formula article merges idempotently');
+
+  const modified = JSON.parse(JSON.stringify(backup.body));
+  modified.data.articles[0].mode = 'text';
+  const conflicted = await api.handle({ method: 'POST', path: 'import', body: { backup: modified, mode: 'merge' } });
+  assert.equal(conflicted.status, 200);
+  assert.equal(conflicted.body.articles.renamed, 1, 'a mode change is a real conflict');
+  const state = await api.handle({ method: 'GET', path: 'state' });
+  assert.deepEqual(state.body.articles.map((a) => a.mode).sort(), ['formula', 'text']);
+});

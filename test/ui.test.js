@@ -590,3 +590,79 @@ test('Settings rejects a malformed import file without changing local data', asy
   assert.equal(state.body.articles[0].title, '本地文章');
   unmount();
 });
+
+test('Library adds a math formula with a live Markdown + KaTeX preview', async () => {
+  const world = await makeWorld();
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '文章库'));
+  assert.ok(await waitFor(() => buttonByText(container, '新增文章')));
+  click(buttonByText(container, '新增文章'));
+  assert.ok(await waitFor(() => buttonByText(container, '数学公式')));
+  click(buttonByText(container, '数学公式'));
+
+  const inputs = container.querySelectorAll('.rc-form input.rc-input');
+  setValue(inputs[0], '欧拉公式');
+  const textarea = container.querySelector('.rc-form textarea');
+  setValue(textarea, '**欧拉恒等式**\n\n$$e^{i\\pi} + 1 = 0$$');
+  assert.ok(await waitFor(() => container.querySelector('.rc-formula-preview .katex')), 'preview renders KaTeX');
+  assert.ok(container.querySelector('.rc-formula-preview strong'), 'preview keeps Markdown formatting');
+
+  click(buttonByText(container, '添加'));
+  assert.ok(await waitFor(() => !container.querySelector('.rc-form')), 'form closes after save');
+  assert.ok(await waitFor(() => container.textContent.includes('欧拉公式')));
+  assert.ok(container.textContent.includes('数学公式'), 'library row labels the formula mode');
+  assert.ok(!container.querySelector('.rc-page').textContent.includes('100%'), 'formula rows never show a score');
+
+  const state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles.length, 1);
+  assert.equal(state.body.articles[0].mode, 'formula');
+  assert.equal(state.body.articles[0].title, '欧拉公式');
+  const detail = await world.api.handle({ method: 'GET', path: 'article', query: { id: state.body.articles[0].id } });
+  assert.equal(detail.body.content, '**欧拉恒等式**\n\n$$e^{i\\pi} + 1 = 0$$');
+  unmount();
+});
+
+test('Formula practice shows the original with no input and marks known in one click', async () => {
+  const world = await makeWorld(async (api, store) => {
+    await api.handle({
+      method: 'POST', path: 'add',
+      body: { title: '勾股定理', content: '**勾股定理**\n\n$$a^2 + b^2 = c^2$$', mode: 'formula' }
+    });
+    await store.mutate((data) => {
+      data.articles[0].dueAt = new Date(Date.now() - 3600000).toISOString();
+    });
+  });
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(container, '开始背诵')));
+  assert.ok(!container.querySelector('.rc-page').textContent.includes('100%'), 'the due list has no score for formulas');
+
+  click(buttonByText(container, '开始背诵'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-formula .katex')), 'rendered original is shown');
+  assert.ok(container.querySelector('.rc-formula strong'), 'Markdown formatting is rendered');
+  assert.equal(container.querySelector('textarea.rc-write'), null, 'no recall input');
+  assert.equal(container.querySelector('.rc-score'), null, 'no score panel');
+  assert.equal(buttonByText(container, '提交检查'), undefined, 'no grading action');
+
+  const mark = buttonByText(container, '我已熟记');
+  assert.ok(mark, 'self-mark button exists');
+  click(mark);
+  assert.ok(await waitFor(() => !container.querySelector('.rc-formula')), 'one click closes practice');
+  assert.ok(await waitFor(() => container.textContent.includes('已标记熟记')), 'notice appears');
+  assert.equal(buttonByText(container, '确认熟记'), undefined, 'formula self-mark needs no second confirmation');
+
+  const history = await world.api.handle({ method: 'GET', path: 'history' });
+  assert.equal(history.body.sessions[0].skipped, true);
+  assert.equal(history.body.sessions[0].score, null);
+  const state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles[0].reviewCount, 1);
+  assert.equal(state.body.articles[0].lastScore, null);
+  assert.equal(state.body.articles[0].stage, 1, 'self-marking still advances the Ebbinghaus rung');
+  assert.equal(state.body.stats.avg, null, 'formula self-marks never enter the fit average');
+
+  click(buttonByText(container, '记录'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-table')));
+  assert.ok(container.textContent.includes('勾股定理'));
+  assert.ok(container.textContent.includes('熟记'));
+  assert.ok(!container.querySelector('.rc-page').textContent.includes('100%'), 'history shows a self-mark pill, not a score');
+  unmount();
+});

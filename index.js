@@ -7,7 +7,7 @@
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { Store, publicArticle, dueList, statsOf, newId } from './lib/store.js';
+import { Store, publicArticle, dueList, statsOf, newId, normalizeMode, ARTICLE_MODES } from './lib/store.js';
 import { compare, scheduleNext, initialSchedule, normalizeIntervals } from './lib/engine.js';
 import { createApi } from './lib/api.js';
 import {
@@ -89,6 +89,11 @@ export function apply(ctx, config = {}) {
     return store.mutate((data) => {
       const article = findArticle(data, key);
       if (!article) throw new Error('Article not found: ' + key);
+      if (article.mode === 'formula') {
+        const error = new Error('Formula articles are marked as memorised, not graded');
+        error.status = 400;
+        throw error;
+      }
       const result = compare(article.content, text, {
         strictPunct: data.settings.strictPunct,
         elapsedSec: durationSec
@@ -130,12 +135,13 @@ export function apply(ctx, config = {}) {
   {
     ctx.effect(() => tools.register({
       name: 'recite_add',
-      description: 'Add an article to the local Recite library and schedule its first recall from the configured review timeline (first entry in hours, default 12h). Returns the article id and first due time.',
+      description: 'Add an article to the local Recite library and schedule its first recall from the configured review timeline (first entry in hours, default 12h). Use mode "formula" for a math formula written in Markdown + LaTeX ($...$ inline, $$...$$ block); formula articles only show the rendered original with an "I know it" self-mark button and are not typed or graded. Returns the article id and first due time.',
       parameters: {
         type: 'object',
         properties: {
           title: { type: 'string', description: 'Short title used to find the article later.' },
-          content: { type: 'string', description: 'The full text to memorise.' },
+          content: { type: 'string', description: 'The full text to memorise (Markdown + LaTeX for formula mode).' },
+          mode: { type: 'string', enum: ['text', 'formula'], description: 'Article mode: text (default, dictation + fit score) or formula (Markdown + LaTeX, self-marked only).' },
           tags: { type: 'array', items: { type: 'string' }, description: 'Optional labels.' }
         },
         required: ['title', 'content'],
@@ -150,12 +156,15 @@ export function apply(ctx, config = {}) {
           error.status = 400;
           throw error;
         }
+        if (a.mode != null && !ARTICLE_MODES.includes(a.mode)) throw new Error('Invalid article mode');
+        const mode = normalizeMode(a.mode);
         return store.mutate((d) => {
           const sch = initialSchedule(d.settings.intervals, Date.now());
           const article = {
             id: newId(),
             title: String(a.title).slice(0, 200),
             content: String(a.content),
+            mode,
             tags: Array.isArray(a.tags) ? a.tags.map(String).slice(0, 12) : [],
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
@@ -167,7 +176,7 @@ export function apply(ctx, config = {}) {
             reviewCount: 0
           };
           d.articles.push(article);
-          return { id: article.id, title: article.title, dueAt: article.dueAt, intervalDays: article.intervalDays, chars: article.content.replace(/\s+/g, '').length };
+          return { id: article.id, title: article.title, mode: article.mode, dueAt: article.dueAt, intervalDays: article.intervalDays, chars: article.content.replace(/\s+/g, '').length };
         });
       }
     }), 'recite:tool:add');
@@ -218,7 +227,7 @@ export function apply(ctx, config = {}) {
 
     ctx.effect(() => tools.register({
       name: 'recite_check',
-      description: 'Grade a written recall of an article: compares the text against the original, reports the fit score with per-dimension metrics and the clauses that were missed, then reschedules the article. The result is saved to history.',
+      description: 'Grade a written recall of a text article: compares the text against the original, reports the fit score with per-dimension metrics and the clauses that were missed, then reschedules the article. The result is saved to history. Formula articles are self-marked with "I know it" and are not graded, so this tool returns an error for them.',
       parameters: {
         type: 'object',
         properties: {

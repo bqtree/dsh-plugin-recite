@@ -38,3 +38,20 @@ test('cold-start samples contain six varied bilingual texts', () => {
     assert.ok(Array.isArray(sample.tags) && sample.tags.length);
   }
 });
+
+test('package manifest, market index and KaTeX assets stay in sync', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const market = JSON.parse(fs.readFileSync(path.join(root, 'market', 'index.json'), 'utf8'));
+  assert.equal(pkg.version, '0.10.0');
+  assert.equal(market.plugins[0].versions[0].version, pkg.version);
+  assert.equal(market.plugins[0].versions[0].engines.dsh, pkg.engines.dsh);
+  assert.equal(pkg.exports['./assets/*'], './assets/*');
+  assert.ok(pkg.files.includes('assets/katex'), 'fonts ship in the npm package');
+  assert.ok(pkg.files.includes('THIRD_PARTY_NOTICES.md'));
+  const fonts = fs.readdirSync(path.join(root, 'assets', 'katex', 'fonts')).filter((n) => n.endsWith('.woff2'));
+  assert.equal(fonts.length, 20);
+  assert.ok(fonts.includes('KaTeX_Main-Regular.woff2'));
+  const client = fs.readFileSync(path.join(root, 'client.js'), 'utf8');
+  assert.ok(client.includes('/plugins/dsh-plugin-recite/assets/katex/fonts/KaTeX_Main-Regular.woff2'), 'client CSS points at packaged fonts');
+  assert.ok(client.includes('katex'), 'client bundle carries KaTeX');
+});
