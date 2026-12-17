@@ -1,5 +1,7 @@
 # Recite
 
+[![npm version](https://img.shields.io/npm/v/dsh-plugin-recite.svg)](https://www.npmjs.com/package/dsh-plugin-recite)
+
 Recall practice for DeepSeek Harness (DSH): keep a personal library of texts and math formulas, review on an Ebbinghaus ladder, write a text from memory for a fit report, or show a rendered Markdown + LaTeX formula and mark it as memorised.
 
 ## Features
