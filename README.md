@@ -154,7 +154,7 @@ npm run build   # bundles marked + KaTeX into client.js and copies KaTeX fonts
 npm test
 ```
 
-72 tests cover the engine (including unified timeline parsing/validation, interval caps and the explicit score weights), the HTTP API and storage (including corrupt-state preservation, legacy two-axis migration, backup round-trips, limits, merge conflicts, replace safety copies, concurrent sample seeding, formula self-marking with no score and mode-preserving imports), the Markdown + KaTeX renderer (inline/block math, escaping and invalid TeX), assets (icon geometry/gradient and market icon sync, sample diversity, manifest/KaTeX asset sync), the real React page in jsdom (including single-field schedule settings, formula add/preview and one-click self-mark practice, sample loading, export download and import confirmation) and an 800-article stress case.
+73 tests cover the engine (including unified timeline parsing/validation, interval caps and the explicit score weights), the HTTP API and storage (including corrupt-state preservation, legacy two-axis migration, backup round-trips, limits, merge conflicts, replace safety copies, concurrent sample seeding, formula self-marking with no score and mode-preserving imports), the Markdown + KaTeX renderer (inline/block math, escaping and invalid TeX), assets (icon geometry/gradient and market icon sync, sample diversity, manifest/KaTeX asset sync), the real React page in jsdom (including single-field schedule settings, formula add/preview and one-click self-mark practice, sample loading, export download and import confirmation, and scrolling a low row's edit form into view) and an 800-article stress case.
 
 ```text
 index.js        Host: tools, JSON API, state

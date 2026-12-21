@@ -2,6 +2,12 @@
 
 All notable changes to this plugin are recorded here. Versions follow SemVer for the npm package (pre-1.0: minor versions carry features, patch versions carry fixes).
 
+## [Unreleased]
+
+### Fixed
+
+- **Editing an article low in the Library now brings the edit form into view.** The form renders above the list, so clicking Edit on a row far below the fold used to load the form off-screen and look like nothing happened. Opening or switching the edit target now scrolls the form into view, and the clicked row shows a loading state while its full content is fetched.
+
 ## [0.10.0] - 2026-12-17
 
 ### Added

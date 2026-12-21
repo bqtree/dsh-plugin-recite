@@ -1266,7 +1266,7 @@ window.__ModuleLoader__.load({
 .rc-input,.rc-textarea{width:100%;box-sizing:border-box;background:var(--dsw-alias-bg-layer-1,#fff);border:1px solid var(--dsw-alias-border-l1,#e0e0e0);border-radius:8px;color:var(--dsw-alias-label-primary,#111);padding:8px 10px;font:inherit;font-size:13px;outline:none;}
 .rc-input:focus,.rc-textarea:focus{border-color:var(--dsw-alias-brand-primary,#4a6bff);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary,#4a6bff) 16%,transparent);}
 .rc-textarea{resize:vertical;line-height:1.8;}
-.rc-form{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--dsw-alias-bg-layer-2,#fafafa);}
+.rc-form{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--dsw-alias-bg-layer-2,#fafafa);scroll-margin-top:16px;}
 .rc-field{margin-bottom:10px;}
 .rc-field label{display:block;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-bottom:4px;}
 .rc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
@@ -1764,19 +1764,38 @@ window.__ModuleLoader__.load({
     function Library(props) {
       const [q, setQ] = useState('');
       const [form, setForm] = useState(null);
+      const [editingId, setEditingId] = useState(null);
       const [err, setErr] = useState('');
       const [confirmId, setConfirmId] = useState(null);
+      const formRef = useRef(null);
       const articles = (props.data && props.data.articles) || [];
       const filtered = q.trim()
         ? articles.filter((a) => (a.title + ' ' + a.preview + ' ' + (a.tags || []).join(' ')).toLowerCase().includes(q.trim().toLowerCase()))
         : articles;
+      const formKey = form ? (form.id || 'new') : '';
+
+      // The edit button lives on every row, including rows far below the
+      // fold, while the form renders above the list. Bring the form into
+      // view whenever it opens (or switches to another article), otherwise
+      // clicking Edit on a lower row looks like nothing happened.
+      useEffect(() => {
+        if (!formKey) return;
+        const node = formRef.current;
+        if (node && typeof node.scrollIntoView === 'function') {
+          node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, [formKey]);
 
       const beginAdd = () => setForm({ mode: 'text', title: '', content: '', tags: '' });
       const beginEdit = async (a) => {
+        if (editingId) return;
+        setEditingId(a.id);
+        setErr('');
         try {
           const d = await api('article?id=' + encodeURIComponent(a.id));
           setForm({ id: a.id, mode: a.mode === 'formula' ? 'formula' : 'text', title: a.title, content: d.content, tags: (a.tags || []).join(', ') });
         } catch (e) { setErr(String(e.message || e)); }
+        finally { setEditingId(null); }
       };
 
       const save = async () => {
@@ -1807,7 +1826,7 @@ window.__ModuleLoader__.load({
           h('input', { className: 'rc-input', style: { flex: 1, minWidth: '200px' }, placeholder: tr('search'), value: q, onChange: (e) => setQ(e.target.value) }),
           h('button', { className: 'rc-btn primary', type: 'button', onClick: beginAdd }, '＋ ' + tr('addArticle'))),
         form
-          ? h('div', { className: 'rc-form' },
+          ? h('div', { className: 'rc-form', ref: formRef },
             h('div', { className: 'rc-field' },
               h('label', null, tr('fMode')),
               h('div', { className: 'rc-row' },
@@ -1842,7 +1861,7 @@ window.__ModuleLoader__.load({
               h('span', null, articleMeta(a))),
             h('span', { className: 'rc-pill' + (new Date(a.dueAt).getTime() <= Date.now() ? ' bad' : '') }, dueText(a.dueAt)),
             h('button', { className: 'rc-btn', type: 'button', onClick: () => props.onStart(a.id) }, isFormula(a) ? tr('formulaStart') : tr('recall')),
-            h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => beginEdit(a) }, tr('edit')),
+            h('button', { className: 'rc-btn ghost', type: 'button', disabled: editingId === a.id, onClick: () => beginEdit(a) }, editingId === a.id ? tr('loading') : tr('edit')),
             confirmId === a.id
               ? h(React.Fragment, null,
                 h('span', { className: 'rc-muted' }, tr('deleteAsk')),

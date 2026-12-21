@@ -313,6 +313,40 @@ test('Library: add, edit and delete an article', async () => {
   unmount();
 });
 
+test('Editing a lower library row scrolls its form into view', async () => {
+  const content = 'Many see friendships as a comfort blanket.';
+  const world = await makeWorld(async (api) => {
+    for (let i = 0; i < 39; i += 1) {
+      await api.handle({ method: 'POST', path: 'add', body: { title: 'Article ' + i, content } });
+    }
+    await api.handle({ method: 'POST', path: 'add', body: { title: 'CET-6范文1', content } });
+  });
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '文章库'));
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-item').length === 40), 'full library renders');
+  const row = Array.from(container.querySelectorAll('.rc-item')).find((r) => r.textContent.includes('CET-6范文1'));
+  assert.ok(row, 'target row exists');
+
+  const calls = [];
+  const proto = window.HTMLElement.prototype;
+  const original = proto.scrollIntoView;
+  proto.scrollIntoView = function scrollIntoViewStub(options) { calls.push({ el: this, options }); };
+  try {
+    click(buttonByText(row, '编辑'));
+    assert.ok(await waitFor(() => container.querySelector('.rc-form')), 'edit form opens');
+    const form = container.querySelector('.rc-form');
+    assert.equal(form.querySelector('.rc-textarea').value, content, 'full article content is loaded');
+    assert.ok(
+      calls.some((call) => call.el === form && call.options && call.options.block === 'start'),
+      'the opened edit form is scrolled into view'
+    );
+  } finally {
+    if (original === undefined) delete proto.scrollIntoView;
+    else proto.scrollIntoView = original;
+    unmount();
+  }
+});
+
 test('History lists a graded attempt', async () => {
   const world = await makeWorld();
   const added = await world.api.handle({ method: 'POST', path: 'add', body: { title: '岳阳楼记', content: TEXT } });
