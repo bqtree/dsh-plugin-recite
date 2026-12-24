@@ -74,7 +74,7 @@ Actual captures of the installed plugin in DSH `0.3.0-rc.2` (Chinese UI, light t
 dsh plugin add dsh-plugin-recite
 ```
 
-Or install this folder as a local bundle from **Plugins → Add plugin → local directory**. Requires DSH `^0.3.0-rc.1` and Node `>=22.19`; 0.10.0 is tested against DSH `0.3.0-rc.3`.
+Or install this folder as a local bundle from **Plugins → Add plugin → local directory**. Requires DSH `^0.3.0-rc.1` and Node `>=22.19`; 0.11.0 is tested against DSH `0.3.0-rc.3`.
 
 ## Find it in Discover
 

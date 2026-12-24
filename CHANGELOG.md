@@ -2,7 +2,7 @@
 
 All notable changes to this plugin are recorded here. Versions follow SemVer for the npm package (pre-1.0: minor versions carry features, patch versions carry fixes).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-24
 
 ### Added
 
@@ -20,6 +20,7 @@ All notable changes to this plugin are recorded here. Versions follow SemVer for
 
 ### Changed
 
+- **Version 0.11.0.** This minor release bundles the review round, progress-aware edits with revision history, three-level formula/text self-rating, autosaved drafts, the History analytics dashboard, library filters/batch actions and the recycle bin. Verified with 90 tests.
 - The `/recite/api/update` endpoint accepts `resetProgress: true`; `POST /recite/api/skip` accepts an optional `rating` of `known`, `fuzzy` or `unknown` for both text and formula articles. Formula cards default to `known` when omitted; text cards without a rating keep the legacy 100% free skip, while a text `fuzzy`/`unknown` self-rating stores no fit percentage. New read-only API routes expose revision metadata (`GET article`) and a single revision’s content (`GET revision?articleId=…&revisionId=…`).
 - `POST /recite/api/remove` now soft-deletes into the recycle bin; added `restore`, `purge`, `purge-trash`, `batch` (`trash`/`restore`/`purge`/`tag`); trashed articles are returned as `trash` in `GET state`. Added `GET/POST draft`, `GET analytics`, and history query filters (`articleId`, `mode`, `days`). Sessions now carry `mode` and a bounded `missing` clause summary; `GET history` returns `missingCount` instead of the list of missed clauses.
 
