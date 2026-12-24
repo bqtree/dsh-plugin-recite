@@ -128,6 +128,34 @@ test('POST skip marks an article as memorised without a check', async () => {
   assert.equal(state.body.stats.avg, null, 'skipped attempts do not move the fit average');
 });
 
+test('POST skip with a fuzzy rating keeps the text article rung and records no fit score', async () => {
+  const { api } = await setup();
+  const added = await api.handle({ method: 'POST', path: 'add', body: { title: 'T', content: TEXT } });
+  const id = added.body.article.id;
+  const graded = await api.handle({ method: 'POST', path: 'check', body: { id, text: TEXT } });
+  assert.equal(graded.body.article.stage, 1);
+
+  const fuzzy = await api.handle({ method: 'POST', path: 'skip', body: { id, rating: 'fuzzy', durationSec: 8 } });
+  assert.equal(fuzzy.status, 200);
+  assert.equal(fuzzy.body.rating, 'fuzzy');
+  assert.equal(fuzzy.body.schedule.action, 'stay');
+  assert.equal(fuzzy.body.schedule.stage, 1, 'fuzzy stays on the current rung');
+  assert.equal(fuzzy.body.article.mode, 'text');
+  assert.equal(fuzzy.body.article.lastRating, 'fuzzy');
+  assert.equal(fuzzy.body.article.lastScore, null, 'a fuzzy self-rating does not fake a percentage');
+  assert.equal(fuzzy.body.article.reviewCount, 2);
+  const dueIn = new Date(fuzzy.body.article.dueAt).getTime() - Date.now();
+  assert.ok(dueIn > 23.9 * 3600000 && dueIn <= 24 * 3600000, 'the current rung interval (24h at rung 2) is used');
+
+  const history = await api.handle({ method: 'GET', path: 'history' });
+  assert.equal(history.body.sessions[0].rating, 'fuzzy');
+  assert.equal(history.body.sessions[0].skipped, true);
+  assert.equal(history.body.sessions[0].score, null);
+  const state = await api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles[0].lastRating, 'fuzzy');
+  assert.equal(state.body.stats.avg, 100, 'only the earlier graded attempt counts toward the average');
+});
+
 test('POST settings accepts one unified schedule and rejects invalid timelines', async () => {
   const { api } = await setup();
   const r = await api.handle({

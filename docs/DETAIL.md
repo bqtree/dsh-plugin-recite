@@ -3,7 +3,7 @@
 ## What the panel gives you
 
 - **Today** — **Start today’s review** queues every due article and walks through them one by one, ending with a round summary; the due and upcoming lists show rung, size and last score or formula self-rating.
-- **Practice (text)** — a full-window editor with a live timer, a 12-character hint and the written-character count. `Discard` drops the attempt, `I know it` records a skip, `Check` grades the recall.
+- **Practice (text)** — a full-window editor with a live timer, a 12-character hint and the written-character count. `Discard` drops the attempt, `I know it` records a free skip and moves up, `A bit fuzzy` stays on the current rung without a score, and `Check` grades the recall.
 - **Practice (formula)** — shows the rendered original with a live timer. Three self-ratings: `I know it` (up a rung), `A bit fuzzy` (same rung) and `Not yet` (back to rung 1). No input, no report and no score.
 - **Report** — a 0–100 fit score, four dimension bars (character fit, word fit, sentence recall, clause coverage), the missed clauses with their similarity, a red/green character diff, and the next review date with the rung change.
 - **Library** — add, edit, search and delete texts or formulas; the form has a Text / Math formula switch and formulas get a live Markdown + math preview. Changing content or type offers keep progress or reset progress (history is kept), and the latest 10 previous versions can be previewed and restored. Each row shows rung, size and last score for texts, or the formula mode and last self-rating for formulas, plus the due pill. Deletes ask inline before removing.

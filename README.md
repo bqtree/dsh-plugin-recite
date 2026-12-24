@@ -14,7 +14,7 @@ Recall practice for DeepSeek Harness (DSH): keep a personal library of texts and
 - **Progress-aware edits and previous versions** — changing content or type lets you keep the review schedule (typos/layout) or reset it to rung 1. Every change first snapshots the replaced version (latest 10 kept), with preview and restore from the edit form; backups keep the snapshots too.
 - **Backup and restore** — export a versioned JSON backup of settings, articles, full content and history. Import merges by default; overwriting the local library needs explicit confirmation and automatically saves the old raw `state.json` first.
 - **Cold-start samples** — an empty library offers one click to load six short and long public-domain pieces in Chinese and English (`岳阳楼记`, `陋室铭`, `爱莲说`, `春晓`, `If—`, `Sonnet 18`). The server re-checks emptiness inside the serialized mutation, so a second click or an existing article leaves the library untouched.
-- **Skip the check** — text practice can also use “I know it” to mark the attempt as memorised, move up a rung, and leave it out of the average.
+- **Self-mark text recall** — text practice can use “I know it” to mark the attempt as memorised and move up a rung, or “A bit fuzzy” to stay on the current rung; both skip scoring and stay out of the average.
 - **History** — every attempt with its score, duration and rung change.
 - **Native look** — host theme tokens, light and dark palettes, eight UI languages that follow the DSH language setting.
 - **Agent tools** — the model can create texts, list what is due, and grade a recall it was given.
@@ -25,7 +25,7 @@ Recall practice for DeepSeek Harness (DSH): keep a personal library of texts and
 A **Recite**-named row at the sidebar foot opens the page (the label is localized: 默写, 暗唱, Wiederholung …). There are four tabs — **Today**, **Library**, **History** and **Settings** — plus two full-screen views, **Practice** and **Report**, opened from actions in Today or Library:
 
 - **Today** — **Start today’s review** for a one-by-one queue over everything due, plus due texts and formulas with rung, size (texts) and last score (texts) or last self-rating (formulas); the next 7 days below. A finished round shows its summary at the top. An empty library shows the sample and manual-add entry points.
-- **Practice (text)** — full-window editor with a live timer and a short hint. Discard, mark as memorised, or check the recall.
+- **Practice (text)** — full-window editor with a live timer and a short hint. Discard, mark as memorised, mark **A bit fuzzy**, or check the recall.
 - **Practice (formula)** — shows the rendered original and a live timer. Choose **I know it**, **A bit fuzzy** or **Not yet**; there is no editor, no report and no score.
 - **Report** — fit score, four metric bars, missed clauses, red/green diff, next review date; inside a review round the primary action continues the queue.
 - **Library** — the article list and the add/edit form with a **Text / Math formula** type switch and a live Markdown + math preview for formulas. Editing changed content asks whether to keep or reset progress, and lists previous versions with preview/restore. Deletes confirm in the row. When empty it offers sample articles alongside “add the first”.
@@ -92,7 +92,7 @@ Then search 记忆曲线, 记忆, 学习, 默写 or spaced repetition. The same 
 
 ## Scoring and scheduling
 
-Scoring applies to **text** articles only. Formula cards are never graded: they use three self-ratings and are excluded from the fit average. **I know it** moves up a rung, **A bit fuzzy** stays on the same rung, and **Not yet** returns to rung 1 with the 6-hour reset delay.
+Scoring applies to **text** articles only. Formula cards are never graded: they use three self-ratings and are excluded from the fit average. **I know it** moves up a rung, **A bit fuzzy** stays on the same rung, and **Not yet** returns to rung 1 with the 6-hour reset delay. Text articles keep **I know it** and **Check**, and also offer **A bit fuzzy**; a fuzzy text self-rating stays on the current rung, records no fit percentage and is excluded from the average.
 
 | Component | Weight | Method |
 | --- | --- | --- |
@@ -156,7 +156,7 @@ npm run build   # bundles marked + KaTeX into client.js and copies KaTeX fonts
 npm test
 ```
 
-81 tests cover the engine (including unified timeline parsing/validation, interval caps and the explicit score weights), the HTTP API and storage (including corrupt-state preservation, legacy two-axis migration, backup round-trips and revision snapshots, limits, merge conflicts, replace safety copies, concurrent sample seeding, progress-aware edits, three-level formula self-rating with no score and mode-preserving imports), the Markdown + KaTeX renderer (inline/block math, escaping and invalid TeX), assets (icon geometry/gradient and market icon sync, sample diversity, manifest/KaTeX asset sync), the real React page in jsdom (including single-field schedule settings, formula add/preview and three-level self-rating, the Today review queue, edit progress choice with preview/restore, sample loading, export download and import confirmation, and scrolling a low row's edit form into view) and an 800-article stress case.
+83 tests cover the engine (including unified timeline parsing/validation, interval caps and the explicit score weights), the HTTP API and storage (including corrupt-state preservation, legacy two-axis migration, backup round-trips and revision snapshots, limits, merge conflicts, replace safety copies, concurrent sample seeding, progress-aware edits, three-level formula self-rating, text self-rating without a fake score and mode-preserving imports), the Markdown + KaTeX renderer (inline/block math, escaping and invalid TeX), assets (icon geometry/gradient and market icon sync, sample diversity, manifest/KaTeX asset sync), the real React page in jsdom (including single-field schedule settings, formula add/preview and three-level self-rating, text fuzzy self-rating, the Today review queue, edit progress choice with preview/restore, sample loading, export download and import confirmation, and scrolling a low row's edit form into view) and an 800-article stress case.
 
 ```text
 index.js        Host: tools, JSON API, state

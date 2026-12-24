@@ -9,6 +9,7 @@ All notable changes to this plugin are recorded here. Versions follow SemVer for
 - **One-click review round on Today.** The “Start today’s review” button queues every due article in due order. After a text report, **Next** opens the following article; the last report ends with a round summary. Formula cards advance through the same queue. The queue is a snapshot taken at start, so newly rescheduled articles do not loop back into the current round.
 - **Progress-aware edits and content revisions.** When an article’s content or type changes, the edit form offers **Keep progress** (default, for typos or layout) or **Reset progress** (back to rung 1, with a fresh first interval); history sessions are kept either way. Every content/type change first snapshots the replaced version (the newest 10 are kept), and the edit form can preview or restore any snapshot. Revisions are included in JSON backups and merge imports; preview metadata stays out of the state list payload.
 - **Three-level formula self-rating.** Formula practice now offers **I know it** (up one rung), **A bit fuzzy** (same rung, same interval from now) and **Not yet** (back to rung 1, 6 hours). All three remain self-assessments: no score or fit average is produced, and the rating is recorded in history and shown as the last formula state.
+- **Text practice also has “A bit fuzzy”.** Regular texts now offer a one-click **A bit fuzzy** self-rating beside **I know it** and **Check**. It keeps the current rung and interval from now, records a skipped fuzzy attempt with no fit percentage, excludes it from the average, and shows “A bit fuzzy” as the article’s last state and in History. The existing text **I know it** skip and **Check** grading behave as before.
 
 ### Fixed
 
@@ -16,7 +17,7 @@ All notable changes to this plugin are recorded here. Versions follow SemVer for
 
 ### Changed
 
-- The `/recite/api/update` endpoint accepts `resetProgress: true`; `POST /recite/api/skip` accepts an optional formula `rating` of `known`, `fuzzy` or `unknown` (omitting it keeps the old “known” behaviour). New read-only API routes expose revision metadata (`GET article`) and a single revision’s content (`GET revision?articleId=…&revisionId=…`).
+- The `/recite/api/update` endpoint accepts `resetProgress: true`; `POST /recite/api/skip` accepts an optional `rating` of `known`, `fuzzy` or `unknown` for both text and formula articles. Formula cards default to `known` when omitted; text cards without a rating keep the legacy 100% free skip, while a text `fuzzy`/`unknown` self-rating stores no fit percentage. New read-only API routes expose revision metadata (`GET article`) and a single revision’s content (`GET revision?articleId=…&revisionId=…`).
 
 ## [0.10.0] - 2026-12-17
 

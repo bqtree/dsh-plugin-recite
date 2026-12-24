@@ -872,3 +872,34 @@ test('A review round carries formula self-rating straight into the next article'
   assert.equal(t.stage, 1);
   unmount();
 });
+
+test('Text practice offers a fuzzy self-rating that keeps the rung and shows in Library', async () => {
+  const world = await makeWorld();
+  const added = await seedDue(world);
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(container, '开始默写')));
+  click(buttonByText(container, '开始默写'));
+  assert.ok(await waitFor(() => container.querySelector('textarea.rc-write')));
+  assert.ok(buttonByText(container, '我已熟记'));
+  assert.ok(buttonByText(container, '有点模糊'));
+  assert.ok(buttonByText(container, '提交检查'));
+
+  click(buttonByText(container, '有点模糊'));
+  assert.ok(await waitFor(() => !container.querySelector('textarea.rc-write')), 'fuzzy closes practice');
+  assert.ok(await waitFor(() => container.textContent.includes('已标记为有点模糊，保持当前档位')), 'fuzzy notice shown');
+  const state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles[0].stage, 0, 'fuzzy keeps the current rung');
+  assert.equal(state.body.articles[0].lastRating, 'fuzzy');
+  assert.equal(state.body.articles[0].lastScore, null);
+  assert.equal(state.body.articles[0].reviewCount, 1);
+  const history = await world.api.handle({ method: 'GET', path: 'history' });
+  assert.equal(history.body.sessions[0].rating, 'fuzzy');
+  assert.equal(history.body.sessions[0].skipped, true);
+  assert.equal(history.body.sessions[0].score, null);
+  assert.equal(history.body.sessions[0].articleId, added.id);
+
+  click(buttonByText(container, '文章库'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-item')));
+  assert.ok(container.querySelector('.rc-item').textContent.includes('有点模糊'), 'Library shows the last self-rating');
+  unmount();
+});

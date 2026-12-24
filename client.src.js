@@ -1575,9 +1575,10 @@ window.__ModuleLoader__.load({
 
     function articleMeta(a) {
       const formula = isFormula(a);
+      const selfRated = !formula && a.lastReviewAt && (a.lastRating === 'fuzzy' || a.lastRating === 'unknown');
       const last = formula
         ? (a.lastReviewAt ? formulaRatingText(a.lastRating) : tr('never'))
-        : (a.lastScore == null ? tr('never') : a.lastScore + '%');
+        : (selfRated ? formulaRatingText(a.lastRating) : (a.lastScore == null ? tr('never') : a.lastScore + '%'));
       return (formula ? tr('modeFormula') + ' · ' : '')
         + tr('stage') + ' ' + (a.stage + 1)
         + (formula ? '' : ' · ' + a.chars + ' ' + tr('chars'))
@@ -1763,9 +1764,9 @@ window.__ModuleLoader__.load({
             else await nextInQueue();
             return;
           }
-          const note = r.article && r.article.mode === 'formula'
-            ? (r.rating === 'fuzzy' ? tr('fuzzyNote') : r.rating === 'unknown' ? tr('unknownNote') : tr('skippedNote'))
-            : tr('skippedNote');
+          const note = r.rating === 'fuzzy'
+            ? tr('fuzzyNote')
+            : r.rating === 'unknown' ? tr('unknownNote') : tr('skippedNote');
           setNotice(note + ' · ' + tr('nextReview') + ' ' + dueText(r.schedule.dueAt));
         } catch (e) {
           setErr(String(e.message || e));
@@ -1815,6 +1816,7 @@ window.__ModuleLoader__.load({
                 h('button', { className: 'rc-btn primary', type: 'button', onClick: () => skip() }, tr('skipConfirmBtn')))
               : h(React.Fragment, null,
                 h('button', { className: 'rc-btn ghost', type: 'button', onClick: cancelPractice }, tr('cancel')),
+                h('button', { className: 'rc-btn', type: 'button', onClick: () => skip('fuzzy') }, tr('ratingFuzzy')),
                 h('button', { className: 'rc-btn', type: 'button', onClick: () => setConfirmSkip(true) }, tr('skip')),
                 h('button', { className: 'rc-btn primary', type: 'button', onClick: submit, disabled: !text.trim() }, tr('submit')))));
       } else if (report) {
