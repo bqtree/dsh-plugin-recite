@@ -42,7 +42,7 @@ test('cold-start samples contain six varied bilingual texts', () => {
 test('package manifest, market index and KaTeX assets stay in sync', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const market = JSON.parse(fs.readFileSync(path.join(root, 'market', 'index.json'), 'utf8'));
-  assert.equal(pkg.version, '0.10.0');
+  assert.equal(pkg.version, '0.11.0');
   assert.equal(market.plugins[0].versions[0].version, pkg.version);
   assert.equal(market.plugins[0].versions[0].engines.dsh, pkg.engines.dsh);
   assert.equal(pkg.exports['./assets/*'], './assets/*');

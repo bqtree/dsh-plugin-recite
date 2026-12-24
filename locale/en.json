@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Recite",
-    "description": "Keep your own library of texts and math formulas inside DeepSeek Harness and review on an Ebbinghaus ladder: texts are written from memory and scored with missed clauses and a character diff; Markdown + LaTeX formulas show the rendered original and are marked with one click, with no typing or scoring.",
+    "description": "Keep your own library of texts and math formulas inside DeepSeek Harness and review on an Ebbinghaus ladder: texts are written from memory and scored with missed clauses and a character diff, or self-rated A bit fuzzy to stay without a score; Markdown + LaTeX formulas show the rendered original with three-level self-rating, no typing or scoring. Start today’s review round in one click, keep or reset progress when editing, and preview or restore previous versions. Practice drafts autosave, History adds score trends, due forecast and most-missed clauses, and Library offers filters, sorting, batch actions and a recycle bin.",
     "detail": "docs/DETAIL.md"
   }
 }

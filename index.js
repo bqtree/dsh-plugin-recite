@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { Store, publicArticle, dueList, statsOf, newId, normalizeMode, ARTICLE_MODES } from './lib/store.js';
 import { compare, scheduleNext, initialSchedule, normalizeIntervals } from './lib/engine.js';
 import { createApi } from './lib/api.js';
+import { DraftStore } from './lib/drafts.js';
 import {
   MAX_BODY_BYTES, MAX_ARTICLE_CHARS, MAX_RECALL_CHARS, tooLong
 } from './lib/limits.js';
@@ -55,9 +56,10 @@ export async function readRequestBody(req, maxBytes = MAX_BODY_BYTES) {
 function findArticle(data, key) {
   const k = String(key || '').trim();
   if (!k) return null;
-  return data.articles.find((a) => a.id === k)
-    || data.articles.find((a) => a.title === k)
-    || data.articles.find((a) => a.title.toLowerCase() === k.toLowerCase())
+  const active = data.articles.filter((a) => !a.deletedAt);
+  return active.find((a) => a.id === k)
+    || active.find((a) => a.title === k)
+    || active.find((a) => a.title.toLowerCase() === k.toLowerCase())
     || null;
 }
 
@@ -66,13 +68,19 @@ export function apply(ctx, config = {}) {
     ? String(config.statePath)
     : path.join(dshHome(), 'recite', 'state.json');
   const store = new Store(statePath);
-  const api = createApi({ store, statePath });
+  const draftStore = new DraftStore(config.draftPath
+    ? String(config.draftPath)
+    : path.join(path.dirname(statePath), 'drafts.json'));
+  const api = createApi({ store, statePath, draftStore });
 
   function stateView(data) {
+    const active = data.articles.filter((a) => !a.deletedAt);
+    const trash = data.articles.filter((a) => a.deletedAt).slice().sort((a, b) => new Date(b.deletedAt) - new Date(a.deletedAt));
     return {
       settings: data.settings,
-      articles: data.articles.slice().sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt)).map(publicArticle),
+      articles: active.slice().sort((a, b) => new Date(a.dueAt) - new Date(b.dueAt)).map(publicArticle),
       due: dueList(data).map(publicArticle),
+      trash: trash.map(publicArticle),
       stats: statsOf(data),
       statePath,
       now: Date.now()
@@ -86,7 +94,7 @@ export function apply(ctx, config = {}) {
       error.status = 400;
       throw error;
     }
-    return store.mutate((data) => {
+    const graded = await store.mutate((data) => {
       const article = findArticle(data, key);
       if (!article) throw new Error('Article not found: ' + key);
       if (article.mode === 'formula') {
@@ -112,6 +120,7 @@ export function apply(ctx, config = {}) {
         id: newId(),
         articleId: article.id,
         title: article.title,
+        mode: article.mode,
         at: result.at,
         score: result.score,
         charF1: Math.round(result.charF1 * 100),
@@ -120,12 +129,18 @@ export function apply(ctx, config = {}) {
         elapsedSec: result.elapsedSec,
         stageBefore,
         stageAfter: sch.stage,
-        intervalDays: article.intervalDays
+        intervalDays: article.intervalDays,
+        missing: result.missingClauses.slice(0, 6).map((c) => ({
+          text: String(c.text || '').slice(0, 240),
+          sim: Number(c.sim) || 0
+        }))
       });
       if (data.sessions.length > 800) data.sessions.length = 800;
 
       return { article: publicArticle(article), result, schedule: sch, stageBefore };
     });
+    try { await draftStore.clear(graded.article.id); } catch { /* scratch data */ }
+    return graded;
   }
 
   /* ------------------------------------------------------------------ *
@@ -135,7 +150,7 @@ export function apply(ctx, config = {}) {
   {
     ctx.effect(() => tools.register({
       name: 'recite_add',
-      description: 'Add an article to the local Recite library and schedule its first recall from the configured review timeline (first entry in hours, default 12h). Use mode "formula" for a math formula written in Markdown + LaTeX ($...$ inline, $$...$$ block); formula articles only show the rendered original with an "I know it" self-mark button and are not typed or graded. Returns the article id and first due time.',
+      description: 'Add an article to the local Recite library and schedule its first recall from the configured review timeline (first entry in hours, default 12h). Use mode "formula" for a math formula written in Markdown + LaTeX ($...$ inline, $$...$$ block); formula articles show the rendered original and use three-level self-rating (I know it / A bit fuzzy / Not yet), with no typing or grading. Returns the article id and first due time.',
       parameters: {
         type: 'object',
         properties: {
@@ -197,7 +212,7 @@ export function apply(ctx, config = {}) {
         const a = args || {};
         const data = await store.read();
         const now = Date.now();
-        let list = data.articles.slice();
+        let list = data.articles.filter((a) => !a.deletedAt);
         const q = String(a.query || '').trim().toLowerCase();
         if (q) list = list.filter((x) => (x.title + '\n' + x.content + '\n' + x.tags.join(' ')).toLowerCase().includes(q));
         if (a.dueOnly) list = list.filter((x) => new Date(x.dueAt).getTime() <= now);
@@ -227,7 +242,7 @@ export function apply(ctx, config = {}) {
 
     ctx.effect(() => tools.register({
       name: 'recite_check',
-      description: 'Grade a written recall of a text article: compares the text against the original, reports the fit score with per-dimension metrics and the clauses that were missed, then reschedules the article. The result is saved to history. Formula articles are self-marked with "I know it" and are not graded, so this tool returns an error for them.',
+      description: 'Grade a written recall of a text article: compares the text against the original, reports the fit score with per-dimension metrics and the clauses that were missed, then reschedules the article. The result is saved to history. Formula articles use three-level self-rating and are not graded, so this tool returns an error for them.',
       parameters: {
         type: 'object',
         properties: {
@@ -267,7 +282,7 @@ export function apply(ctx, config = {}) {
 
     ctx.effect(() => tools.register({
       name: 'recite_remove',
-      description: 'Remove an article from the Recite library by id or exact title. Past recall records stay in history.',
+      description: 'Move an article to the recycle bin by id or exact title. Past recall records stay in history and the UI can restore it from Trash.',
       parameters: {
         type: 'object',
         properties: { article: { type: 'string', description: 'Article id or exact title.' } },
@@ -277,12 +292,20 @@ export function apply(ctx, config = {}) {
       output: { schema: { type: 'object' }, render: jsonRender },
       async execute(args) {
         const key = String((args && args.article) || '');
-        return store.mutate((data) => {
+        const result = await store.mutate((data) => {
           const article = findArticle(data, key);
           if (!article) throw new Error('Article not found: ' + key);
-          data.articles = data.articles.filter((x) => x.id !== article.id);
-          return { removed: article.id, title: article.title, remaining: data.articles.length };
+          const at = new Date().toISOString();
+          article.deletedAt = at;
+          article.updatedAt = at;
+          return {
+            removed: article.id,
+            title: article.title,
+            remaining: data.articles.filter((a) => !a.deletedAt).length
+          };
         });
+        try { await draftStore.clear(result.removed); } catch { /* scratch data */ }
+        return result;
       }
     }), 'recite:tool:remove');
   }

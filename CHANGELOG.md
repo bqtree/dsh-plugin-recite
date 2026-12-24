@@ -2,6 +2,28 @@
 
 All notable changes to this plugin are recorded here. Versions follow SemVer for the npm package (pre-1.0: minor versions carry features, patch versions carry fixes).
 
+## [0.11.0] - 2026-12-24
+
+### Added
+
+- **One-click review round on Today.** The “Start today’s review” button queues every due article in due order. After a text report, **Next** opens the following article; the last report ends with a round summary. Formula cards advance through the same queue. The queue is a snapshot taken at start, so newly rescheduled articles do not loop back into the current round.
+- **Progress-aware edits and content revisions.** When an article’s content or type changes, the edit form offers **Keep progress** (default, for typos or layout) or **Reset progress** (back to rung 1, with a fresh first interval); history sessions are kept either way. Every content/type change first snapshots the replaced version (the newest 10 are kept), and the edit form can preview or restore any snapshot. Revisions are included in JSON backups and merge imports; preview metadata stays out of the state list payload.
+- **Three-level formula self-rating.** Formula practice now offers **I know it** (up one rung), **A bit fuzzy** (same rung, same interval from now) and **Not yet** (back to rung 1, 6 hours). All three remain self-assessments: no score or fit average is produced, and the rating is recorded in history and shown as the last formula state.
+- **Text practice also has “A bit fuzzy”.** Regular texts now offer a one-click **A bit fuzzy** self-rating beside **I know it** and **Check**. It keeps the current rung and interval from now, records a skipped fuzzy attempt with no fit percentage, excludes it from the average, and shows “A bit fuzzy” as the article’s last state and in History. The existing text **I know it** skip and **Check** grading behave as before.
+- **Autosaved practice drafts.** While typing a text recall, an unsent draft is saved automatically (debounced, plus page-exit flushing) to a separate `drafts.json` file next to `state.json`, so autosave never rewrites the library or bloats backups. Reopening the article offers **Continue draft** or **Start over**, with the saved time and accumulated elapsed seconds. If the article text changed after the draft was saved, the prompt warns that it may be stale. `Ctrl+Enter` / `Cmd+Enter` submits the recall. Drafts are cleared after grading, self-rating, trashing, purging or replacing the library; title/tag edits leave a draft valid.
+- **Learning analytics in History.** The History tab now has a dashboard: seven-day completion and average fit cards, a seven-day due forecast including overdue, a per-article score trend (SVG sparkline for graded texts, self-rating pills for formulas), and the most-missed clauses across graded attempts. History can be filtered by article, text/formula type and last 7/30 days/all time; new graded sessions retain up to six missed clauses.
+- **Library organisation and recycle bin.** Filter the library by text/formula, tag and due/upcoming status; sort by due time, creation time, last score or title. Select visible rows for batch tag add/remove or batch move to trash. Deletes are now reversible: articles move to **Trash**, can be restored individually or in batch, and can be permanently purged individually or by emptying the trash (history is kept in all cases). Drafts are cleared when an article is trashed or purged.
+
+### Fixed
+
+- **Editing an article low in the Library now brings the edit form into view.** The form renders above the list, so clicking Edit on a row far below the fold used to load the form off-screen and look like nothing happened. Opening or switching the edit target now scrolls the form into view, and the clicked row shows a loading state while its full content is fetched.
+
+### Changed
+
+- **Version 0.11.0.** This minor release bundles the review round, progress-aware edits with revision history, three-level formula/text self-rating, autosaved drafts, the History analytics dashboard, library filters/batch actions and the recycle bin. Verified with 90 tests.
+- The `/recite/api/update` endpoint accepts `resetProgress: true`; `POST /recite/api/skip` accepts an optional `rating` of `known`, `fuzzy` or `unknown` for both text and formula articles. Formula cards default to `known` when omitted; text cards without a rating keep the legacy 100% free skip, while a text `fuzzy`/`unknown` self-rating stores no fit percentage. New read-only API routes expose revision metadata (`GET article`) and a single revision’s content (`GET revision?articleId=…&revisionId=…`).
+- `POST /recite/api/remove` now soft-deletes into the recycle bin; added `restore`, `purge`, `purge-trash`, `batch` (`trash`/`restore`/`purge`/`tag`); trashed articles are returned as `trash` in `GET state`. Added `GET/POST draft`, `GET analytics`, and history query filters (`articleId`, `mode`, `days`). Sessions now carry `mode` and a bounded `missing` clause summary; `GET history` returns `missingCount` instead of the list of missed clauses.
+
 ## [0.10.0] - 2026-12-17
 
 ### Added

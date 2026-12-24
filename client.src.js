@@ -45,7 +45,7 @@ window.__ModuleLoader__.load({
       skipConfirmBtn: '确认熟记',
       skipped: '熟记',
       skippedNote: '已标记熟记',
-      deleteAsk: '删除这篇文章？历史记录会保留。',
+      deleteAsk: '把这篇文章移入回收站？历史记录会保留。',
       deleteConfirm: '确认删除',
       submit: '提交检查',
       practiceHint: '凭记忆默写全文，标点和空格不计入差异。',
@@ -140,7 +140,7 @@ window.__ModuleLoader__.load({
       skipConfirmBtn: 'Mark memorised',
       skipped: 'Known',
       skippedNote: 'Marked as memorised',
-      deleteAsk: 'Delete this text? History is kept.',
+      deleteAsk: 'Move this text to the trash? History is kept.',
       deleteConfirm: 'Delete',
       submit: 'Check',
       practiceHint: 'Write the text from memory; punctuation and spacing are ignored.',
@@ -235,7 +235,7 @@ window.__ModuleLoader__.load({
       skipConfirmBtn: '覚えた',
       skipped: '覚えた',
       skippedNote: '覚えたにしました',
-      deleteAsk: 'この文章を削除しますか？履歴は残ります。',
+      deleteAsk: 'この文章をゴミ箱へ移動しますか？履歴は保持されます。',
       deleteConfirm: '削除',
       submit: '確認',
       practiceHint: '文章を暗記して書き出してください。句読点と空白は無視されます。',
@@ -330,7 +330,7 @@ window.__ModuleLoader__.load({
       skipConfirmBtn: 'Marquer mémorisé',
       skipped: 'Connu',
       skippedNote: 'Marqué comme mémorisé',
-      deleteAsk: "Supprimer ce texte ? L'historique est conservé.",
+      deleteAsk: "Déplacer ce texte dans la corbeille ? L’historique est conservé.",
       deleteConfirm: 'Supprimer',
       submit: 'Vérifier',
       practiceHint: "Écrivez le texte de mémoire ; la ponctuation et les espaces sont ignorés.",
@@ -425,7 +425,7 @@ window.__ModuleLoader__.load({
       skipConfirmBtn: 'Marcar memorizado',
       skipped: 'Sabido',
       skippedNote: 'Marcado como memorizado',
-      deleteAsk: '¿Eliminar este texto? El historial se conserva.',
+      deleteAsk: '¿Mover este texto a la papelera? El historial se conserva.',
       deleteConfirm: 'Eliminar',
       submit: 'Comprobar',
       practiceHint: 'Escribe el texto de memoria; no se tienen en cuenta la puntuación ni los espacios.',
@@ -520,7 +520,7 @@ window.__ModuleLoader__.load({
       skipConfirmBtn: 'Marcar memorizado',
       skipped: 'Sabido',
       skippedNote: 'Marcado como memorizado',
-      deleteAsk: 'Excluir este texto? O histórico é mantido.',
+      deleteAsk: 'Mover este texto para a lixeira? O histórico é mantido.',
       deleteConfirm: 'Excluir',
       submit: 'Verificar',
       practiceHint: 'Escreva o texto de memória; pontuação e espaços não são considerados.',
@@ -615,7 +615,7 @@ window.__ModuleLoader__.load({
       skipConfirmBtn: 'Als gelernt markieren',
       skipped: 'Gelernt',
       skippedNote: 'Als gelernt markiert',
-      deleteAsk: 'Diesen Text löschen? Der Verlauf bleibt erhalten.',
+      deleteAsk: 'Diesen Text in den Papierkorb verschieben? Der Verlauf bleibt erhalten.',
       deleteConfirm: 'Löschen',
       submit: 'Prüfen',
       practiceHint: 'Den Text aus dem Gedächtnis eingeben; Satzzeichen und Leerzeichen werden ignoriert.',
@@ -710,7 +710,7 @@ window.__ModuleLoader__.load({
       skipConfirmBtn: 'Отметить выученным',
       skipped: 'Выучено',
       skippedNote: 'Отмечено как выученное',
-      deleteAsk: 'Удалить этот текст? История сохранится.',
+      deleteAsk: 'Переместить этот текст в корзину? История сохранится.',
       deleteConfirm: 'Удалить',
       submit: 'Проверить',
       practiceHint: 'Напишите текст по памяти; знаки препинания и пробелы не учитываются.',
@@ -830,11 +830,72 @@ window.__ModuleLoader__.load({
         modeFormula: '数学公式',
         fContentFormula: '公式（Markdown + LaTeX）',
         formulaPlaceholder: '例如：$E = mc^2$，块级公式用 $$...$$。支持标题、列表、表格等 Markdown。',
-        formulaHint: '直接显示渲染后的原文，不需要输入；记住后点击「我已熟记」。',
+        formulaHint: '直接显示渲染后的原文，不需要输入；按掌握程度自评：熟记升档，有点模糊留档，还不会回到第 1 档。',
         formulaPreview: '预览',
         formulaStart: '开始背诵',
         errFormulaNoCheck: '数学公式通过“我已熟记”自评，不参与打分',
-        errInvalidMode: '未知的文章类型'
+        errInvalidMode: '未知的文章类型',
+        progressChoice: '正文或类型已修改，复习进度怎么处理？',
+        keepProgress: '保留进度（只改错别字/排版）',
+        resetProgress: '重置进度（从第 1 档重新开始）',
+        resetProgressHint: '重置只影响当前档位和下次复习时间，历史记录会保留。',
+        progressReset: '已保存修改，复习进度已重置。',
+        revisions: '历史版本',
+        viewRevision: '查看',
+        restoreRevision: '恢复此版本',
+        revisionLoaded: '已载入历史版本，点击「保存修改」后生效。',
+        startRound: '开始今日复习',
+        roundDone: '本轮复习完成，共完成 {n} 篇。',
+        nextArticle: '下一篇',
+        finishRound: '完成本轮',
+        queuePosition: '第 {i} / {n} 篇',
+        ratingFuzzy: '有点模糊',
+        ratingUnknown: '还不会',
+        fuzzyNote: '已标记为有点模糊，保持当前档位',
+        unknownNote: '已标记为还不会，回到第 1 档',
+        draftFound: '发现上次没提交的草稿',
+        draftSaved: '草稿已保存于 {time}',
+        draftContinue: '继续上次',
+        draftRestart: '重新开始',
+        draftStaleWarn: '文章正文后来被修改过，旧草稿可能和新内容对不上。',
+        allArticles: '全部文章',
+        allTypes: '全部类型',
+        allTime: '全部时间',
+        last7Days: '近 7 天',
+        last30Days: '近 30 天',
+        weekDone: '近 7 天完成',
+        weekAvg: '近 7 天平均',
+        forecastTitle: '未来 7 天到期',
+        trendTitle: '各文章成绩趋势',
+        weakTitle: '最常忘的分句',
+        times: '{n} 次',
+        noTrend: '还没有可分析的复习记录。',
+        noWeak: '还没有漏句记录，完成一次有遗漏的默写后会出现在这里。',
+        todayLabel: '今天',
+        allTags: '全部标签',
+        allStatus: '全部状态',
+        statusDue: '已到期',
+        statusUpcoming: '未到期',
+        sortBy: '排序',
+        sortDue: '到期时间',
+        sortCreated: '创建时间',
+        sortScore: '上次成绩',
+        sortTitle: '标题',
+        batchSelected: '已选 {n} 篇',
+        batchAddTag: '加标签',
+        batchRemoveTag: '移除标签',
+        batchTrash: '移入回收站',
+        batchDone: '已处理 {n} 篇',
+        recycleBin: '回收站',
+        restore: '恢复',
+        purge: '彻底删除',
+        purgeAsk: '彻底删除后无法恢复，历史记录会保留。',
+        purgeConfirm: '确认彻底删除',
+        emptyTrash: '清空回收站',
+        emptyTrashAsk: '彻底删除回收站里的全部文章？历史记录会保留。',
+        trashEmpty: '回收站是空的。',
+        selectAll: '全选',
+        noMatches: '没有符合条件的文章。'
       },
       en: {
         intervals: 'Review schedule',
@@ -869,11 +930,72 @@ window.__ModuleLoader__.load({
         modeFormula: 'Math formula',
         fContentFormula: 'Formula (Markdown + LaTeX)',
         formulaPlaceholder: 'Example: $E = mc^2$; use $$...$$ for block formulas. Markdown headings, lists and tables are supported.',
-        formulaHint: 'Shows the rendered original text without typing; click "I know it" once you have memorised it.',
+        formulaHint: 'Shows the rendered original without typing. Rate yourself: I know it moves up, A bit fuzzy stays, Not yet returns to rung 1.',
         formulaPreview: 'Preview',
         formulaStart: 'Practice',
         errFormulaNoCheck: 'Formula articles are marked with "I know it" and are not graded.',
-        errInvalidMode: 'Unknown article mode'
+        errInvalidMode: 'Unknown article mode',
+        progressChoice: 'Content or type changed. What should happen to the review schedule?',
+        keepProgress: 'Keep progress (typos or layout only)',
+        resetProgress: 'Reset progress (start again at rung 1)',
+        resetProgressHint: 'Resetting changes only the current rung and next review; history is kept.',
+        progressReset: 'Saved. Review progress was reset.',
+        revisions: 'Previous versions',
+        viewRevision: 'View',
+        restoreRevision: 'Restore this version',
+        revisionLoaded: 'Older version loaded. Click “Save changes” to apply.',
+        startRound: 'Start today’s review',
+        roundDone: 'Round complete — {n} articles reviewed.',
+        nextArticle: 'Next',
+        finishRound: 'Finish round',
+        queuePosition: '{i} of {n}',
+        ratingFuzzy: 'A bit fuzzy',
+        ratingUnknown: 'Not yet',
+        fuzzyNote: 'Marked as a bit fuzzy — same rung',
+        unknownNote: 'Marked as not yet — back to rung 1',
+        draftFound: 'An unsent draft from last time was found',
+        draftSaved: 'Draft saved at {time}',
+        draftContinue: 'Continue draft',
+        draftRestart: 'Start over',
+        draftStaleWarn: 'The article text was edited after this draft; it may no longer match the current content.',
+        allArticles: 'All articles',
+        allTypes: 'All types',
+        allTime: 'All time',
+        last7Days: 'Last 7 days',
+        last30Days: 'Last 30 days',
+        weekDone: 'Done · 7 days',
+        weekAvg: 'Avg · 7 days',
+        forecastTitle: 'Due · next 7 days',
+        trendTitle: 'Score trends',
+        weakTitle: 'Most-missed clauses',
+        times: '{n}×',
+        noTrend: 'No attempts to analyse yet.',
+        noWeak: 'No missed clauses yet. They appear after a graded recall with omissions.',
+        todayLabel: 'Today',
+        allTags: 'All tags',
+        allStatus: 'All statuses',
+        statusDue: 'Due',
+        statusUpcoming: 'Upcoming',
+        sortBy: 'Sort',
+        sortDue: 'Due time',
+        sortCreated: 'Created',
+        sortScore: 'Last score',
+        sortTitle: 'Title',
+        batchSelected: '{n} selected',
+        batchAddTag: 'Add tags',
+        batchRemoveTag: 'Remove tags',
+        batchTrash: 'Move to trash',
+        batchDone: 'Updated {n} articles',
+        recycleBin: 'Trash',
+        restore: 'Restore',
+        purge: 'Delete forever',
+        purgeAsk: 'Deleting forever cannot be undone. History is kept.',
+        purgeConfirm: 'Delete forever',
+        emptyTrash: 'Empty trash',
+        emptyTrashAsk: 'Delete every article in the trash forever? History is kept.',
+        trashEmpty: 'Trash is empty.',
+        selectAll: 'Select all',
+        noMatches: 'No articles match these filters.'
       },
       ja: {
         intervals: '復習スケジュール',
@@ -908,11 +1030,72 @@ window.__ModuleLoader__.load({
         modeFormula: '数式',
         fContentFormula: '数式（Markdown + LaTeX）',
         formulaPlaceholder: '例：$E = mc^2$。ブロック数式は $$...$$。Markdown の見出し・リスト・表にも対応。',
-        formulaHint: 'レンダリングした原文を表示します。入力は不要で、覚えたら「覚えた」を押します。',
+        formulaHint: 'レンダリングした原文を表示します。入力は不要です。自己評価：覚えた＝昇格、少し曖昧＝現状維持、まだ覚えていない＝第1段階に戻る。',
         formulaPreview: 'プレビュー',
         formulaStart: '暗記する',
         errFormulaNoCheck: '数式は「覚えた」で自己評価するため採点しません。',
-        errInvalidMode: '不明な記事タイプ'
+        errInvalidMode: '不明な記事タイプ',
+        progressChoice: '本文または種類が変更されました。復習の進捗はどうしますか？',
+        keepProgress: '進捗を保持（誤字・レイアウトのみ修正）',
+        resetProgress: '進捗をリセット（第1段階からやり直す）',
+        resetProgressHint: 'リセットは現在の段階と次回の復習日時のみに影響します。履歴は保持されます。',
+        progressReset: '変更を保存し、復習の進捗をリセットしました。',
+        revisions: '過去のバージョン',
+        viewRevision: '表示',
+        restoreRevision: 'このバージョンを復元',
+        revisionLoaded: '過去のバージョンを読み込みました。「変更を保存」で反映されます。',
+        startRound: '今日の復習を始める',
+        roundDone: '今回の復習が完了しました（{n} 件）。',
+        nextArticle: '次へ',
+        finishRound: '今回を終える',
+        queuePosition: '{i} / {n} 件目',
+        ratingFuzzy: '少し曖昧',
+        ratingUnknown: 'まだ覚えていない',
+        fuzzyNote: '少し曖昧として記録しました。現在の段階を維持します',
+        unknownNote: 'まだ覚えていないとして記録しました。第1段階に戻ります',
+        draftFound: '前回の未提出の下書きが見つかりました',
+        draftSaved: '下書きを {time} に保存しました',
+        draftContinue: '前回の続きから',
+        draftRestart: '最初から',
+        draftStaleWarn: 'この下書きのあとに本文が変更されました。現在の内容と合わない可能性があります。',
+        allArticles: 'すべての文章',
+        allTypes: 'すべての種類',
+        allTime: 'すべての期間',
+        last7Days: '過去 7 日',
+        last30Days: '過去 30 日',
+        weekDone: '7 日間の完了',
+        weekAvg: '7 日間の平均',
+        forecastTitle: '今後 7 日の期限',
+        trendTitle: '記事ごとの成績推移',
+        weakTitle: 'よく忘れる文節',
+        times: '{n} 回',
+        noTrend: '分析できる復習記録がまだありません。',
+        noWeak: 'まだ漏れた文節の記録がありません。漏れのある採点後にここへ表示されます。',
+        todayLabel: '今日',
+        allTags: 'すべてのタグ',
+        allStatus: 'すべての状態',
+        statusDue: '期限切れ',
+        statusUpcoming: '未到期',
+        sortBy: '並び替え',
+        sortDue: '期限順',
+        sortCreated: '作成日順',
+        sortScore: '前回の成績',
+        sortTitle: 'タイトル',
+        batchSelected: '{n} 件選択中',
+        batchAddTag: 'タグを追加',
+        batchRemoveTag: 'タグを削除',
+        batchTrash: 'ゴミ箱へ移動',
+        batchDone: '{n} 件を処理しました',
+        recycleBin: 'ゴミ箱',
+        restore: '復元',
+        purge: '完全に削除',
+        purgeAsk: '完全に削除すると元に戻せません。履歴は保持されます。',
+        purgeConfirm: '完全に削除する',
+        emptyTrash: 'ゴミ箱を空にする',
+        emptyTrashAsk: 'ゴミ箱内のすべての文章を完全に削除しますか？履歴は保持されます。',
+        trashEmpty: 'ゴミ箱は空です。',
+        selectAll: 'すべて選択',
+        noMatches: '条件に合う文章がありません。'
       },
       fr: {
         intervals: 'Calendrier de révision',
@@ -947,11 +1130,72 @@ window.__ModuleLoader__.load({
         modeFormula: 'Formule mathématique',
         fContentFormula: 'Formule (Markdown + LaTeX)',
         formulaPlaceholder: 'Exemple : $E = mc^2$ ; utilisez $$...$$ pour un bloc. Les titres, listes et tableaux Markdown sont pris en charge.',
-        formulaHint: 'Affiche l’original rendu sans rien saisir ; cliquez sur « Je le sais » une fois mémorisé.',
+        formulaHint: 'Affiche l’original rendu sans rien saisir. Auto-évaluation : « Je le sais » monte d’un niveau, « Un peu flou » reste, « Pas encore » revient au niveau 1.',
         formulaPreview: 'Aperçu',
         formulaStart: 'Réviser',
         errFormulaNoCheck: 'Les formules sont marquées « Je le sais » et ne sont pas notées.',
-        errInvalidMode: 'Type d’article inconnu'
+        errInvalidMode: 'Type d’article inconnu',
+        progressChoice: 'Le contenu ou le type a changé. Que faire de la progression ?',
+        keepProgress: 'Conserver la progression (fautes ou mise en forme uniquement)',
+        resetProgress: 'Réinitialiser la progression (repartir au niveau 1)',
+        resetProgressHint: 'La réinitialisation ne change que le niveau actuel et la prochaine révision ; l’historique est conservé.',
+        progressReset: 'Modifications enregistrées ; progression réinitialisée.',
+        revisions: 'Versions précédentes',
+        viewRevision: 'Voir',
+        restoreRevision: 'Restaurer cette version',
+        revisionLoaded: 'Ancienne version chargée. Cliquez sur « Enregistrer les modifications » pour l’appliquer.',
+        startRound: 'Commencer la révision du jour',
+        roundDone: 'Série terminée — {n} articles révisés.',
+        nextArticle: 'Suivant',
+        finishRound: 'Terminer la série',
+        queuePosition: '{i} sur {n}',
+        ratingFuzzy: 'Un peu flou',
+        ratingUnknown: 'Pas encore',
+        fuzzyNote: 'Marqué comme un peu flou — même niveau',
+        unknownNote: 'Marqué comme pas encore — retour au niveau 1',
+        draftFound: 'Un brouillon non envoyé a été trouvé',
+        draftSaved: 'Brouillon enregistré à {time}',
+        draftContinue: 'Continuer le brouillon',
+        draftRestart: 'Recommencer',
+        draftStaleWarn: 'Le texte de l’article a été modifié après ce brouillon ; il risque de ne plus correspondre.',
+        allArticles: 'Tous les articles',
+        allTypes: 'Tous les types',
+        allTime: 'Toute la période',
+        last7Days: '7 derniers jours',
+        last30Days: '30 derniers jours',
+        weekDone: 'Fait · 7 jours',
+        weekAvg: 'Moy. · 7 jours',
+        forecastTitle: 'Échéances · 7 jours',
+        trendTitle: 'Tendance des scores',
+        weakTitle: 'Propositions les plus oubliées',
+        times: '{n}×',
+        noTrend: 'Aucun essai à analyser pour l’instant.',
+        noWeak: 'Aucune proposition oubliée enregistrée. Elles apparaissent après un rappel noté avec des omissions.',
+        todayLabel: 'Aujourd’hui',
+        allTags: 'Tous les tags',
+        allStatus: 'Tous les statuts',
+        statusDue: 'À réviser',
+        statusUpcoming: 'À venir',
+        sortBy: 'Trier',
+        sortDue: 'Échéance',
+        sortCreated: 'Création',
+        sortScore: 'Dernier score',
+        sortTitle: 'Titre',
+        batchSelected: '{n} sélectionnés',
+        batchAddTag: 'Ajouter tags',
+        batchRemoveTag: 'Retirer tags',
+        batchTrash: 'Mettre à la corbeille',
+        batchDone: '{n} articles traités',
+        recycleBin: 'Corbeille',
+        restore: 'Restaurer',
+        purge: 'Supprimer définitivement',
+        purgeAsk: 'La suppression définitive est irréversible. L’historique est conservé.',
+        purgeConfirm: 'Supprimer définitivement',
+        emptyTrash: 'Vider la corbeille',
+        emptyTrashAsk: 'Supprimer définitivement tous les articles de la corbeille ? L’historique est conservé.',
+        trashEmpty: 'La corbeille est vide.',
+        selectAll: 'Tout sélectionner',
+        noMatches: 'Aucun article ne correspond à ces filtres.'
       },
       es: {
         intervals: 'Calendario de repaso',
@@ -986,11 +1230,72 @@ window.__ModuleLoader__.load({
         modeFormula: 'Fórmula matemática',
         fContentFormula: 'Fórmula (Markdown + LaTeX)',
         formulaPlaceholder: 'Ejemplo: $E = mc^2$; usa $$...$$ para fórmulas en bloque. Se admiten encabezados, listas y tablas Markdown.',
-        formulaHint: 'Muestra el original renderizado sin escribir; pulsa «Ya lo sé» cuando lo hayas memorizado.',
+        formulaHint: 'Muestra el original renderizado sin escribir. Autoevalúate: «Ya lo sé» sube, «Algo difuso» se queda, «Aún no» vuelve al nivel 1.',
         formulaPreview: 'Vista previa',
         formulaStart: 'Practicar',
         errFormulaNoCheck: 'Las fórmulas se marcan con «Ya lo sé» y no se puntúan.',
-        errInvalidMode: 'Tipo de artículo desconocido'
+        errInvalidMode: 'Tipo de artículo desconocido',
+        progressChoice: 'El contenido o el tipo cambió. ¿Qué hacer con el progreso de repaso?',
+        keepProgress: 'Mantener progreso (solo erratas o formato)',
+        resetProgress: 'Reiniciar progreso (empezar de nuevo en el nivel 1)',
+        resetProgressHint: 'Reiniciar solo cambia el nivel actual y el próximo repaso; el historial se conserva.',
+        progressReset: 'Cambios guardados; progreso de repaso reiniciado.',
+        revisions: 'Versiones anteriores',
+        viewRevision: 'Ver',
+        restoreRevision: 'Restaurar esta versión',
+        revisionLoaded: 'Versión anterior cargada. Pulsa «Guardar cambios» para aplicarla.',
+        startRound: 'Empezar el repaso de hoy',
+        roundDone: 'Ronda completada: {n} artículos repasados.',
+        nextArticle: 'Siguiente',
+        finishRound: 'Terminar ronda',
+        queuePosition: '{i} de {n}',
+        ratingFuzzy: 'Algo difuso',
+        ratingUnknown: 'Aún no',
+        fuzzyNote: 'Marcado como algo difuso; mantienes el nivel',
+        unknownNote: 'Marcado como aún no; vuelves al nivel 1',
+        draftFound: 'Se encontró un borrador sin enviar',
+        draftSaved: 'Borrador guardado a las {time}',
+        draftContinue: 'Continuar borrador',
+        draftRestart: 'Empezar de nuevo',
+        draftStaleWarn: 'El texto del artículo cambió después de este borrador; puede que ya no coincida.',
+        allArticles: 'Todos los artículos',
+        allTypes: 'Todos los tipos',
+        allTime: 'Todo el tiempo',
+        last7Days: 'Últimos 7 días',
+        last30Days: 'Últimos 30 días',
+        weekDone: 'Hechos · 7 días',
+        weekAvg: 'Media · 7 días',
+        forecastTitle: 'Próximos 7 días',
+        trendTitle: 'Tendencia de notas',
+        weakTitle: 'Cláusulas más olvidadas',
+        times: '{n}×',
+        noTrend: 'Aún no hay intentos que analizar.',
+        noWeak: 'Aún no hay cláusulas olvidadas; aparecen tras un recuerdo calificado con omisiones.',
+        todayLabel: 'Hoy',
+        allTags: 'Todas las etiquetas',
+        allStatus: 'Todos los estados',
+        statusDue: 'Pendientes',
+        statusUpcoming: 'Próximos',
+        sortBy: 'Ordenar',
+        sortDue: 'Vencimiento',
+        sortCreated: 'Creación',
+        sortScore: 'Última nota',
+        sortTitle: 'Título',
+        batchSelected: '{n} seleccionados',
+        batchAddTag: 'Añadir etiquetas',
+        batchRemoveTag: 'Quitar etiquetas',
+        batchTrash: 'Mover a papelera',
+        batchDone: '{n} artículos actualizados',
+        recycleBin: 'Papelera',
+        restore: 'Restaurar',
+        purge: 'Eliminar para siempre',
+        purgeAsk: 'Eliminar para siempre no se puede deshacer. El historial se conserva.',
+        purgeConfirm: 'Eliminar para siempre',
+        emptyTrash: 'Vaciar papelera',
+        emptyTrashAsk: '¿Eliminar para siempre todos los artículos de la papelera? El historial se conserva.',
+        trashEmpty: 'La papelera está vacía.',
+        selectAll: 'Seleccionar todo',
+        noMatches: 'Ningún artículo coincide con estos filtros.'
       },
       pt: {
         intervals: 'Agenda de revisão',
@@ -1025,11 +1330,72 @@ window.__ModuleLoader__.load({
         modeFormula: 'Fórmula matemática',
         fContentFormula: 'Fórmula (Markdown + LaTeX)',
         formulaPlaceholder: 'Exemplo: $E = mc^2$; use $$...$$ para fórmulas em bloco. Títulos, listas e tabelas Markdown são aceitos.',
-        formulaHint: 'Mostra o original renderizado sem digitar; clique em "Já sei" quando tiver decorado.',
+        formulaHint: 'Mostra o original renderizado sem digitar. Autoavalie-se: "Já sei" sobe, "Um pouco vago" fica, "Ainda não" volta ao nível 1.',
         formulaPreview: 'Prévia',
         formulaStart: 'Praticar',
         errFormulaNoCheck: 'Fórmulas são marcadas com "Já sei" e não são pontuadas.',
-        errInvalidMode: 'Tipo de artigo desconhecido'
+        errInvalidMode: 'Tipo de artigo desconhecido',
+        progressChoice: 'O conteúdo ou o tipo mudou. O que fazer com o progresso da revisão?',
+        keepProgress: 'Manter progresso (apenas erros ou formatação)',
+        resetProgress: 'Reiniciar progresso (começar de novo no nível 1)',
+        resetProgressHint: 'Reiniciar altera apenas o nível atual e a próxima revisão; o histórico é mantido.',
+        progressReset: 'Alterações salvas; progresso da revisão reiniciado.',
+        revisions: 'Versões anteriores',
+        viewRevision: 'Ver',
+        restoreRevision: 'Restaurar esta versão',
+        revisionLoaded: 'Versão anterior carregada. Clique em "Salvar alterações" para aplicar.',
+        startRound: 'Começar a revisão de hoje',
+        roundDone: 'Rodada concluída — {n} artigos revisados.',
+        nextArticle: 'Próximo',
+        finishRound: 'Concluir rodada',
+        queuePosition: '{i} de {n}',
+        ratingFuzzy: 'Um pouco vago',
+        ratingUnknown: 'Ainda não',
+        fuzzyNote: 'Marcado como um pouco vago — mesmo nível',
+        unknownNote: 'Marcado como ainda não — de volta ao nível 1',
+        draftFound: 'Foi encontrado um rascunho não enviado',
+        draftSaved: 'Rascunho salvo às {time}',
+        draftContinue: 'Continuar rascunho',
+        draftRestart: 'Começar de novo',
+        draftStaleWarn: 'O texto do artigo mudou depois deste rascunho; pode não corresponder ao conteúdo atual.',
+        allArticles: 'Todos os artigos',
+        allTypes: 'Todos os tipos',
+        allTime: 'Todo o período',
+        last7Days: 'Últimos 7 dias',
+        last30Days: 'Últimos 30 dias',
+        weekDone: 'Feitos · 7 dias',
+        weekAvg: 'Média · 7 dias',
+        forecastTitle: 'Próximos 7 dias',
+        trendTitle: 'Tendência de notas',
+        weakTitle: 'Orações mais esquecidas',
+        times: '{n}×',
+        noTrend: 'Ainda não há tentativas para analisar.',
+        noWeak: 'Ainda não há orações esquecidas; elas aparecem após uma recordação avaliada com omissões.',
+        todayLabel: 'Hoje',
+        allTags: 'Todas as tags',
+        allStatus: 'Todos os estados',
+        statusDue: 'Pendentes',
+        statusUpcoming: 'Futuros',
+        sortBy: 'Ordenar',
+        sortDue: 'Vencimento',
+        sortCreated: 'Criação',
+        sortScore: 'Última nota',
+        sortTitle: 'Título',
+        batchSelected: '{n} selecionados',
+        batchAddTag: 'Adicionar tags',
+        batchRemoveTag: 'Remover tags',
+        batchTrash: 'Mover para lixeira',
+        batchDone: '{n} artigos atualizados',
+        recycleBin: 'Lixeira',
+        restore: 'Restaurar',
+        purge: 'Excluir para sempre',
+        purgeAsk: 'Excluir para sempre não pode ser desfeito. O histórico é mantido.',
+        purgeConfirm: 'Excluir para sempre',
+        emptyTrash: 'Esvaziar lixeira',
+        emptyTrashAsk: 'Excluir para sempre todos os artigos da lixeira? O histórico é mantido.',
+        trashEmpty: 'A lixeira está vazia.',
+        selectAll: 'Selecionar tudo',
+        noMatches: 'Nenhum artigo corresponde a estes filtros.'
       },
       de: {
         intervals: 'Wiederholungsplan',
@@ -1064,11 +1430,72 @@ window.__ModuleLoader__.load({
         modeFormula: 'Formel',
         fContentFormula: 'Formel (Markdown + LaTeX)',
         formulaPlaceholder: 'Beispiel: $E = mc^2$; für Blockformeln $$...$$ verwenden. Markdown-Überschriften, Listen und Tabellen werden unterstützt.',
-        formulaHint: 'Zeigt den gerenderten Originaltext ohne Eingabe; klicke auf „Kenne ich“, wenn du es auswendig kannst.',
+        formulaHint: 'Zeigt den gerenderten Originaltext ohne Eingabe. Selbsteinschätzung: „Kenne ich“ steigt auf, „Etwas unsicher“ bleibt, „Noch nicht“ geht zurück auf Stufe 1.',
         formulaPreview: 'Vorschau',
         formulaStart: 'Üben',
         errFormulaNoCheck: 'Formeln werden mit „Kenne ich“ selbst markiert und nicht bewertet.',
-        errInvalidMode: 'Unbekannter Artikeltyp'
+        errInvalidMode: 'Unbekannter Artikeltyp',
+        progressChoice: 'Inhalt oder Typ geändert. Was soll mit dem Lernfortschritt passieren?',
+        keepProgress: 'Fortschritt behalten (nur Tippfehler oder Layout)',
+        resetProgress: 'Fortschritt zurücksetzen (wieder ab Stufe 1)',
+        resetProgressHint: 'Zurücksetzen ändert nur die aktuelle Stufe und den nächsten Termin; der Verlauf bleibt erhalten.',
+        progressReset: 'Gespeichert; Lernfortschritt zurückgesetzt.',
+        revisions: 'Frühere Versionen',
+        viewRevision: 'Ansehen',
+        restoreRevision: 'Diese Version wiederherstellen',
+        revisionLoaded: 'Ältere Version geladen. Klicke auf „Änderungen speichern“, um sie anzuwenden.',
+        startRound: 'Heutige Wiederholung starten',
+        roundDone: 'Runde abgeschlossen — {n} Artikel wiederholt.',
+        nextArticle: 'Weiter',
+        finishRound: 'Runde beenden',
+        queuePosition: '{i} von {n}',
+        ratingFuzzy: 'Etwas unsicher',
+        ratingUnknown: 'Noch nicht',
+        fuzzyNote: 'Als etwas unsicher markiert — gleiche Stufe',
+        unknownNote: 'Als noch nicht markiert — zurück auf Stufe 1',
+        draftFound: 'Ein ungesendeter Entwurf wurde gefunden',
+        draftSaved: 'Entwurf gespeichert um {time}',
+        draftContinue: 'Entwurf fortsetzen',
+        draftRestart: 'Neu beginnen',
+        draftStaleWarn: 'Der Artikeltext wurde nach diesem Entwurf geändert; er passt möglicherweise nicht mehr zum aktuellen Inhalt.',
+        allArticles: 'Alle Artikel',
+        allTypes: 'Alle Typen',
+        allTime: 'Gesamter Zeitraum',
+        last7Days: 'Letzte 7 Tage',
+        last30Days: 'Letzte 30 Tage',
+        weekDone: 'Erledigt · 7 Tage',
+        weekAvg: 'Ø · 7 Tage',
+        forecastTitle: 'Fällig · nächste 7 Tage',
+        trendTitle: 'Punktverlauf',
+        weakTitle: 'Häufig vergessene Teilsätze',
+        times: '{n}×',
+        noTrend: 'Noch keine Versuche zum Auswerten.',
+        noWeak: 'Noch keine vergessenen Teilsätze. Sie erscheinen nach einer bewerteten Wiedergabe mit Auslassungen.',
+        todayLabel: 'Heute',
+        allTags: 'Alle Tags',
+        allStatus: 'Alle Zustände',
+        statusDue: 'Fällig',
+        statusUpcoming: 'Demnächst',
+        sortBy: 'Sortieren',
+        sortDue: 'Fälligkeit',
+        sortCreated: 'Erstellt',
+        sortScore: 'Letzte Punktzahl',
+        sortTitle: 'Titel',
+        batchSelected: '{n} ausgewählt',
+        batchAddTag: 'Tags hinzufügen',
+        batchRemoveTag: 'Tags entfernen',
+        batchTrash: 'In den Papierkorb',
+        batchDone: '{n} Artikel bearbeitet',
+        recycleBin: 'Papierkorb',
+        restore: 'Wiederherstellen',
+        purge: 'Endgültig löschen',
+        purgeAsk: 'Endgültiges Löschen kann nicht rückgängig gemacht werden. Der Verlauf bleibt erhalten.',
+        purgeConfirm: 'Endgültig löschen',
+        emptyTrash: 'Papierkorb leeren',
+        emptyTrashAsk: 'Alle Artikel im Papierkorb endgültig löschen? Der Verlauf bleibt erhalten.',
+        trashEmpty: 'Der Papierkorb ist leer.',
+        selectAll: 'Alle auswählen',
+        noMatches: 'Keine Artikel entsprechen diesen Filtern.'
       },
       ru: {
         intervals: 'Расписание повторений',
@@ -1103,11 +1530,72 @@ window.__ModuleLoader__.load({
         modeFormula: 'Формула',
         fContentFormula: 'Формула (Markdown + LaTeX)',
         formulaPlaceholder: 'Пример: $E = mc^2$; для блочных формул используйте $$...$$. Поддерживаются заголовки, списки и таблицы Markdown.',
-        formulaHint: 'Показывает готовый оригинал без ввода; нажмите «Знаю», когда выучите.',
+        formulaHint: 'Показывает готовый оригинал без ввода. Оцените себя: «Знаю» — выше, «Немного смутно» — тот же уровень, «Ещё не знаю» — назад на уровень 1.',
         formulaPreview: 'Предпросмотр',
         formulaStart: 'Повторить',
         errFormulaNoCheck: 'Формулы отмечаются вручную кнопкой «Знаю» и не оцениваются.',
-        errInvalidMode: 'Неизвестный тип статьи'
+        errInvalidMode: 'Неизвестный тип статьи',
+        progressChoice: 'Текст или тип изменены. Что сделать с прогрессом повторения?',
+        keepProgress: 'Сохранить прогресс (только опечатки или оформление)',
+        resetProgress: 'Сбросить прогресс (начать заново с уровня 1)',
+        resetProgressHint: 'Сброс меняет только текущий уровень и время следующего повторения; история сохраняется.',
+        progressReset: 'Изменения сохранены; прогресс повторения сброшен.',
+        revisions: 'Предыдущие версии',
+        viewRevision: 'Просмотр',
+        restoreRevision: 'Восстановить эту версию',
+        revisionLoaded: 'Загружена старая версия. Нажмите «Сохранить изменения», чтобы применить её.',
+        startRound: 'Начать повторение на сегодня',
+        roundDone: 'Круг завершён — повторено статей: {n}.',
+        nextArticle: 'Далее',
+        finishRound: 'Завершить круг',
+        queuePosition: '{i} из {n}',
+        ratingFuzzy: 'Немного смутно',
+        ratingUnknown: 'Ещё не знаю',
+        fuzzyNote: 'Отмечено «немного смутно» — уровень сохранён',
+        unknownNote: 'Отмечено «ещё не знаю» — возврат на уровень 1',
+        draftFound: 'Найден неотправленный черновик',
+        draftSaved: 'Черновик сохранён в {time}',
+        draftContinue: 'Продолжить черновик',
+        draftRestart: 'Начать заново',
+        draftStaleWarn: 'Текст статьи изменился после этого черновика; он может не совпадать с текущим содержанием.',
+        allArticles: 'Все статьи',
+        allTypes: 'Все типы',
+        allTime: 'За всё время',
+        last7Days: 'Последние 7 дней',
+        last30Days: 'Последние 30 дней',
+        weekDone: 'Готово · 7 дней',
+        weekAvg: 'Среднее · 7 дней',
+        forecastTitle: 'Срок · 7 дней',
+        trendTitle: 'Динамика оценок',
+        weakTitle: 'Чаще всего забытые фразы',
+        times: '{n}×',
+        noTrend: 'Пока нет попыток для анализа.',
+        noWeak: 'Пропущенных фраз пока нет. Они появятся после оценённого ответа с пропусками.',
+        todayLabel: 'Сегодня',
+        allTags: 'Все теги',
+        allStatus: 'Все статусы',
+        statusDue: 'К повторению',
+        statusUpcoming: 'Запланировано',
+        sortBy: 'Сортировка',
+        sortDue: 'Срок',
+        sortCreated: 'Создано',
+        sortScore: 'Последняя оценка',
+        sortTitle: 'Название',
+        batchSelected: 'Выбрано: {n}',
+        batchAddTag: 'Добавить теги',
+        batchRemoveTag: 'Убрать теги',
+        batchTrash: 'В корзину',
+        batchDone: 'Обработано статей: {n}',
+        recycleBin: 'Корзина',
+        restore: 'Восстановить',
+        purge: 'Удалить навсегда',
+        purgeAsk: 'Удаление навсегда нельзя отменить. История сохранится.',
+        purgeConfirm: 'Удалить навсегда',
+        emptyTrash: 'Очистить корзину',
+        emptyTrashAsk: 'Удалить навсегда все статьи из корзины? История сохранится.',
+        trashEmpty: 'Корзина пуста.',
+        selectAll: 'Выбрать все',
+        noMatches: 'Нет статей, подходящих под фильтры.'
       }
     };
     Object.keys(EXTRA_I18N).forEach((id) => { if (DICTS[id]) Object.assign(DICTS[id], EXTRA_I18N[id]); });
@@ -1266,7 +1754,42 @@ window.__ModuleLoader__.load({
 .rc-input,.rc-textarea{width:100%;box-sizing:border-box;background:var(--dsw-alias-bg-layer-1,#fff);border:1px solid var(--dsw-alias-border-l1,#e0e0e0);border-radius:8px;color:var(--dsw-alias-label-primary,#111);padding:8px 10px;font:inherit;font-size:13px;outline:none;}
 .rc-input:focus,.rc-textarea:focus{border-color:var(--dsw-alias-brand-primary,#4a6bff);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary,#4a6bff) 16%,transparent);}
 .rc-textarea{resize:vertical;line-height:1.8;}
-.rc-form{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--dsw-alias-bg-layer-2,#fafafa);}
+.rc-form{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--dsw-alias-bg-layer-2,#fafafa);scroll-margin-top:16px;}
+.rc-round-start{padding:3px 10px;font-size:12px;font-weight:500;}
+.rc-progress-choice{padding:10px;border:1px dashed var(--dsw-alias-border-l2,#ddd);border-radius:8px;background:var(--dsw-alias-bg-layer-1,#fff);}
+.rc-rev-item{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 0;border-top:1px solid var(--dsw-alias-border-l1,#eee);}
+.rc-rev-meta{font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);overflow-wrap:anywhere;}
+.rc-rev-preview{margin-top:8px;border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:8px;padding:10px;max-height:260px;overflow:auto;background:var(--dsw-alias-bg-layer-1,#fff);}
+.rc-rev-preview .rc-formula{border:0;padding:0;}
+.rc-rev-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:12.5px;line-height:1.75;}
+.rc-draft-prompt{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:16px;background:var(--dsw-alias-bg-layer-2,#fafafa);}
+.rc-draft-prompt b{display:block;font-size:14px;}
+.rc-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;}
+.rc-select{width:auto;min-width:130px;flex:0 1 auto;}
+.rc-batch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;margin-bottom:10px;border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:8px;background:var(--dsw-alias-bg-layer-2,#fafafa);}
+.rc-batch-input{width:180px;flex:1 1 140px;min-width:120px;padding:5px 8px;}
+.rc-selectbar{display:flex;align-items:center;margin-bottom:8px;}
+.rc-item-check{flex:0 0 auto;align-items:center;}
+.rc-analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.rc-card{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:12px 14px;background:var(--dsw-alias-bg-layer-1,#fff);min-width:0;}
+.rc-card-title{font-size:12.5px;font-weight:600;color:var(--dsw-alias-label-secondary,#777);margin-bottom:10px;}
+.rc-bars{display:flex;align-items:flex-end;gap:8px;min-height:92px;}
+.rc-bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;}
+.rc-bar-n{font-size:10.5px;color:var(--dsw-alias-label-secondary,#888);font-variant-numeric:tabular-nums;height:14px;}
+.rc-bar{display:block;width:100%;max-width:26px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--dsw-alias-brand-primary,#4a6bff) 65%,transparent);}
+.rc-bar-x{font-size:10px;color:var(--dsw-alias-label-secondary,#888);white-space:nowrap;}
+.rc-trend-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:7px 0;border-top:1px solid var(--dsw-alias-border-l1,#f0f0f0);}
+.rc-trend-row:first-of-type{border-top:0;}
+.rc-trend-main{flex:1 1 160px;min-width:0;}
+.rc-trend-main b{display:block;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rc-trend-visual{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;}
+.rc-spark{width:96px;height:28px;display:block;overflow:visible;}
+.rc-trend-last{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;}
+.rc-trend-pills{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;}
+.rc-weak{padding:7px 0;border-top:1px solid var(--dsw-alias-border-l1,#f0f0f0);}
+.rc-weak:first-of-type{border-top:0;}
+.rc-weak-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:3px;}
+.rc-weak-text{flex:1;min-width:0;font-size:12.5px;overflow-wrap:anywhere;}
 .rc-field{margin-bottom:10px;}
 .rc-field label{display:block;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-bottom:4px;}
 .rc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
@@ -1334,7 +1857,7 @@ window.__ModuleLoader__.load({
 .rc-navicon{position:relative;display:inline-flex;align-items:center;justify-content:center;color:currentColor;}
 .rc-count{position:absolute;top:-6px;right:-6px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--dsw-alias-state-error-primary,#e5484d);color:var(--dsw-alias-bg-base,#fff);font-size:9.5px;font-weight:600;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px var(--dsw-alias-bg-layer-1,#fff);}
 .rc-dot{position:absolute;right:0;bottom:0;width:5px;height:5px;border-radius:50%;background:var(--dsw-alias-state-error-primary,#e5484d);}
-@media (max-width:760px){.rc-page .rc-wrap{padding:20px 16px 40px}.rc-grid{grid-template-columns:1fr 1fr}.rc-diff{grid-template-columns:1fr}.rc-metrics{grid-template-columns:1fr}}
+@media (max-width:760px){.rc-page .rc-wrap{padding:20px 16px 40px}.rc-grid{grid-template-columns:1fr 1fr}.rc-diff{grid-template-columns:1fr}.rc-metrics{grid-template-columns:1fr}.rc-analytics-grid{grid-template-columns:1fr}}
 ` + KATEX_CSS;
 
     function StyleTag() {
@@ -1416,11 +1939,18 @@ window.__ModuleLoader__.load({
 
     /* Metadata line under an article title in Today and Library. Formula
      * articles are self-marked, so they never show a percentage score. */
+    function formulaRatingText(rating) {
+      if (rating === 'fuzzy') return tr('ratingFuzzy');
+      if (rating === 'unknown') return tr('ratingUnknown');
+      return tr('skipped');
+    }
+
     function articleMeta(a) {
       const formula = isFormula(a);
+      const selfRated = !formula && a.lastReviewAt && (a.lastRating === 'fuzzy' || a.lastRating === 'unknown');
       const last = formula
-        ? (a.lastReviewAt ? tr('skipped') : tr('never'))
-        : (a.lastScore == null ? tr('never') : a.lastScore + '%');
+        ? (a.lastReviewAt ? formulaRatingText(a.lastRating) : tr('never'))
+        : (selfRated ? formulaRatingText(a.lastRating) : (a.lastScore == null ? tr('never') : a.lastScore + '%'));
       return (formula ? tr('modeFormula') + ' · ' : '')
         + tr('stage') + ' ' + (a.stage + 1)
         + (formula ? '' : ' · ' + a.chars + ' ' + tr('chars'))
@@ -1463,12 +1993,17 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = useState('');
       const [practice, setPractice] = useState(null);
       const [report, setReport] = useState(null);
+      const [queue, setQueue] = useState(null);
+      const [roundSummary, setRoundSummary] = useState(null);
       const [confirmSkip, setConfirmSkip] = useState(false);
       const [text, setText] = useState('');
       const [startedAt, setStartedAt] = useState(0);
       const [now, setNow] = useState(Date.now());
       const [seedBusy, setSeedBusy] = useState(false);
+      const [sending, setSending] = useState(false);
+      const [draftSavedAt, setDraftSavedAt] = useState(null);
       const areaRef = useRef(null);
+      const draftRef = useRef(null);
 
       const load = useCallback(async () => {
         try {
@@ -1488,20 +2023,157 @@ window.__ModuleLoader__.load({
         return () => clearInterval(id);
       }, [practice]);
 
-      const startRecall = async (id) => {
+      draftRef.current = { practice, text, startedAt };
+
+      useEffect(() => {
+        if (!practice || practice.mode === 'formula' || !practice.draftDecided || sending) return undefined;
+        const timer = setTimeout(() => {
+          if (!text.trim()) {
+            api('draft', { articleId: practice.id, text: '', elapsedSec: 0 })
+              .then(() => setDraftSavedAt(null))
+              .catch(() => {});
+            return;
+          }
+          api('draft', {
+            articleId: practice.id,
+            text,
+            elapsedSec: Math.max(0, Math.round((Date.now() - startedAt) / 1000))
+          }).then((r) => {
+            if (r && r.draft && r.draft.savedAt) setDraftSavedAt(r.draft.savedAt);
+          }).catch(() => {});
+        }, 600);
+        return () => clearTimeout(timer);
+      }, [practice, text, startedAt, sending]);
+
+      useEffect(() => {
+        const flush = () => {
+          const current = draftRef.current;
+          const p = current && current.practice;
+          if (!p || p.mode === 'formula' || !p.draftDecided || !current.text || !current.text.trim()) return;
+          try {
+            const payload = JSON.stringify({
+              articleId: p.id,
+              text: current.text,
+              elapsedSec: Math.max(0, Math.round((Date.now() - current.startedAt) / 1000))
+            });
+            fetch('/recite/api/draft', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: payload,
+              keepalive: true
+            }).catch(() => {});
+          } catch { /* best-effort page exit save */ }
+        };
+        const onVisibility = () => { if (document.visibilityState === 'hidden') flush(); };
+        window.addEventListener('pagehide', flush);
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => {
+          window.removeEventListener('pagehide', flush);
+          document.removeEventListener('visibilitychange', onVisibility);
+        };
+      }, []);
+
+      const cancelPractice = () => {
+        if (practice && practice.mode !== 'formula' && practice.draftDecided && text.trim()) {
+          api('draft', {
+            articleId: practice.id,
+            text,
+            elapsedSec: Math.max(0, Math.round((Date.now() - startedAt) / 1000))
+          }).catch(() => {});
+        }
+        setPractice(null);
+        setReport(null);
+        setQueue(null);
+        setText('');
+        setConfirmSkip(false);
+        setErr('');
+      };
+
+      const startRecall = async (id, opts) => {
+        if (!(opts && opts.keepQueue)) {
+          setQueue(null);
+          setRoundSummary(null);
+        }
         try {
           const d = await api('article?id=' + encodeURIComponent(id));
+          const draft = d.draft && typeof d.draft.text === 'string' && d.draft.text.trim() ? d.draft : null;
           setReport(null);
-          setPractice({ id: d.article.id, title: d.article.title, meta: d.article, content: d.content, mode: d.article.mode === 'formula' ? 'formula' : 'text' });
+          setPractice({
+            id: d.article.id,
+            title: d.article.title,
+            meta: d.article,
+            content: d.content,
+            mode: d.article.mode === 'formula' ? 'formula' : 'text',
+            draft,
+            draftStale: !!d.draftStale,
+            draftDecided: !draft
+          });
           setText('');
           setConfirmSkip(false);
           setNotice('');
+          setDraftSavedAt(null);
           setStartedAt(Date.now());
           setNow(Date.now());
-          setTimeout(() => areaRef.current && areaRef.current.focus(), 40);
+          setTimeout(() => { if (!draft && areaRef.current) areaRef.current.focus(); }, 40);
         } catch (e) {
           setErr(String(e.message || e));
         }
+      };
+
+      const resumeDraft = () => {
+        const p = practice;
+        if (!p || !p.draft) return;
+        const elapsed = Math.max(0, Number(p.draft.elapsedSec) || 0);
+        setText(p.draft.text);
+        setStartedAt(Date.now() - elapsed * 1000);
+        setNow(Date.now());
+        setDraftSavedAt(p.draft.savedAt || null);
+        setPractice({ ...p, draft: null, draftStale: false, draftDecided: true });
+        setErr('');
+        setTimeout(() => areaRef.current && areaRef.current.focus(), 40);
+      };
+
+      const restartDraft = () => {
+        const p = practice;
+        if (!p) return;
+        api('draft', { articleId: p.id, text: '', elapsedSec: 0 }).catch(() => {});
+        setText('');
+        setStartedAt(Date.now());
+        setNow(Date.now());
+        setDraftSavedAt(null);
+        setPractice({ ...p, draft: null, draftStale: false, draftDecided: true });
+        setErr('');
+        setTimeout(() => areaRef.current && areaRef.current.focus(), 40);
+      };
+
+      const finishRound = (total) => {
+        setPractice(null);
+        setReport(null);
+        setText('');
+        setConfirmSkip(false);
+        setErr('');
+        setNotice('');
+        setQueue(null);
+        setRoundSummary({ total });
+      };
+
+      const nextInQueue = async () => {
+        if (!queue) return;
+        const nextIndex = queue.index + 1;
+        if (nextIndex >= queue.ids.length) {
+          finishRound(queue.ids.length);
+          return;
+        }
+        setQueue({ ...queue, index: nextIndex });
+        await startRecall(queue.ids[nextIndex], { keepQueue: true });
+      };
+
+      const startRound = async () => {
+        const ids = ((data && data.due) || []).map((a) => a.id);
+        if (!ids.length) return;
+        setRoundSummary(null);
+        setQueue({ ids, index: 0 });
+        await startRecall(ids[0], { keepQueue: true });
       };
 
       const seedSamples = async () => {
@@ -1528,6 +2200,8 @@ window.__ModuleLoader__.load({
 
       const submit = async () => {
         if (!text.trim()) { setErr(tr('needText')); return; }
+        if (sending || !practice) return;
+        setSending(true);
         try {
           const d = await api('check', {
             id: practice.id,
@@ -1536,27 +2210,46 @@ window.__ModuleLoader__.load({
           });
           setReport(d);
           setPractice(null);
+          setDraftSavedAt(null);
           setErr('');
+          setSending(false);
           load();
         } catch (e) {
           setErr(String(e.message || e));
+          setSending(false);
         }
       };
 
-      const skip = async () => {
+      const skip = async (rating) => {
+        if (sending || !practice) return;
+        setSending(true);
         try {
-          const r = await api('skip', {
+          const payload = {
             id: practice.id,
             durationSec: Math.round((Date.now() - startedAt) / 1000)
-          });
+          };
+          if (rating) payload.rating = rating;
+          const r = await api('skip', payload);
           setPractice(null);
           setText('');
           setConfirmSkip(false);
           setErr('');
-          setNotice(tr('skippedNote') + ' · ' + tr('nextReview') + ' ' + dueText(r.schedule.dueAt));
+          setDraftSavedAt(null);
           load();
+          if (queue) {
+            if (queue.index + 1 >= queue.ids.length) finishRound(queue.ids.length);
+            else await nextInQueue();
+            setSending(false);
+            return;
+          }
+          const note = r.rating === 'fuzzy'
+            ? tr('fuzzyNote')
+            : r.rating === 'unknown' ? tr('unknownNote') : tr('skippedNote');
+          setNotice(note + ' · ' + tr('nextReview') + ' ' + dueText(r.schedule.dueAt));
+          setSending(false);
         } catch (e) {
           setErr(String(e.message || e));
+          setSending(false);
         }
       };
 
@@ -1564,43 +2257,72 @@ window.__ModuleLoader__.load({
       if (practice && practice.mode === 'formula') {
         body = h('div', null,
           h('div', { className: 'rc-practice-head' },
-            h('button', { className: 'rc-iconbtn', title: tr('done'), onClick: () => { setPractice(null); setText(''); setErr(''); } }, '←'),
+            h('button', { className: 'rc-iconbtn', title: tr('done'), onClick: cancelPractice }, '←'),
             h('b', null, practice.title),
+            queue ? h('span', { className: 'rc-muted' }, tr('queuePosition', { i: queue.index + 1, n: queue.ids.length })) : null,
             h('span', { className: 'rc-timer' }, tr('elapsed') + ' ' + fmtClock((now - startedAt) / 1000))),
           h('div', { className: 'rc-muted', style: { marginBottom: '8px' } }, tr('formulaHint')),
           h('div', { className: 'rc-h' }, h('span', null, tr('original')), h('span', { className: 'ln' })),
           h(FormulaView, { source: practice.content }),
           h('div', { className: 'rc-foot' },
+            h('button', { className: 'rc-btn ghost', type: 'button', onClick: cancelPractice }, tr('cancel')),
             h('span', { className: 'rc-grow' }),
-            h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => { setPractice(null); setText(''); setErr(''); setConfirmSkip(false); } }, tr('cancel')),
-            h('button', { className: 'rc-btn primary', type: 'button', onClick: skip }, tr('skip'))));
+            h('button', { className: 'rc-btn', type: 'button', disabled: sending, onClick: () => skip('unknown') }, tr('ratingUnknown')),
+            h('button', { className: 'rc-btn', type: 'button', disabled: sending, onClick: () => skip('fuzzy') }, tr('ratingFuzzy')),
+            h('button', { className: 'rc-btn primary', type: 'button', disabled: sending, onClick: () => skip('known') }, tr('skip'))));
       } else if (practice) {
         const placeholder = hintOf(practice.content);
-        body = h('div', null,
-          h('div', { className: 'rc-practice-head' },
-            h('button', { className: 'rc-iconbtn', title: tr('done'), onClick: () => { setPractice(null); setText(''); setErr(''); } }, '←'),
-            h('b', null, practice.title),
-            h('span', { className: 'rc-timer' }, tr('elapsed') + ' ' + fmtClock((now - startedAt) / 1000))),
-          h('div', { className: 'rc-muted', style: { marginBottom: '8px' } }, tr('practiceHint')),
-          h('textarea', {
-            className: 'rc-textarea rc-write',
-            ref: areaRef,
-            value: text,
-            placeholder,
-            onChange: (e) => setText(e.target.value)
-          }),
-          h('div', { className: 'rc-foot' },
-            h('span', null, tr('written') + ' ' + Array.from(text.replace(/\s+/g, '')).length + ' ' + tr('chars')),
-            h('span', { className: 'rc-grow' }),
-            confirmSkip
-              ? h(React.Fragment, null,
-                h('span', { className: 'rc-muted' }, tr('skipAsk')),
-                h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setConfirmSkip(false) }, tr('cancel')),
-                h('button', { className: 'rc-btn primary', type: 'button', onClick: skip }, tr('skipConfirmBtn')))
-              : h(React.Fragment, null,
-                h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => { setPractice(null); setText(''); setConfirmSkip(false); } }, tr('cancel')),
-                h('button', { className: 'rc-btn', type: 'button', onClick: () => setConfirmSkip(true) }, tr('skip')),
-                h('button', { className: 'rc-btn primary', type: 'button', onClick: submit, disabled: !text.trim() }, tr('submit')))));
+        const textHead = h('div', { className: 'rc-practice-head' },
+          h('button', { className: 'rc-iconbtn', title: tr('done'), onClick: cancelPractice }, '←'),
+          h('b', null, practice.title),
+          queue ? h('span', { className: 'rc-muted' }, tr('queuePosition', { i: queue.index + 1, n: queue.ids.length })) : null,
+          h('span', { className: 'rc-timer' }, tr('elapsed') + ' ' + fmtClock((now - startedAt) / 1000)));
+        if (practice.draft && !practice.draftDecided) {
+          body = h('div', null, textHead,
+            h('div', { className: 'rc-draft-prompt' },
+              h('b', null, tr('draftFound')),
+              h('div', { className: 'rc-muted', style: { marginTop: '4px' } },
+                tr('draftSaved', { time: fmtDate(practice.draft.savedAt) })
+                + ' · ' + fmtClock(practice.draft.elapsedSec)
+                + ' · ' + Array.from(String(practice.draft.text).replace(/\s+/g, '')).length + ' ' + tr('chars')),
+              practice.draftStale
+                ? h('div', { className: 'rc-note', style: { marginTop: '10px' } }, tr('draftStaleWarn'))
+                : null,
+              h('div', { className: 'rc-row', style: { marginTop: '12px' } },
+                h('button', { className: 'rc-btn primary', type: 'button', onClick: resumeDraft }, tr('draftContinue')),
+                h('button', { className: 'rc-btn', type: 'button', onClick: restartDraft }, tr('draftRestart')),
+                h('button', { className: 'rc-btn ghost', type: 'button', onClick: cancelPractice }, tr('cancel')))));
+        } else {
+          body = h('div', null, textHead,
+            h('div', { className: 'rc-muted', style: { marginBottom: '8px' } }, tr('practiceHint')),
+            h('textarea', {
+              className: 'rc-textarea rc-write',
+              ref: areaRef,
+              value: text,
+              placeholder,
+              onChange: (e) => setText(e.target.value),
+              onKeyDown: (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                  e.preventDefault();
+                  submit();
+                }
+              }
+            }),
+            h('div', { className: 'rc-foot' },
+              h('span', null, tr('written') + ' ' + Array.from(text.replace(/\s+/g, '')).length + ' ' + tr('chars')),
+              draftSavedAt ? h('span', { className: 'rc-muted' }, tr('draftSaved', { time: fmtDate(draftSavedAt) })) : null,
+              h('span', { className: 'rc-grow' }),
+              confirmSkip
+                ? h(React.Fragment, null,
+                  h('span', { className: 'rc-muted' }, tr('skipAsk')),
+                  h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setConfirmSkip(false) }, tr('cancel')),
+                  h('button', { className: 'rc-btn primary', type: 'button', disabled: sending, onClick: () => skip() }, tr('skipConfirmBtn')))
+                : h(React.Fragment, null,
+                  h('button', { className: 'rc-btn ghost', type: 'button', onClick: cancelPractice }, tr('cancel')),
+                  h('button', { className: 'rc-btn', type: 'button', disabled: sending, onClick: () => skip('fuzzy') }, tr('ratingFuzzy')),
+                  h('button', { className: 'rc-btn', type: 'button', disabled: sending, onClick: () => setConfirmSkip(true) }, tr('skip')),
+                  h('button', { className: 'rc-btn primary', type: 'button', title: 'Ctrl+Enter', disabled: sending || !text.trim(), onClick: submit }, tr('submit')))));
+        }
       } else if (report) {
         const miss = report.missingClauses || [];
         body = h('div', null,
@@ -1608,8 +2330,8 @@ window.__ModuleLoader__.load({
             h('div', { className: 'num', style: { color: scoreColor(report.score) } }, String(report.score), h('i', null, '%')),
             h('div', { className: 'meta' },
               h('b', { style: { color: scoreColor(report.score) } }, gradeText(report.score)),
-              h('span', null, (report.article ? report.article.title : '') + ' · ' + report.counts.origLen + ' / ' + report.counts.typedLen + ' ' + tr('chars') + ' · ' + fmtClock(report.elapsedSec))),
-            h('button', { className: 'rc-btn', type: 'button', onClick: () => setReport(null) }, tr('done'))),
+              h('span', null, (report.article ? report.article.title : '') + ' · ' + report.counts.origLen + ' / ' + report.counts.typedLen + ' ' + tr('chars') + ' · ' + fmtClock(report.elapsedSec) + (queue ? ' · ' + tr('queuePosition', { i: queue.index + 1, n: queue.ids.length }) : ''))),
+            queue ? null : h('button', { className: 'rc-btn', type: 'button', onClick: () => setReport(null) }, tr('done'))),
           h('div', { className: 'rc-metrics' },
             metric(tr('metricChar'), report.metrics.charF1),
             metric(tr('metricWord'), report.metrics.wordF1),
@@ -1635,14 +2357,21 @@ window.__ModuleLoader__.load({
             : null,
           h('div', { className: 'rc-foot', style: { marginTop: '14px' } },
             h('span', { className: 'rc-grow' }),
-            h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setReport(null) }, tr('done')),
-            h('button', { className: 'rc-btn primary', type: 'button', onClick: () => startRecall(report.article.id) }, tr('again'))));
+            queue
+              ? h(React.Fragment, null,
+                h('button', { className: 'rc-btn ghost', type: 'button', onClick: cancelPractice }, tr('cancel')),
+                queue.index + 1 < queue.ids.length
+                  ? h('button', { className: 'rc-btn primary', type: 'button', onClick: nextInQueue }, tr('nextArticle'))
+                  : h('button', { className: 'rc-btn primary', type: 'button', onClick: () => finishRound(queue.ids.length) }, tr('finishRound')))
+              : h(React.Fragment, null,
+                h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setReport(null) }, tr('done')),
+                h('button', { className: 'rc-btn primary', type: 'button', onClick: () => startRecall(report.article.id) }, tr('again')))));
       } else if (tab === 'today') {
         body = !data
           ? h('div', { className: 'rc-muted' }, err ? tr('loadFailed') + tr('colon') + err : tr('loading'))
-          : renderToday(data, startRecall, seedSamples, () => setTab('library'), seedBusy);
+          : renderToday(data, startRecall, seedSamples, () => setTab('library'), seedBusy, startRound, roundSummary);
       } else if (tab === 'library') {
-        body = h(Library, { data, onChanged: load, onStart: startRecall, onSeed: seedSamples, seedBusy });
+        body = h(Library, { data, onChanged: load, onStart: startRecall, onSeed: seedSamples, seedBusy, onNotice: setNotice });
       } else if (tab === 'history') {
         body = h(History, null);
       } else {
@@ -1670,7 +2399,7 @@ window.__ModuleLoader__.load({
                 key: id,
                 type: 'button',
                 className: 'rc-tab' + (tab === id && !busy ? ' on' : ''),
-                onClick: () => { setTab(id); setPractice(null); setReport(null); setErr(''); setNotice(''); }
+                onClick: () => { setTab(id); cancelPractice(); setRoundSummary(null); setNotice(''); }
               }, label))),
             err ? h('div', { className: 'rc-err' }, err) : null,
             notice ? h('div', { className: 'rc-ok' }, notice) : null,
@@ -1710,18 +2439,27 @@ window.__ModuleLoader__.load({
       return tr('actionReset');
     }
 
-    function renderToday(data, startRecall, seedSamples, goLibrary, seedBusy) {
+    function renderToday(data, startRecall, seedSamples, goLibrary, seedBusy, startRound, roundSummary) {
       const due = data.due || [];
       const upcoming = (data.articles || []).filter((a) => new Date(a.dueAt).getTime() > Date.now());
       const total = (data.articles || []).length;
       const stats = data.stats || {};
       const todayDone = stats.today || 0;
       return h('div', null,
+        roundSummary && roundSummary.total
+          ? h('div', { className: 'rc-ok' }, tr('roundDone', { n: roundSummary.total }))
+          : null,
         h('div', { className: 'rc-grid' },
           tile(stats.due != null ? stats.due : due.length, tr('statDue')),
           tile(todayDone, tr('statToday')),
           tile(stats.avg == null ? '—' : stats.avg + '%', tr('statAvg'))),
-        h('div', { className: 'rc-h' }, h('span', null, tr('dueNow')), h('span', { className: 'n' }, due.length), h('span', { className: 'ln' })),
+        h('div', { className: 'rc-h' },
+          h('span', null, tr('dueNow')),
+          h('span', { className: 'n' }, due.length),
+          h('span', { className: 'ln' }),
+          due.length
+            ? h('button', { className: 'rc-btn primary rc-round-start', type: 'button', onClick: startRound }, tr('startRound'))
+            : null),
         due.length
           ? due.slice(0, 50).map((a) => h('div', { className: 'rc-item over', key: a.id },
             h('div', { className: 'main' },
@@ -1764,19 +2502,117 @@ window.__ModuleLoader__.load({
     function Library(props) {
       const [q, setQ] = useState('');
       const [form, setForm] = useState(null);
+      const [editingId, setEditingId] = useState(null);
       const [err, setErr] = useState('');
+      const [info, setInfo] = useState('');
+      const [preview, setPreview] = useState(null);
+      const [loadingRev, setLoadingRev] = useState(null);
       const [confirmId, setConfirmId] = useState(null);
+      const [filterType, setFilterType] = useState('');
+      const [filterTag, setFilterTag] = useState('');
+      const [filterStatus, setFilterStatus] = useState('');
+      const [sort, setSort] = useState('due');
+      const [view, setView] = useState('active');
+      const [selected, setSelected] = useState([]);
+      const [batchTags, setBatchTags] = useState('');
+      const [batchBusy, setBatchBusy] = useState(false);
+      const [batchMsg, setBatchMsg] = useState('');
+      const [confirmTrash, setConfirmTrash] = useState(false);
+      const [confirmBatchPurge, setConfirmBatchPurge] = useState(false);
+      const formRef = useRef(null);
       const articles = (props.data && props.data.articles) || [];
-      const filtered = q.trim()
-        ? articles.filter((a) => (a.title + ' ' + a.preview + ' ' + (a.tags || []).join(' ')).toLowerCase().includes(q.trim().toLowerCase()))
-        : articles;
+      const trash = (props.data && props.data.trash) || [];
+      const allTags = Array.from(new Set(articles.flatMap((a) => a.tags || []))).sort((a, b) => a.localeCompare(b));
+      const query = q.trim().toLowerCase();
+      const matchesText = (a) => !query || (a.title + ' ' + a.preview + ' ' + (a.tags || []).join(' ')).toLowerCase().includes(query);
+      const nowMs = Date.now();
+      const filtered = articles.filter((a) => {
+        if (filterType && a.mode !== filterType) return false;
+        if (filterTag && !(a.tags || []).includes(filterTag)) return false;
+        if (filterStatus === 'due' && new Date(a.dueAt).getTime() > nowMs) return false;
+        if (filterStatus === 'upcoming' && new Date(a.dueAt).getTime() <= nowMs) return false;
+        return matchesText(a);
+      }).sort((a, b) => {
+        if (sort === 'created') return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+        if (sort === 'title') return String(a.title).localeCompare(String(b.title));
+        if (sort === 'score') {
+          const sa = a.lastScore == null ? -1 : a.lastScore;
+          const sb = b.lastScore == null ? -1 : b.lastScore;
+          return sb - sa;
+        }
+        return new Date(a.dueAt) - new Date(b.dueAt);
+      });
+      const trashFiltered = trash.filter((a) => {
+        if (filterType && a.mode !== filterType) return false;
+        if (filterTag && !(a.tags || []).includes(filterTag)) return false;
+        return matchesText(a);
+      });
+      const source = view === 'trash' ? trashFiltered : filtered;
+      const selectedVisible = selected.filter((id) => source.some((a) => a.id === id));
+      const allSelected = source.length > 0 && source.every((a) => selected.includes(a.id));
+      const formKey = form ? (form.id || 'new') : '';
 
-      const beginAdd = () => setForm({ mode: 'text', title: '', content: '', tags: '' });
+      // The edit button lives on every row, including rows far below the
+      // fold, while the form renders above the list. Bring the form into
+      // view whenever it opens (or switches to another article), otherwise
+      // clicking Edit on a lower row looks like nothing happened.
+      useEffect(() => {
+        if (!formKey) return;
+        const node = formRef.current;
+        if (node && typeof node.scrollIntoView === 'function') {
+          node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, [formKey]);
+
+      const closeForm = () => { setForm(null); setPreview(null); setInfo(''); setErr(''); };
+      const beginAdd = () => { setForm({ mode: 'text', title: '', content: '', tags: '' }); setPreview(null); setInfo(''); setErr(''); };
       const beginEdit = async (a) => {
+        if (editingId) return;
+        setEditingId(a.id);
+        setErr('');
+        setInfo('');
+        setPreview(null);
         try {
           const d = await api('article?id=' + encodeURIComponent(a.id));
-          setForm({ id: a.id, mode: a.mode === 'formula' ? 'formula' : 'text', title: a.title, content: d.content, tags: (a.tags || []).join(', ') });
+          const mode = a.mode === 'formula' ? 'formula' : 'text';
+          setForm({
+            id: a.id,
+            mode,
+            title: a.title,
+            content: d.content,
+            tags: (a.tags || []).join(', '),
+            origMode: mode,
+            origContent: d.content,
+            revisions: Array.isArray(d.revisions) ? d.revisions : [],
+            resetProgress: false
+          });
         } catch (e) { setErr(String(e.message || e)); }
+        finally { setEditingId(null); }
+      };
+
+      const dirty = !!(form && form.id)
+        && (form.content !== form.origContent || (form.mode || 'text') !== form.origMode);
+
+      const loadRevision = async (rev, restore) => {
+        if (!form || !form.id || loadingRev) return;
+        if (!restore && preview && preview.id === rev.id) { setPreview(null); return; }
+        setLoadingRev(rev.id);
+        setErr('');
+        try {
+          const d = await api('revision?articleId=' + encodeURIComponent(form.id) + '&revisionId=' + encodeURIComponent(rev.id));
+          if (restore) {
+            setForm({ ...form, mode: d.revision.mode === 'formula' ? 'formula' : 'text', content: d.revision.content, resetProgress: false });
+            setPreview(null);
+            setInfo(tr('revisionLoaded'));
+          } else {
+            setPreview(d.revision);
+            setInfo('');
+          }
+        } catch (e) {
+          setErr(String(e.message || e));
+        } finally {
+          setLoadingRev(null);
+        }
       };
 
       const save = async () => {
@@ -1784,12 +2620,20 @@ window.__ModuleLoader__.load({
         setForm({ ...form, busy: true });
         try {
           if (form.id) {
-            await api('update', { id: form.id, mode: form.mode || 'text', title: form.title, content: form.content, tags: form.tags });
+            const reset = dirty && !!form.resetProgress;
+            await api('update', {
+              id: form.id,
+              mode: form.mode || 'text',
+              title: form.title,
+              content: form.content,
+              tags: form.tags,
+              resetProgress: reset
+            });
+            if (props.onNotice) props.onNotice(reset ? tr('progressReset') : '');
           } else {
             await api('add', { title: form.title, content: form.content, mode: form.mode || 'text', tags: form.tags.split(/[,，]/).map((s) => s.trim()).filter(Boolean) });
           }
-          setForm(null);
-          setErr('');
+          closeForm();
           props.onChanged();
         } catch (e) {
           setErr(String(e.message || e));
@@ -1798,16 +2642,231 @@ window.__ModuleLoader__.load({
       };
 
       const remove = async (a) => {
-        try { await api('remove', { id: a.id }); setConfirmId(null); props.onChanged(); } catch (e) { setErr(String(e.message || e)); }
+        try {
+          await api('remove', { id: a.id });
+          setConfirmId(null);
+          setSelected((prev) => prev.filter((id) => id !== a.id));
+          props.onChanged();
+        } catch (e) { setErr(String(e.message || e)); }
       };
+
+      const switchView = (next) => {
+        setView(next);
+        setSelected([]);
+        setConfirmId(null);
+        setConfirmTrash(false);
+        setConfirmBatchPurge(false);
+        setBatchMsg('');
+        setErr('');
+      };
+      const toggleSelect = (id) => {
+        setConfirmBatchPurge(false);
+        setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+      };
+      const toggleAll = () => {
+        setConfirmBatchPurge(false);
+        if (allSelected) {
+          setSelected((prev) => prev.filter((id) => !source.some((a) => a.id === id)));
+        } else {
+          setSelected((prev) => Array.from(new Set([...prev, ...source.map((a) => a.id)])));
+        }
+      };
+      const restore = async (a) => {
+        try {
+          await api('restore', { id: a.id });
+          setSelected((prev) => prev.filter((id) => id !== a.id));
+          setErr('');
+          props.onChanged();
+        } catch (e) { setErr(String(e.message || e)); }
+      };
+      const purge = async (a) => {
+        try {
+          await api('purge', { id: a.id });
+          setConfirmId(null);
+          setSelected((prev) => prev.filter((id) => id !== a.id));
+          props.onChanged();
+        } catch (e) { setErr(String(e.message || e)); }
+      };
+      const purgeTrash = async () => {
+        if (batchBusy) return;
+        setBatchBusy(true);
+        try {
+          await api('purge-trash', {});
+          setConfirmTrash(false);
+          setSelected([]);
+          setErr('');
+          props.onChanged();
+        } catch (e) { setErr(String(e.message || e)); }
+        finally { setBatchBusy(false); }
+      };
+      const batchAction = async (action, extra) => {
+        if (batchBusy || !selectedVisible.length) return;
+        setBatchBusy(true);
+        setBatchMsg('');
+        setErr('');
+        try {
+          const r = await api('batch', { action, ids: selectedVisible, ...(extra || {}) });
+          setSelected([]);
+          setConfirmBatchPurge(false);
+          if (action === 'tag') setBatchTags('');
+          setBatchMsg(tr('batchDone', { n: r.changed }));
+          props.onChanged();
+        } catch (e) { setErr(String(e.message || e)); }
+        finally { setBatchBusy(false); }
+      };
+      const batchTag = async (isRemove) => {
+        const tags = batchTags.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+        if (!tags.length) return;
+        await batchAction('tag', isRemove ? { add: [], remove: tags } : { add: tags, remove: [] });
+      };
+
+      const filterBar = h('div', { className: 'rc-filters' },
+        h('select', {
+          className: 'rc-input rc-select', value: filterType, 'aria-label': tr('fMode'),
+          onChange: (e) => setFilterType(e.target.value)
+        },
+        h('option', { value: '' }, tr('allTypes')),
+        h('option', { value: 'text' }, tr('modeText')),
+        h('option', { value: 'formula' }, tr('modeFormula'))),
+        h('select', {
+          className: 'rc-input rc-select', value: filterTag, 'aria-label': tr('fTags'),
+          onChange: (e) => setFilterTag(e.target.value)
+        },
+        h('option', { value: '' }, tr('allTags')),
+        allTags.map((tag) => h('option', { value: tag, key: tag }, tag))),
+        h('select', {
+          className: 'rc-input rc-select', value: filterStatus, 'aria-label': tr('allStatus'),
+          onChange: (e) => setFilterStatus(e.target.value)
+        },
+        h('option', { value: '' }, tr('allStatus')),
+        h('option', { value: 'due' }, tr('statusDue')),
+        h('option', { value: 'upcoming' }, tr('statusUpcoming'))),
+        h('select', {
+          className: 'rc-input rc-select', value: sort, 'aria-label': tr('sortBy'),
+          onChange: (e) => setSort(e.target.value)
+        },
+        h('option', { value: 'due' }, tr('sortBy') + ' · ' + tr('sortDue')),
+        h('option', { value: 'created' }, tr('sortBy') + ' · ' + tr('sortCreated')),
+        h('option', { value: 'score' }, tr('sortBy') + ' · ' + tr('sortScore')),
+        h('option', { value: 'title' }, tr('sortBy') + ' · ' + tr('sortTitle'))),
+        h('span', { className: 'rc-grow' }),
+        h('button', {
+          className: 'rc-btn' + (view === 'active' ? ' primary' : ''), type: 'button',
+          onClick: () => switchView('active')
+        }, tr('tabLibrary')),
+        h('button', {
+          className: 'rc-btn' + (view === 'trash' ? ' primary' : ''), type: 'button',
+          onClick: () => switchView('trash')
+        }, tr('recycleBin') + (trash.length ? ' (' + trash.length + ')' : '')));
+
+      const selectBar = h('div', { className: 'rc-selectbar' },
+        h('label', { className: 'rc-check' },
+          h('input', { type: 'checkbox', checked: allSelected, onChange: toggleAll }),
+          h('span', null, tr('selectAll'))));
+
+      const batchBar = view === 'active'
+        ? h('div', { className: 'rc-batch' },
+          h('span', { className: 'rc-muted' }, tr('batchSelected', { n: selectedVisible.length })),
+          h('input', {
+            className: 'rc-input rc-batch-input', placeholder: tr('fTags'), value: batchTags,
+            onChange: (e) => setBatchTags(e.target.value)
+          }),
+          h('button', { className: 'rc-btn', type: 'button', disabled: batchBusy, onClick: () => batchTag(false) }, tr('batchAddTag')),
+          h('button', { className: 'rc-btn', type: 'button', disabled: batchBusy, onClick: () => batchTag(true) }, tr('batchRemoveTag')),
+          h('button', { className: 'rc-btn danger', type: 'button', disabled: batchBusy, onClick: () => batchAction('trash') }, tr('batchTrash')),
+          h('button', { className: 'rc-btn ghost', type: 'button', disabled: batchBusy, onClick: () => setSelected([]) }, tr('cancel')))
+        : h('div', { className: 'rc-batch' },
+          h('span', { className: 'rc-muted' }, tr('batchSelected', { n: selectedVisible.length })),
+          h('button', { className: 'rc-btn', type: 'button', disabled: batchBusy, onClick: () => batchAction('restore') }, tr('restore')),
+          confirmBatchPurge
+            ? h(React.Fragment, null,
+              h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setConfirmBatchPurge(false) }, tr('cancel')),
+              h('button', { className: 'rc-btn danger', type: 'button', disabled: batchBusy, onClick: () => batchAction('purge') }, tr('purgeConfirm')))
+            : h(React.Fragment, null,
+              h('button', { className: 'rc-btn danger', type: 'button', disabled: batchBusy, onClick: () => setConfirmBatchPurge(true) }, tr('purge')),
+              h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setSelected([]) }, tr('cancel'))));
+
+      let content;
+      if (view === 'trash') {
+        content = h(React.Fragment, null,
+          h('div', { className: 'rc-row', style: { marginBottom: '10px' } },
+            confirmTrash
+              ? h(React.Fragment, null,
+                h('span', { className: 'rc-muted' }, tr('emptyTrashAsk')),
+                h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setConfirmTrash(false) }, tr('cancel')),
+                h('button', { className: 'rc-btn danger', type: 'button', disabled: batchBusy, onClick: purgeTrash }, tr('purgeConfirm')))
+              : h('button', {
+                className: 'rc-btn danger', type: 'button', disabled: !trash.length || batchBusy,
+                onClick: () => setConfirmTrash(true)
+              }, tr('emptyTrash'))),
+          trashFiltered.length
+            ? h(React.Fragment, null,
+              selectedVisible.length ? batchBar : null,
+              selectBar,
+              trashFiltered.slice(0, 200).map((a) => h('div', { className: 'rc-item', key: a.id },
+                h('label', { className: 'rc-check rc-item-check', title: a.title },
+                  h('input', {
+                    type: 'checkbox', checked: selected.includes(a.id), 'aria-label': a.title,
+                    onChange: () => toggleSelect(a.id)
+                  })),
+                h('div', { className: 'main' },
+                  h('b', null, a.title),
+                  h('span', null, tr(isFormula(a) ? 'modeFormula' : 'modeText') + ' · ' + tr('delete') + ' ' + fmtDate(a.deletedAt))),
+                h('span', { className: 'rc-pill' }, dueText(a.dueAt)),
+                h('button', { className: 'rc-btn', type: 'button', onClick: () => restore(a) }, tr('restore')),
+                confirmId === a.id
+                  ? h(React.Fragment, null,
+                    h('span', { className: 'rc-muted' }, tr('purgeAsk')),
+                    h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setConfirmId(null) }, tr('cancel')),
+                    h('button', { className: 'rc-btn danger', type: 'button', onClick: () => purge(a) }, tr('purgeConfirm')))
+                  : h('button', { className: 'rc-btn danger', type: 'button', onClick: () => setConfirmId(a.id) }, tr('purge')))))
+            : h('div', { className: 'rc-empty' }, tr('trashEmpty')));
+      } else {
+        content = h(React.Fragment, null,
+          selectedVisible.length ? batchBar : null,
+          filtered.length
+            ? h(React.Fragment, null,
+              selectBar,
+              filtered.slice(0, 200).map((a) => h('div', { className: 'rc-item', key: a.id },
+                h('label', { className: 'rc-check rc-item-check', title: a.title },
+                  h('input', {
+                    type: 'checkbox', checked: selected.includes(a.id), 'aria-label': a.title,
+                    onChange: () => toggleSelect(a.id)
+                  })),
+                h('div', { className: 'main' },
+                  h('b', null, a.title),
+                  h('span', null, articleMeta(a))),
+                h('span', { className: 'rc-pill' + (new Date(a.dueAt).getTime() <= Date.now() ? ' bad' : '') }, dueText(a.dueAt)),
+                h('button', { className: 'rc-btn', type: 'button', onClick: () => props.onStart(a.id) }, isFormula(a) ? tr('formulaStart') : tr('recall')),
+                h('button', { className: 'rc-btn ghost', type: 'button', disabled: editingId === a.id, onClick: () => beginEdit(a) }, editingId === a.id ? tr('loading') : tr('edit')),
+                confirmId === a.id
+                  ? h(React.Fragment, null,
+                    h('span', { className: 'rc-muted' }, tr('deleteAsk')),
+                    h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setConfirmId(null) }, tr('cancel')),
+                    h('button', { className: 'rc-btn danger', type: 'button', onClick: () => remove(a) }, tr('deleteConfirm')))
+                  : h('button', { className: 'rc-btn danger', type: 'button', onClick: () => setConfirmId(a.id) }, tr('delete')))))
+            : (articles.length === 0
+              ? h('div', { className: 'rc-empty' },
+                h('div', null, tr('libEmpty')),
+                h('div', { style: { marginTop: '12px', display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' } },
+                  h('button', { className: 'rc-btn primary', type: 'button', disabled: props.seedBusy, onClick: () => props.onSeed && props.onSeed() }, tr('loadSamples')),
+                  h('button', { className: 'rc-btn', type: 'button', onClick: beginAdd }, tr('libAddFirst'))))
+              : h('div', { className: 'rc-empty' }, tr('noMatches'))),
+          filtered.length > 200
+            ? h('div', { className: 'rc-muted', style: { marginTop: '8px' } }, tr('libTrunc', { n: filtered.length }))
+            : null);
+      }
 
       return h('div', null,
         err ? h('div', { className: 'rc-err' }, err) : null,
+        batchMsg ? h('div', { className: 'rc-ok' }, batchMsg) : null,
         h('div', { className: 'rc-row', style: { marginBottom: '12px' } },
           h('input', { className: 'rc-input', style: { flex: 1, minWidth: '200px' }, placeholder: tr('search'), value: q, onChange: (e) => setQ(e.target.value) }),
           h('button', { className: 'rc-btn primary', type: 'button', onClick: beginAdd }, '＋ ' + tr('addArticle'))),
+        filterBar,
         form
-          ? h('div', { className: 'rc-form' },
+          ? h('div', { className: 'rc-form', ref: formRef },
+            info ? h('div', { className: 'rc-ok' }, info) : null,
             h('div', { className: 'rc-field' },
               h('label', null, tr('fMode')),
               h('div', { className: 'rc-row' },
@@ -1828,58 +2887,223 @@ window.__ModuleLoader__.load({
                 h('label', null, tr('formulaPreview')),
                 h(FormulaView, { source: form.content, className: 'rc-formula-preview' }))
               : null,
+            form.id && dirty
+              ? h('div', { className: 'rc-field rc-progress-choice' },
+                h('label', null, tr('progressChoice')),
+                h('div', { className: 'rc-row' },
+                  h('button', {
+                    className: 'rc-btn' + (!form.resetProgress ? ' primary' : ''),
+                    type: 'button',
+                    'aria-pressed': !form.resetProgress,
+                    onClick: () => setForm({ ...form, resetProgress: false })
+                  }, tr('keepProgress')),
+                  h('button', {
+                    className: 'rc-btn' + (form.resetProgress ? ' primary' : ''),
+                    type: 'button',
+                    'aria-pressed': !!form.resetProgress,
+                    onClick: () => setForm({ ...form, resetProgress: true })
+                  }, tr('resetProgress'))),
+                h('div', { className: 'rc-muted', style: { marginTop: '6px' } }, tr('resetProgressHint')))
+              : null,
             h('div', { className: 'rc-field' },
               h('label', null, tr('fTags')),
               h('input', { className: 'rc-input', value: form.tags, onChange: (e) => setForm({ ...form, tags: e.target.value }) })),
+            form.id && form.revisions && form.revisions.length
+              ? h('div', { className: 'rc-field rc-revisions' },
+                h('label', null, tr('revisions') + ' (' + form.revisions.length + ')'),
+                form.revisions.map((rev) => h('div', { className: 'rc-rev-item', key: rev.id },
+                  h('span', { className: 'rc-rev-meta' },
+                    fmtDate(rev.createdAt) + ' · ' + tr(rev.mode === 'formula' ? 'modeFormula' : 'modeText') + ' · ' + rev.chars + ' ' + tr('chars')),
+                  h('span', { className: 'rc-grow' }),
+                  h('button', {
+                    className: 'rc-btn ghost', type: 'button', disabled: loadingRev === rev.id,
+                    onClick: () => loadRevision(rev, false)
+                  }, tr('viewRevision')),
+                  h('button', {
+                    className: 'rc-btn', type: 'button', disabled: loadingRev === rev.id,
+                    onClick: () => loadRevision(rev, true)
+                  }, tr('restoreRevision')))),
+                preview
+                  ? h('div', { className: 'rc-rev-preview' },
+                    preview.mode === 'formula'
+                      ? h(FormulaView, { source: preview.content })
+                      : h('pre', { className: 'rc-rev-text' }, preview.content))
+                  : null)
+              : null,
             h('div', { className: 'rc-row' },
               h('button', { className: 'rc-btn primary', type: 'button', onClick: save, disabled: form.busy || !form.title.trim() || !form.content.trim() }, form.id ? tr('saveEdit') : tr('add')),
-              h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setForm(null) }, tr('cancelAdd'))))
+              h('button', { className: 'rc-btn ghost', type: 'button', onClick: closeForm }, tr('cancelAdd'))))
           : null,
-        filtered.length
-          ? filtered.slice(0, 200).map((a) => h('div', { className: 'rc-item', key: a.id },
-            h('div', { className: 'main' },
-              h('b', null, a.title),
-              h('span', null, articleMeta(a))),
-            h('span', { className: 'rc-pill' + (new Date(a.dueAt).getTime() <= Date.now() ? ' bad' : '') }, dueText(a.dueAt)),
-            h('button', { className: 'rc-btn', type: 'button', onClick: () => props.onStart(a.id) }, isFormula(a) ? tr('formulaStart') : tr('recall')),
-            h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => beginEdit(a) }, tr('edit')),
-            confirmId === a.id
-              ? h(React.Fragment, null,
-                h('span', { className: 'rc-muted' }, tr('deleteAsk')),
-                h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setConfirmId(null) }, tr('cancel')),
-                h('button', { className: 'rc-btn danger', type: 'button', onClick: () => remove(a) }, tr('deleteConfirm')))
-              : h('button', { className: 'rc-btn danger', type: 'button', onClick: () => setConfirmId(a.id) }, tr('delete'))))
-          : h('div', { className: 'rc-empty' },
-            h('div', null, tr('libEmpty')),
-            h('div', { style: { marginTop: '12px', display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' } },
-              h('button', { className: 'rc-btn primary', type: 'button', disabled: props.seedBusy, onClick: () => props.onSeed && props.onSeed() }, tr('loadSamples')),
-              h('button', { className: 'rc-btn', type: 'button', onClick: beginAdd }, tr('libAddFirst')))),
-        filtered.length > 200
-          ? h('div', { className: 'rc-muted', style: { marginTop: '8px' } }, tr('libTrunc', { n: filtered.length }))
-          : null);
+        content);
     }
 
     /* ------------------------------------------------------------------ *
      * History
      * ------------------------------------------------------------------ */
+    function Sparkline(props) {
+      const values = props.values || [];
+      if (values.length < 2) return null;
+      const w = 96;
+      const height = 28;
+      const pad = 3;
+      const points = values.map((v, i) => {
+        const x = pad + (i * (w - pad * 2)) / (values.length - 1);
+        const y = height - pad - (Math.max(0, Math.min(100, v)) / 100) * (height - pad * 2);
+        return x.toFixed(1) + ',' + y.toFixed(1);
+      }).join(' ');
+      return h('svg', {
+        className: 'rc-spark', viewBox: '0 0 ' + w + ' ' + height,
+        preserveAspectRatio: 'none', 'aria-hidden': true
+      }, h('polyline', {
+        points, fill: 'none', stroke: 'var(--dsw-alias-brand-primary,#4a6bff)',
+        strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round'
+      }));
+    }
+
     function History() {
+      const [analytics, setAnalytics] = useState(null);
       const [rows, setRows] = useState(null);
-      useEffect(() => { api('history?limit=60').then((d) => setRows(d.sessions || [])).catch(() => setRows([])); }, []);
-      if (!rows) return h('div', { className: 'rc-muted' }, tr('loading'));
-      if (!rows.length) return h('div', { className: 'rc-empty' }, tr('historyEmpty'));
-      return h('div', { className: 'rc-tablewrap' },
-        h('table', { className: 'rc-table' },
-          h('thead', null, h('tr', null,
-            h('th', null, tr('time')), h('th', null, tr('articleName')), h('th', null, tr('score')),
-            h('th', null, tr('duration')), h('th', null, tr('rung')))),
-          h('tbody', null, rows.map((s) => h('tr', { key: s.id },
-            h('td', { className: 'rc-muted' }, fmtDate(s.at)),
-            h('td', null, s.title),
-            s.skipped
-              ? h('td', null, h('span', { className: 'rc-pill' }, tr('skipped')))
-              : h('td', { style: { color: scoreColor(s.score), fontWeight: 500 } }, s.score + '%'),
-            h('td', { className: 'rc-muted' }, fmtClock(s.elapsedSec)),
-            h('td', { className: 'rc-muted' }, (s.stageBefore + 1) + ' → ' + (s.stageAfter + 1)))))));
+      const [filters, setFilters] = useState({ articleId: '', mode: '', days: '' });
+      const [loadingRows, setLoadingRows] = useState(false);
+
+      useEffect(() => {
+        let alive = true;
+        api('analytics').then((d) => { if (alive) setAnalytics(d); }).catch(() => {
+          if (alive) setAnalytics({
+            overdue: 0, forecast: [],
+            week: { days: [], total: 0, graded: 0, avg: null },
+            articles: [], weakClauses: [], totals: {}
+          });
+        });
+        return () => { alive = false; };
+      }, []);
+
+      useEffect(() => {
+        let alive = true;
+        setLoadingRows(true);
+        const params = ['limit=120'];
+        if (filters.articleId) params.push('articleId=' + encodeURIComponent(filters.articleId));
+        if (filters.mode) params.push('mode=' + encodeURIComponent(filters.mode));
+        if (filters.days) params.push('days=' + encodeURIComponent(filters.days));
+        api('history?' + params.join('&')).then((d) => {
+          if (alive) setRows(d.sessions || []);
+        }).catch(() => {
+          if (alive) setRows([]);
+        }).finally(() => { if (alive) setLoadingRows(false); });
+        return () => { alive = false; };
+      }, [filters]);
+
+      if (!analytics) return h('div', { className: 'rc-muted' }, tr('loading'));
+      const a = analytics;
+      const forecast = a.forecast || [];
+      const weekDays = (a.week && a.week.days) || [];
+      const maxForecast = Math.max(1, ...forecast.map((x) => x.count || 0));
+      const maxWeek = Math.max(1, ...weekDays.map((x) => x.count || 0));
+      const todayDue = forecast[0] ? forecast[0].count : 0;
+
+      const bars = (items, valueOf, labelOf, max) => h('div', { className: 'rc-bars' },
+        items.map((item, idx) => {
+          const value = valueOf(item);
+          return h('div', { className: 'rc-bar-col', key: item.date || idx, title: (item.date || '') + ' · ' + value },
+            h('span', { className: 'rc-bar-n' }, value ? String(value) : ''),
+            h('span', { className: 'rc-bar', style: { height: Math.max(3, Math.round((value / max) * 64)) + 'px' } }),
+            h('span', { className: 'rc-bar-x' }, labelOf(item, idx)));
+        }));
+
+      const trendRow = (art) => {
+        const trend = art.trend || [];
+        const last = trend[trend.length - 1] || {};
+        const graded = trend.filter((t) => t.score != null);
+        const lastText = last.skipped || last.score == null ? formulaRatingText(last.rating) : last.score + '%';
+        const pills = trend.slice(-6).map((t, i) => h('span', { className: 'rc-pill', key: i },
+          t.skipped || t.score == null ? formulaRatingText(t.rating) : t.score + '%'));
+        return h('div', { className: 'rc-trend-row', key: art.id },
+          h('div', { className: 'rc-trend-main' },
+            h('b', { title: art.title }, art.title),
+            h('span', { className: 'rc-muted' },
+              tr('statAvg') + ' ' + (art.avgScore == null ? '—' : art.avgScore + '%')
+              + ' · ' + tr('times', { n: art.sessions })
+              + (art.mode === 'formula' ? ' · ' + tr('modeFormula') : ''))),
+          h('div', { className: 'rc-trend-visual' },
+            art.mode !== 'formula' && graded.length > 1
+              ? h(Sparkline, { values: graded.map((t) => t.score) })
+              : null,
+            art.mode === 'formula'
+              ? h('div', { className: 'rc-trend-pills' }, pills)
+              : h('span', { className: 'rc-trend-last' }, lastText)));
+      };
+
+      const filterBar = h('div', { className: 'rc-filters' },
+        h('select', {
+          className: 'rc-input rc-select', value: filters.articleId, 'aria-label': tr('articleName'),
+          onChange: (e) => setFilters({ ...filters, articleId: e.target.value })
+        },
+        h('option', { value: '' }, tr('allArticles')),
+        (a.articles || []).map((art) => h('option', { value: art.id, key: art.id }, art.title))),
+        h('select', {
+          className: 'rc-input rc-select', value: filters.mode, 'aria-label': tr('fMode'),
+          onChange: (e) => setFilters({ ...filters, mode: e.target.value })
+        },
+        h('option', { value: '' }, tr('allTypes')),
+        h('option', { value: 'text' }, tr('modeText')),
+        h('option', { value: 'formula' }, tr('modeFormula'))),
+        h('select', {
+          className: 'rc-input rc-select', value: filters.days, 'aria-label': tr('time'),
+          onChange: (e) => setFilters({ ...filters, days: e.target.value })
+        },
+        h('option', { value: '' }, tr('allTime')),
+        h('option', { value: '7' }, tr('last7Days')),
+        h('option', { value: '30' }, tr('last30Days'))));
+
+      const table = rows && rows.length
+        ? h('div', { className: 'rc-tablewrap' },
+          h('table', { className: 'rc-table' },
+            h('thead', null, h('tr', null,
+              h('th', null, tr('time')), h('th', null, tr('articleName')), h('th', null, tr('score')),
+              h('th', null, tr('duration')), h('th', null, tr('rung')))),
+            h('tbody', null, rows.map((s) => h('tr', { key: s.id },
+              h('td', { className: 'rc-muted' }, fmtDate(s.at)),
+              h('td', null, s.title),
+              s.skipped
+                ? h('td', null, h('span', { className: 'rc-pill' }, formulaRatingText(s.rating)))
+                : h('td', { style: { color: scoreColor(s.score), fontWeight: 500 } }, s.score + '%'),
+              h('td', { className: 'rc-muted' }, fmtClock(s.elapsedSec)),
+              h('td', { className: 'rc-muted' }, (s.stageBefore + 1) + ' → ' + (s.stageAfter + 1)))))))
+        : h('div', { className: 'rc-empty' }, tr('historyEmpty'));
+
+      return h('div', null,
+        h('div', { className: 'rc-grid' },
+          tile(a.week.total, tr('weekDone')),
+          tile(a.week.avg == null ? '—' : a.week.avg + '%', tr('weekAvg')),
+          tile(todayDue, tr('statDue'))),
+        h('div', { className: 'rc-analytics-grid' },
+          h('div', { className: 'rc-card' },
+            h('div', { className: 'rc-card-title' }, tr('forecastTitle')),
+            bars(forecast, (x) => x.count || 0, (x, i) => (i === 0 ? tr('todayLabel') : x.date.slice(5)), maxForecast)),
+          h('div', { className: 'rc-card' },
+            h('div', { className: 'rc-card-title' }, tr('weekDone')),
+            bars(weekDays, (x) => x.count || 0, (x) => x.date.slice(5), maxWeek))),
+        h('div', { className: 'rc-analytics-grid' },
+          h('div', { className: 'rc-card' },
+            h('div', { className: 'rc-card-title' }, tr('trendTitle')),
+            (a.articles || []).length
+              ? (a.articles || []).slice(0, 8).map(trendRow)
+              : h('div', { className: 'rc-muted' }, tr('noTrend'))),
+          h('div', { className: 'rc-card' },
+            h('div', { className: 'rc-card-title' }, tr('weakTitle')),
+            (a.weakClauses || []).length
+              ? (a.weakClauses || []).slice(0, 8).map((w, i) => h('div', { className: 'rc-weak', key: i },
+                h('div', { className: 'rc-weak-head' },
+                  h('span', { className: 'rc-weak-text' }, w.text),
+                  h('span', { className: 'rc-pill bad' }, tr('times', { n: w.count }))),
+                h('div', { className: 'rc-muted' },
+                  (w.articleTitle || '') + ' · ' + tr('score') + ' ' + Math.round((w.avgSim || 0) * 100) + '%')))
+              : h('div', { className: 'rc-muted' }, tr('noWeak')))),
+        h('div', { className: 'rc-h' }, h('span', null, tr('tabHistory')), h('span', { className: 'ln' })),
+        filterBar,
+        loadingRows && rows == null
+          ? h('div', { className: 'rc-muted' }, tr('loading'))
+          : table);
     }
 
     /* ------------------------------------------------------------------ *
