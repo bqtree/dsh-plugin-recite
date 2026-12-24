@@ -700,3 +700,175 @@ test('Formula practice shows the original with no input and marks known in one c
   assert.ok(!container.querySelector('.rc-page').textContent.includes('100%'), 'history shows a self-mark pill, not a score');
   unmount();
 });
+
+test('Library edits keep or reset progress and can preview and restore a previous version', async () => {
+  const world = await makeWorld(async (api) => {
+    const added = await api.handle({ method: 'POST', path: 'add', body: { title: 'T', content: TEXT } });
+    await api.handle({ method: 'POST', path: 'check', body: { id: added.body.article.id, text: TEXT } });
+  });
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '文章库'));
+  assert.ok(await waitFor(() => buttonByText(container, '新增文章')));
+  assert.ok(await waitFor(() => container.querySelector('.rc-item')), 'article list loads');
+
+  let row = Array.from(container.querySelectorAll('.rc-item')).find((r) => r.textContent.includes('T'));
+  click(buttonByText(row, '编辑'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-form textarea')));
+  assert.equal(buttonByText(container, '重置进度（从第 1 档重新开始）'), undefined, 'no progress choice until content changes');
+
+  setValue(container.querySelector('.rc-form textarea'), TEXT + '改动。');
+  assert.ok(await waitFor(() => buttonByText(container, '重置进度（从第 1 档重新开始）')), 'progress choice appears');
+  click(buttonByText(container, '保存修改'));
+  assert.ok(await waitFor(() => !container.querySelector('.rc-form')), 'keep-progress edit saved');
+  let state = await world.api.handle({ method: 'GET', path: 'state' });
+  let detail = await world.api.handle({ method: 'GET', path: 'article', query: { id: state.body.articles[0].id } });
+  assert.equal(detail.body.content, TEXT + '改动。', 'edited content was stored');
+  assert.equal(state.body.articles[0].stage, 1, 'default choice keeps the rung');
+  assert.equal(state.body.articles[0].reviewCount, 1);
+
+  row = Array.from(container.querySelectorAll('.rc-item')).find((r) => r.textContent.includes('T'));
+  click(buttonByText(row, '编辑'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-rev-item')), 'previous version listed');
+  const revRow = container.querySelector('.rc-rev-item');
+  click(buttonByText(revRow, '查看'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-rev-preview')), 'revision preview opens');
+  assert.ok(container.querySelector('.rc-rev-preview').textContent.includes('前人之述备矣'), 'preview shows the older content');
+  click(buttonByText(revRow, '恢复此版本'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-form textarea').value === TEXT), 'restoring loads the old content into the form');
+  assert.ok(container.textContent.includes('已载入历史版本，点击「保存修改」后生效。'));
+
+  click(buttonByText(container, '重置进度（从第 1 档重新开始）'));
+  click(buttonByText(container, '保存修改'));
+  assert.ok(await waitFor(() => !container.querySelector('.rc-form') && container.textContent.includes('已保存修改，复习进度已重置。')), 'reset notice shown');
+  state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles[0].stage, 0);
+  assert.equal(state.body.articles[0].reviewCount, 0);
+  detail = await world.api.handle({ method: 'GET', path: 'article', query: { id: state.body.articles[0].id } });
+  assert.equal(detail.body.content, TEXT, 'restored content is saved');
+  assert.equal(detail.body.revisions.length, 2, 'restoring creates another snapshot so it is reversible');
+  unmount();
+});
+
+test('Today review round walks the queue and ends with a summary', async () => {
+  const world = await makeWorld(async (api, store) => {
+    const a = await api.handle({ method: 'POST', path: 'add', body: { title: '第一篇', content: TEXT } });
+    const b = await api.handle({ method: 'POST', path: 'add', body: { title: '第二篇', content: TEXT } });
+    await store.mutate((data) => {
+      data.articles.find((x) => x.id === a.body.article.id).dueAt = new Date(Date.now() - 7200000).toISOString();
+      data.articles.find((x) => x.id === b.body.article.id).dueAt = new Date(Date.now() - 3600000).toISOString();
+    });
+  });
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(container, '开始今日复习')));
+  click(buttonByText(container, '开始今日复习'));
+  assert.ok(await waitFor(() => container.querySelector('textarea.rc-write')));
+  assert.ok(container.textContent.includes('第 1 / 2 篇'));
+  assert.ok(container.querySelector('.rc-practice-head b').textContent.includes('第一篇'));
+
+  setValue(container.querySelector('textarea.rc-write'), TEXT);
+  click(buttonByText(container, '提交检查'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-score')));
+  const next = buttonByText(container, '下一篇');
+  assert.ok(next, 'queue report offers the next article');
+  click(next);
+  assert.ok(await waitFor(() => container.querySelector('textarea.rc-write') && container.querySelector('.rc-practice-head b').textContent.includes('第二篇')));
+  assert.ok(container.textContent.includes('第 2 / 2 篇'));
+
+  setValue(container.querySelector('textarea.rc-write'), TEXT);
+  click(buttonByText(container, '提交检查'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-score')));
+  const finish = buttonByText(container, '完成本轮');
+  assert.ok(finish, 'last report offers finishing the round');
+  click(finish);
+  assert.ok(await waitFor(() => container.textContent.includes('本轮复习完成，共完成 2 篇。')), 'round summary appears');
+  assert.ok(container.querySelector('.rc-grid'), 'back on Today');
+
+  const state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.ok(state.body.articles.every((a) => a.reviewCount === 1 && a.stage === 1));
+  const history = await world.api.handle({ method: 'GET', path: 'history' });
+  assert.equal(history.body.sessions.length, 2);
+  unmount();
+});
+
+test('Formula practice offers three self-ratings and records fuzzy and unknown', async () => {
+  const world = await makeWorld(async (api, store) => {
+    await api.handle({
+      method: 'POST', path: 'add',
+      body: { title: '勾股定理', content: '**勾股定理**\n\n$$a^2 + b^2 = c^2$$', mode: 'formula' }
+    });
+    await store.mutate((data) => {
+      data.articles[0].dueAt = new Date(Date.now() - 3600000).toISOString();
+    });
+  });
+  let mounted = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(mounted.container, '开始背诵')));
+  click(buttonByText(mounted.container, '开始背诵'));
+  assert.ok(await waitFor(() => mounted.container.querySelector('.rc-formula .katex')));
+  assert.ok(buttonByText(mounted.container, '我已熟记'));
+  assert.ok(buttonByText(mounted.container, '有点模糊'));
+  assert.ok(buttonByText(mounted.container, '还不会'));
+
+  click(buttonByText(mounted.container, '有点模糊'));
+  assert.ok(await waitFor(() => !mounted.container.querySelector('.rc-formula')));
+  assert.ok(await waitFor(() => mounted.container.textContent.includes('已标记为有点模糊，保持当前档位')));
+  let state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles[0].stage, 0, 'fuzzy does not advance the rung');
+  assert.equal(state.body.articles[0].lastRating, 'fuzzy');
+  let history = await world.api.handle({ method: 'GET', path: 'history' });
+  assert.equal(history.body.sessions[0].rating, 'fuzzy');
+  assert.equal(history.body.sessions[0].score, null);
+
+  mounted.unmount();
+  await world.store.mutate((data) => {
+    data.articles[0].stage = 2;
+    data.articles[0].dueAt = new Date(Date.now() - 60000).toISOString();
+  });
+  mounted = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(mounted.container, '开始背诵')));
+  click(buttonByText(mounted.container, '开始背诵'));
+  assert.ok(await waitFor(() => mounted.container.querySelector('.rc-formula .katex')));
+  click(buttonByText(mounted.container, '还不会'));
+  assert.ok(await waitFor(() => !mounted.container.querySelector('.rc-formula')));
+  assert.ok(await waitFor(() => mounted.container.textContent.includes('已标记为还不会，回到第 1 档')));
+  state = await world.api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles[0].stage, 0, 'unknown returns to the first rung');
+  assert.equal(state.body.articles[0].lastRating, 'unknown');
+  history = await world.api.handle({ method: 'GET', path: 'history' });
+  assert.deepEqual(history.body.sessions.map((s) => s.rating), ['unknown', 'fuzzy']);
+  assert.ok(history.body.sessions.every((s) => s.score === null));
+  mounted.unmount();
+});
+
+test('A review round carries formula self-rating straight into the next article', async () => {
+  const world = await makeWorld(async (api, store) => {
+    const formula = await api.handle({
+      method: 'POST', path: 'add',
+      body: { title: '公式卡', content: '$$a^2 + b^2 = c^2$$', mode: 'formula' }
+    });
+    const text = await api.handle({ method: 'POST', path: 'add', body: { title: '文章卡', content: TEXT } });
+    await store.mutate((data) => {
+      data.articles.find((x) => x.id === formula.body.article.id).dueAt = new Date(Date.now() - 7200000).toISOString();
+      data.articles.find((x) => x.id === text.body.article.id).dueAt = new Date(Date.now() - 3600000).toISOString();
+    });
+  });
+  const { container, unmount } = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(container, '开始今日复习')));
+  click(buttonByText(container, '开始今日复习'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-formula .katex')));
+  assert.ok(container.textContent.includes('第 1 / 2 篇'));
+  click(buttonByText(container, '有点模糊'));
+  assert.ok(await waitFor(() => container.querySelector('textarea.rc-write') && container.querySelector('.rc-practice-head b').textContent.includes('文章卡')), 'fuzzy formula moves to the next article');
+  assert.ok(container.textContent.includes('第 2 / 2 篇'));
+  setValue(container.querySelector('textarea.rc-write'), TEXT);
+  click(buttonByText(container, '提交检查'));
+  assert.ok(await waitFor(() => buttonByText(container, '完成本轮')));
+  click(buttonByText(container, '完成本轮'));
+  assert.ok(await waitFor(() => container.textContent.includes('本轮复习完成，共完成 2 篇。')));
+  const state = await world.api.handle({ method: 'GET', path: 'state' });
+  const f = state.body.articles.find((a) => a.title === '公式卡');
+  const t = state.body.articles.find((a) => a.title === '文章卡');
+  assert.equal(f.stage, 0);
+  assert.equal(f.lastRating, 'fuzzy');
+  assert.equal(t.stage, 1);
+  unmount();
+});

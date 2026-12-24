@@ -572,3 +572,148 @@ test('backup round-trip and merge preserve formula mode', async () => {
   const state = await api.handle({ method: 'GET', path: 'state' });
   assert.deepEqual(state.body.articles.map((a) => a.mode).sort(), ['formula', 'text']);
 });
+
+test('editing content keeps progress by default, saves a revision, and can reset progress', async () => {
+  const { api } = await setup();
+  const added = await api.handle({ method: 'POST', path: 'add', body: { title: 'T', content: TEXT } });
+  const id = added.body.article.id;
+  const graded = await api.handle({ method: 'POST', path: 'check', body: { id, text: TEXT, durationSec: 10 } });
+  assert.equal(graded.body.article.stage, 1);
+  assert.equal(graded.body.article.reviewCount, 1);
+
+  const kept = await api.handle({ method: 'POST', path: 'update', body: { id, content: TEXT + '补一句。' } });
+  assert.equal(kept.status, 200);
+  assert.equal(kept.body.article.stage, 1, 'keeping progress leaves the rung alone');
+  assert.equal(kept.body.article.reviewCount, 1);
+
+  const detail = await api.handle({ method: 'GET', path: 'article', query: q({ id }) });
+  assert.equal(detail.body.content, TEXT + '补一句。');
+  assert.equal(detail.body.revisions.length, 1);
+  assert.equal(detail.body.revisions[0].mode, 'text');
+  assert.equal(detail.body.revisions[0].chars, Array.from(TEXT.replace(/\s+/g, '')).length);
+  assert.equal(detail.body.revisions[0].content, undefined, 'list metadata omits full content');
+  const revisionId = detail.body.revisions[0].id;
+  const revision = await api.handle({ method: 'GET', path: 'revision', query: q({ articleId: id, revisionId }) });
+  assert.equal(revision.status, 200);
+  assert.equal(revision.body.revision.content, TEXT);
+  assert.equal(revision.body.revision.mode, 'text');
+  const missing = await api.handle({ method: 'GET', path: 'revision', query: q({ articleId: id, revisionId: 'nope' }) });
+  assert.equal(missing.status, 404);
+
+  const renamed = await api.handle({ method: 'POST', path: 'update', body: { id, title: 'T2', tags: ['x'] } });
+  assert.equal(renamed.body.article.title, 'T2');
+  const afterRename = await api.handle({ method: 'GET', path: 'article', query: q({ id }) });
+  assert.equal(afterRename.body.revisions.length, 1, 'title/tag-only edits add no content revision');
+
+  const reset = await api.handle({
+    method: 'POST', path: 'update',
+    body: { id, content: TEXT + '再改一次。', resetProgress: true }
+  });
+  assert.equal(reset.status, 200);
+  assert.equal(reset.body.article.stage, 0);
+  assert.equal(reset.body.article.reviewCount, 0);
+  assert.equal(reset.body.article.lastScore, null);
+  assert.equal(reset.body.article.lastReviewAt, null);
+  const dueIn = new Date(reset.body.article.dueAt).getTime() - Date.now();
+  assert.ok(dueIn > 11.9 * 3600000 && dueIn <= 12 * 3600000, 'reset schedules the first interval from now');
+  const history = await api.handle({ method: 'GET', path: 'history' });
+  assert.equal(history.body.sessions.length, 1, 'history survives a progress reset');
+
+  const afterReset = await api.handle({ method: 'GET', path: 'article', query: q({ id }) });
+  assert.equal(afterReset.body.revisions.length, 2);
+  assert.equal(afterReset.body.revisions[0].chars, Array.from((TEXT + '补一句。').replace(/\s+/g, '')).length);
+});
+
+test('revision history is capped at ten entries and preserves the previous mode', async () => {
+  const { api } = await setup();
+  const added = await api.handle({ method: 'POST', path: 'add', body: { title: 'T', content: 'v0' } });
+  const id = added.body.article.id;
+  for (let i = 1; i <= 11; i += 1) {
+    await api.handle({ method: 'POST', path: 'update', body: { id, content: 'v' + i } });
+  }
+  const changedMode = await api.handle({
+    method: 'POST', path: 'update',
+    body: { id, content: '$$x^2$$', mode: 'formula', resetProgress: true }
+  });
+  assert.equal(changedMode.status, 200);
+  const detail = await api.handle({ method: 'GET', path: 'article', query: q({ id }) });
+  assert.equal(detail.body.revisions.length, 10, 'only the ten most recent previous versions are kept');
+  assert.equal(detail.body.revisions[0].mode, 'text', 'the snapshot captures the old mode');
+  assert.equal(detail.body.revisions[0].chars, 3, 'snapshot is the version being replaced (v11)');
+});
+
+test('backup and merge keep content revisions', async () => {
+  const { api } = await setup();
+  const added = await api.handle({ method: 'POST', path: 'add', body: { title: 'T', content: TEXT } });
+  const id = added.body.article.id;
+  await api.handle({ method: 'POST', path: 'update', body: { id, content: TEXT + '续。' } });
+  await api.handle({ method: 'POST', path: 'update', body: { id, content: TEXT + '续。又续。' } });
+  const backup = await api.handle({ method: 'GET', path: 'backup' });
+  assert.equal(backup.body.data.articles[0].revisions.length, 2);
+  assert.equal(backup.body.data.articles[0].revisions[0].content, TEXT + '续。');
+
+  const dst = await setup();
+  const imported = await dst.api.handle({ method: 'POST', path: 'import', body: { backup: backup.body, mode: 'merge' } });
+  assert.equal(imported.status, 200);
+  const state = await dst.api.handle({ method: 'GET', path: 'state' });
+  const importedArticle = state.body.articles[0];
+  const detail = await dst.api.handle({ method: 'GET', path: 'article', query: q({ id: importedArticle.id }) });
+  assert.equal(detail.body.revisions.length, 2);
+  const rev = await dst.api.handle({ method: 'GET', path: 'revision', query: q({ articleId: importedArticle.id, revisionId: detail.body.revisions[0].id }) });
+  assert.equal(rev.body.revision.content, TEXT + '续。');
+
+  const bad = JSON.parse(JSON.stringify(backup.body));
+  bad.data.articles[0].revisions = Array.from({ length: 11 }, () => ({ content: 'x', mode: 'text', createdAt: new Date().toISOString() }));
+  const rejected = await dst.api.handle({ method: 'POST', path: 'import', body: { backup: bad, mode: 'merge' } });
+  assert.equal(rejected.status, 400);
+  assert.equal(rejected.body.error, 'Not a valid Recite backup');
+});
+
+test('formula self-ratings map to up, stay and reset without producing a score', async () => {
+  const { api } = await setup();
+  const added = await api.handle({
+    method: 'POST', path: 'add',
+    body: { title: 'Euler', content: '$$e^{i\\pi} + 1 = 0$$', mode: 'formula' }
+  });
+  const id = added.body.article.id;
+
+  const known = await api.handle({ method: 'POST', path: 'skip', body: { id, rating: 'known' } });
+  assert.equal(known.status, 200);
+  assert.equal(known.body.rating, 'known');
+  assert.equal(known.body.schedule.action, 'up');
+  assert.equal(known.body.schedule.stage, 1);
+  assert.equal(known.body.article.lastRating, 'known');
+  assert.equal(known.body.article.lastScore, null);
+
+  const fuzzy = await api.handle({ method: 'POST', path: 'skip', body: { id, rating: 'fuzzy' } });
+  assert.equal(fuzzy.status, 200);
+  assert.equal(fuzzy.body.rating, 'fuzzy');
+  assert.equal(fuzzy.body.schedule.action, 'stay');
+  assert.equal(fuzzy.body.schedule.stage, 1, 'fuzzy stays on the same rung');
+  assert.equal(fuzzy.body.article.lastRating, 'fuzzy');
+  assert.equal(fuzzy.body.article.lastScore, null);
+
+  const unknown = await api.handle({ method: 'POST', path: 'skip', body: { id, rating: 'unknown' } });
+  assert.equal(unknown.status, 200);
+  assert.equal(unknown.body.rating, 'unknown');
+  assert.equal(unknown.body.schedule.action, 'reset');
+  assert.equal(unknown.body.schedule.stage, 0, 'not yet returns to the first rung');
+  assert.equal(unknown.body.article.lastRating, 'unknown');
+  assert.equal(unknown.body.article.lastScore, null);
+  assert.equal(unknown.body.article.reviewCount, 3);
+  const dueIn = new Date(unknown.body.article.dueAt).getTime() - Date.now();
+  assert.ok(dueIn > 5.9 * 3600000 && dueIn <= 6 * 3600000, 'unknown uses the 6h reset delay');
+
+  const invalid = await api.handle({ method: 'POST', path: 'skip', body: { id, rating: 'maybe' } });
+  assert.equal(invalid.status, 400);
+  assert.equal(invalid.body.error, 'Invalid formula rating');
+  const state = await api.handle({ method: 'GET', path: 'state' });
+  assert.equal(state.body.articles[0].reviewCount, 3, 'a rejected rating changes nothing');
+  assert.equal(state.body.stats.avg, null);
+  const history = await api.handle({ method: 'GET', path: 'history' });
+  assert.deepEqual(history.body.sessions.map((s) => s.rating), ['unknown', 'fuzzy', 'known']);
+  assert.ok(history.body.sessions.every((s) => s.skipped === true && s.score === null));
+  const backup = await api.handle({ method: 'GET', path: 'backup' });
+  assert.equal(backup.body.data.articles[0].lastRating, 'unknown');
+  assert.deepEqual(backup.body.data.sessions.map((s) => s.rating), ['unknown', 'fuzzy', 'known']);
+});

@@ -830,11 +830,29 @@ window.__ModuleLoader__.load({
         modeFormula: '数学公式',
         fContentFormula: '公式（Markdown + LaTeX）',
         formulaPlaceholder: '例如：$E = mc^2$，块级公式用 $$...$$。支持标题、列表、表格等 Markdown。',
-        formulaHint: '直接显示渲染后的原文，不需要输入；记住后点击「我已熟记」。',
+        formulaHint: '直接显示渲染后的原文，不需要输入；按掌握程度自评：熟记升档，有点模糊留档，还不会回到第 1 档。',
         formulaPreview: '预览',
         formulaStart: '开始背诵',
         errFormulaNoCheck: '数学公式通过“我已熟记”自评，不参与打分',
-        errInvalidMode: '未知的文章类型'
+        errInvalidMode: '未知的文章类型',
+        progressChoice: '正文或类型已修改，复习进度怎么处理？',
+        keepProgress: '保留进度（只改错别字/排版）',
+        resetProgress: '重置进度（从第 1 档重新开始）',
+        resetProgressHint: '重置只影响当前档位和下次复习时间，历史记录会保留。',
+        progressReset: '已保存修改，复习进度已重置。',
+        revisions: '历史版本',
+        viewRevision: '查看',
+        restoreRevision: '恢复此版本',
+        revisionLoaded: '已载入历史版本，点击「保存修改」后生效。',
+        startRound: '开始今日复习',
+        roundDone: '本轮复习完成，共完成 {n} 篇。',
+        nextArticle: '下一篇',
+        finishRound: '完成本轮',
+        queuePosition: '第 {i} / {n} 篇',
+        ratingFuzzy: '有点模糊',
+        ratingUnknown: '还不会',
+        fuzzyNote: '已标记为有点模糊，保持当前档位',
+        unknownNote: '已标记为还不会，回到第 1 档'
       },
       en: {
         intervals: 'Review schedule',
@@ -869,11 +887,29 @@ window.__ModuleLoader__.load({
         modeFormula: 'Math formula',
         fContentFormula: 'Formula (Markdown + LaTeX)',
         formulaPlaceholder: 'Example: $E = mc^2$; use $$...$$ for block formulas. Markdown headings, lists and tables are supported.',
-        formulaHint: 'Shows the rendered original text without typing; click "I know it" once you have memorised it.',
+        formulaHint: 'Shows the rendered original without typing. Rate yourself: I know it moves up, A bit fuzzy stays, Not yet returns to rung 1.',
         formulaPreview: 'Preview',
         formulaStart: 'Practice',
         errFormulaNoCheck: 'Formula articles are marked with "I know it" and are not graded.',
-        errInvalidMode: 'Unknown article mode'
+        errInvalidMode: 'Unknown article mode',
+        progressChoice: 'Content or type changed. What should happen to the review schedule?',
+        keepProgress: 'Keep progress (typos or layout only)',
+        resetProgress: 'Reset progress (start again at rung 1)',
+        resetProgressHint: 'Resetting changes only the current rung and next review; history is kept.',
+        progressReset: 'Saved. Review progress was reset.',
+        revisions: 'Previous versions',
+        viewRevision: 'View',
+        restoreRevision: 'Restore this version',
+        revisionLoaded: 'Older version loaded. Click “Save changes” to apply.',
+        startRound: 'Start today’s review',
+        roundDone: 'Round complete — {n} articles reviewed.',
+        nextArticle: 'Next',
+        finishRound: 'Finish round',
+        queuePosition: '{i} of {n}',
+        ratingFuzzy: 'A bit fuzzy',
+        ratingUnknown: 'Not yet',
+        fuzzyNote: 'Marked as a bit fuzzy — same rung',
+        unknownNote: 'Marked as not yet — back to rung 1'
       },
       ja: {
         intervals: '復習スケジュール',
@@ -908,11 +944,29 @@ window.__ModuleLoader__.load({
         modeFormula: '数式',
         fContentFormula: '数式（Markdown + LaTeX）',
         formulaPlaceholder: '例：$E = mc^2$。ブロック数式は $$...$$。Markdown の見出し・リスト・表にも対応。',
-        formulaHint: 'レンダリングした原文を表示します。入力は不要で、覚えたら「覚えた」を押します。',
+        formulaHint: 'レンダリングした原文を表示します。入力は不要です。自己評価：覚えた＝昇格、少し曖昧＝現状維持、まだ覚えていない＝第1段階に戻る。',
         formulaPreview: 'プレビュー',
         formulaStart: '暗記する',
         errFormulaNoCheck: '数式は「覚えた」で自己評価するため採点しません。',
-        errInvalidMode: '不明な記事タイプ'
+        errInvalidMode: '不明な記事タイプ',
+        progressChoice: '本文または種類が変更されました。復習の進捗はどうしますか？',
+        keepProgress: '進捗を保持（誤字・レイアウトのみ修正）',
+        resetProgress: '進捗をリセット（第1段階からやり直す）',
+        resetProgressHint: 'リセットは現在の段階と次回の復習日時のみに影響します。履歴は保持されます。',
+        progressReset: '変更を保存し、復習の進捗をリセットしました。',
+        revisions: '過去のバージョン',
+        viewRevision: '表示',
+        restoreRevision: 'このバージョンを復元',
+        revisionLoaded: '過去のバージョンを読み込みました。「変更を保存」で反映されます。',
+        startRound: '今日の復習を始める',
+        roundDone: '今回の復習が完了しました（{n} 件）。',
+        nextArticle: '次へ',
+        finishRound: '今回を終える',
+        queuePosition: '{i} / {n} 件目',
+        ratingFuzzy: '少し曖昧',
+        ratingUnknown: 'まだ覚えていない',
+        fuzzyNote: '少し曖昧として記録しました。現在の段階を維持します',
+        unknownNote: 'まだ覚えていないとして記録しました。第1段階に戻ります'
       },
       fr: {
         intervals: 'Calendrier de révision',
@@ -947,11 +1001,29 @@ window.__ModuleLoader__.load({
         modeFormula: 'Formule mathématique',
         fContentFormula: 'Formule (Markdown + LaTeX)',
         formulaPlaceholder: 'Exemple : $E = mc^2$ ; utilisez $$...$$ pour un bloc. Les titres, listes et tableaux Markdown sont pris en charge.',
-        formulaHint: 'Affiche l’original rendu sans rien saisir ; cliquez sur « Je le sais » une fois mémorisé.',
+        formulaHint: 'Affiche l’original rendu sans rien saisir. Auto-évaluation : « Je le sais » monte d’un niveau, « Un peu flou » reste, « Pas encore » revient au niveau 1.',
         formulaPreview: 'Aperçu',
         formulaStart: 'Réviser',
         errFormulaNoCheck: 'Les formules sont marquées « Je le sais » et ne sont pas notées.',
-        errInvalidMode: 'Type d’article inconnu'
+        errInvalidMode: 'Type d’article inconnu',
+        progressChoice: 'Le contenu ou le type a changé. Que faire de la progression ?',
+        keepProgress: 'Conserver la progression (fautes ou mise en forme uniquement)',
+        resetProgress: 'Réinitialiser la progression (repartir au niveau 1)',
+        resetProgressHint: 'La réinitialisation ne change que le niveau actuel et la prochaine révision ; l’historique est conservé.',
+        progressReset: 'Modifications enregistrées ; progression réinitialisée.',
+        revisions: 'Versions précédentes',
+        viewRevision: 'Voir',
+        restoreRevision: 'Restaurer cette version',
+        revisionLoaded: 'Ancienne version chargée. Cliquez sur « Enregistrer les modifications » pour l’appliquer.',
+        startRound: 'Commencer la révision du jour',
+        roundDone: 'Série terminée — {n} articles révisés.',
+        nextArticle: 'Suivant',
+        finishRound: 'Terminer la série',
+        queuePosition: '{i} sur {n}',
+        ratingFuzzy: 'Un peu flou',
+        ratingUnknown: 'Pas encore',
+        fuzzyNote: 'Marqué comme un peu flou — même niveau',
+        unknownNote: 'Marqué comme pas encore — retour au niveau 1'
       },
       es: {
         intervals: 'Calendario de repaso',
@@ -986,11 +1058,29 @@ window.__ModuleLoader__.load({
         modeFormula: 'Fórmula matemática',
         fContentFormula: 'Fórmula (Markdown + LaTeX)',
         formulaPlaceholder: 'Ejemplo: $E = mc^2$; usa $$...$$ para fórmulas en bloque. Se admiten encabezados, listas y tablas Markdown.',
-        formulaHint: 'Muestra el original renderizado sin escribir; pulsa «Ya lo sé» cuando lo hayas memorizado.',
+        formulaHint: 'Muestra el original renderizado sin escribir. Autoevalúate: «Ya lo sé» sube, «Algo difuso» se queda, «Aún no» vuelve al nivel 1.',
         formulaPreview: 'Vista previa',
         formulaStart: 'Practicar',
         errFormulaNoCheck: 'Las fórmulas se marcan con «Ya lo sé» y no se puntúan.',
-        errInvalidMode: 'Tipo de artículo desconocido'
+        errInvalidMode: 'Tipo de artículo desconocido',
+        progressChoice: 'El contenido o el tipo cambió. ¿Qué hacer con el progreso de repaso?',
+        keepProgress: 'Mantener progreso (solo erratas o formato)',
+        resetProgress: 'Reiniciar progreso (empezar de nuevo en el nivel 1)',
+        resetProgressHint: 'Reiniciar solo cambia el nivel actual y el próximo repaso; el historial se conserva.',
+        progressReset: 'Cambios guardados; progreso de repaso reiniciado.',
+        revisions: 'Versiones anteriores',
+        viewRevision: 'Ver',
+        restoreRevision: 'Restaurar esta versión',
+        revisionLoaded: 'Versión anterior cargada. Pulsa «Guardar cambios» para aplicarla.',
+        startRound: 'Empezar el repaso de hoy',
+        roundDone: 'Ronda completada: {n} artículos repasados.',
+        nextArticle: 'Siguiente',
+        finishRound: 'Terminar ronda',
+        queuePosition: '{i} de {n}',
+        ratingFuzzy: 'Algo difuso',
+        ratingUnknown: 'Aún no',
+        fuzzyNote: 'Marcado como algo difuso; mantienes el nivel',
+        unknownNote: 'Marcado como aún no; vuelves al nivel 1'
       },
       pt: {
         intervals: 'Agenda de revisão',
@@ -1025,11 +1115,29 @@ window.__ModuleLoader__.load({
         modeFormula: 'Fórmula matemática',
         fContentFormula: 'Fórmula (Markdown + LaTeX)',
         formulaPlaceholder: 'Exemplo: $E = mc^2$; use $$...$$ para fórmulas em bloco. Títulos, listas e tabelas Markdown são aceitos.',
-        formulaHint: 'Mostra o original renderizado sem digitar; clique em "Já sei" quando tiver decorado.',
+        formulaHint: 'Mostra o original renderizado sem digitar. Autoavalie-se: "Já sei" sobe, "Um pouco vago" fica, "Ainda não" volta ao nível 1.',
         formulaPreview: 'Prévia',
         formulaStart: 'Praticar',
         errFormulaNoCheck: 'Fórmulas são marcadas com "Já sei" e não são pontuadas.',
-        errInvalidMode: 'Tipo de artigo desconhecido'
+        errInvalidMode: 'Tipo de artigo desconhecido',
+        progressChoice: 'O conteúdo ou o tipo mudou. O que fazer com o progresso da revisão?',
+        keepProgress: 'Manter progresso (apenas erros ou formatação)',
+        resetProgress: 'Reiniciar progresso (começar de novo no nível 1)',
+        resetProgressHint: 'Reiniciar altera apenas o nível atual e a próxima revisão; o histórico é mantido.',
+        progressReset: 'Alterações salvas; progresso da revisão reiniciado.',
+        revisions: 'Versões anteriores',
+        viewRevision: 'Ver',
+        restoreRevision: 'Restaurar esta versão',
+        revisionLoaded: 'Versão anterior carregada. Clique em "Salvar alterações" para aplicar.',
+        startRound: 'Começar a revisão de hoje',
+        roundDone: 'Rodada concluída — {n} artigos revisados.',
+        nextArticle: 'Próximo',
+        finishRound: 'Concluir rodada',
+        queuePosition: '{i} de {n}',
+        ratingFuzzy: 'Um pouco vago',
+        ratingUnknown: 'Ainda não',
+        fuzzyNote: 'Marcado como um pouco vago — mesmo nível',
+        unknownNote: 'Marcado como ainda não — de volta ao nível 1'
       },
       de: {
         intervals: 'Wiederholungsplan',
@@ -1064,11 +1172,29 @@ window.__ModuleLoader__.load({
         modeFormula: 'Formel',
         fContentFormula: 'Formel (Markdown + LaTeX)',
         formulaPlaceholder: 'Beispiel: $E = mc^2$; für Blockformeln $$...$$ verwenden. Markdown-Überschriften, Listen und Tabellen werden unterstützt.',
-        formulaHint: 'Zeigt den gerenderten Originaltext ohne Eingabe; klicke auf „Kenne ich“, wenn du es auswendig kannst.',
+        formulaHint: 'Zeigt den gerenderten Originaltext ohne Eingabe. Selbsteinschätzung: „Kenne ich“ steigt auf, „Etwas unsicher“ bleibt, „Noch nicht“ geht zurück auf Stufe 1.',
         formulaPreview: 'Vorschau',
         formulaStart: 'Üben',
         errFormulaNoCheck: 'Formeln werden mit „Kenne ich“ selbst markiert und nicht bewertet.',
-        errInvalidMode: 'Unbekannter Artikeltyp'
+        errInvalidMode: 'Unbekannter Artikeltyp',
+        progressChoice: 'Inhalt oder Typ geändert. Was soll mit dem Lernfortschritt passieren?',
+        keepProgress: 'Fortschritt behalten (nur Tippfehler oder Layout)',
+        resetProgress: 'Fortschritt zurücksetzen (wieder ab Stufe 1)',
+        resetProgressHint: 'Zurücksetzen ändert nur die aktuelle Stufe und den nächsten Termin; der Verlauf bleibt erhalten.',
+        progressReset: 'Gespeichert; Lernfortschritt zurückgesetzt.',
+        revisions: 'Frühere Versionen',
+        viewRevision: 'Ansehen',
+        restoreRevision: 'Diese Version wiederherstellen',
+        revisionLoaded: 'Ältere Version geladen. Klicke auf „Änderungen speichern“, um sie anzuwenden.',
+        startRound: 'Heutige Wiederholung starten',
+        roundDone: 'Runde abgeschlossen — {n} Artikel wiederholt.',
+        nextArticle: 'Weiter',
+        finishRound: 'Runde beenden',
+        queuePosition: '{i} von {n}',
+        ratingFuzzy: 'Etwas unsicher',
+        ratingUnknown: 'Noch nicht',
+        fuzzyNote: 'Als etwas unsicher markiert — gleiche Stufe',
+        unknownNote: 'Als noch nicht markiert — zurück auf Stufe 1'
       },
       ru: {
         intervals: 'Расписание повторений',
@@ -1103,11 +1229,29 @@ window.__ModuleLoader__.load({
         modeFormula: 'Формула',
         fContentFormula: 'Формула (Markdown + LaTeX)',
         formulaPlaceholder: 'Пример: $E = mc^2$; для блочных формул используйте $$...$$. Поддерживаются заголовки, списки и таблицы Markdown.',
-        formulaHint: 'Показывает готовый оригинал без ввода; нажмите «Знаю», когда выучите.',
+        formulaHint: 'Показывает готовый оригинал без ввода. Оцените себя: «Знаю» — выше, «Немного смутно» — тот же уровень, «Ещё не знаю» — назад на уровень 1.',
         formulaPreview: 'Предпросмотр',
         formulaStart: 'Повторить',
         errFormulaNoCheck: 'Формулы отмечаются вручную кнопкой «Знаю» и не оцениваются.',
-        errInvalidMode: 'Неизвестный тип статьи'
+        errInvalidMode: 'Неизвестный тип статьи',
+        progressChoice: 'Текст или тип изменены. Что сделать с прогрессом повторения?',
+        keepProgress: 'Сохранить прогресс (только опечатки или оформление)',
+        resetProgress: 'Сбросить прогресс (начать заново с уровня 1)',
+        resetProgressHint: 'Сброс меняет только текущий уровень и время следующего повторения; история сохраняется.',
+        progressReset: 'Изменения сохранены; прогресс повторения сброшен.',
+        revisions: 'Предыдущие версии',
+        viewRevision: 'Просмотр',
+        restoreRevision: 'Восстановить эту версию',
+        revisionLoaded: 'Загружена старая версия. Нажмите «Сохранить изменения», чтобы применить её.',
+        startRound: 'Начать повторение на сегодня',
+        roundDone: 'Круг завершён — повторено статей: {n}.',
+        nextArticle: 'Далее',
+        finishRound: 'Завершить круг',
+        queuePosition: '{i} из {n}',
+        ratingFuzzy: 'Немного смутно',
+        ratingUnknown: 'Ещё не знаю',
+        fuzzyNote: 'Отмечено «немного смутно» — уровень сохранён',
+        unknownNote: 'Отмечено «ещё не знаю» — возврат на уровень 1'
       }
     };
     Object.keys(EXTRA_I18N).forEach((id) => { if (DICTS[id]) Object.assign(DICTS[id], EXTRA_I18N[id]); });
@@ -1267,6 +1411,13 @@ window.__ModuleLoader__.load({
 .rc-input:focus,.rc-textarea:focus{border-color:var(--dsw-alias-brand-primary,#4a6bff);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary,#4a6bff) 16%,transparent);}
 .rc-textarea{resize:vertical;line-height:1.8;}
 .rc-form{border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--dsw-alias-bg-layer-2,#fafafa);scroll-margin-top:16px;}
+.rc-round-start{padding:3px 10px;font-size:12px;font-weight:500;}
+.rc-progress-choice{padding:10px;border:1px dashed var(--dsw-alias-border-l2,#ddd);border-radius:8px;background:var(--dsw-alias-bg-layer-1,#fff);}
+.rc-rev-item{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 0;border-top:1px solid var(--dsw-alias-border-l1,#eee);}
+.rc-rev-meta{font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);overflow-wrap:anywhere;}
+.rc-rev-preview{margin-top:8px;border:1px solid var(--dsw-alias-border-l1,#e8e8e8);border-radius:8px;padding:10px;max-height:260px;overflow:auto;background:var(--dsw-alias-bg-layer-1,#fff);}
+.rc-rev-preview .rc-formula{border:0;padding:0;}
+.rc-rev-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:12.5px;line-height:1.75;}
 .rc-field{margin-bottom:10px;}
 .rc-field label{display:block;font-size:11.5px;color:var(--dsw-alias-label-secondary,#888);margin-bottom:4px;}
 .rc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
@@ -1416,10 +1567,16 @@ window.__ModuleLoader__.load({
 
     /* Metadata line under an article title in Today and Library. Formula
      * articles are self-marked, so they never show a percentage score. */
+    function formulaRatingText(rating) {
+      if (rating === 'fuzzy') return tr('ratingFuzzy');
+      if (rating === 'unknown') return tr('ratingUnknown');
+      return tr('skipped');
+    }
+
     function articleMeta(a) {
       const formula = isFormula(a);
       const last = formula
-        ? (a.lastReviewAt ? tr('skipped') : tr('never'))
+        ? (a.lastReviewAt ? formulaRatingText(a.lastRating) : tr('never'))
         : (a.lastScore == null ? tr('never') : a.lastScore + '%');
       return (formula ? tr('modeFormula') + ' · ' : '')
         + tr('stage') + ' ' + (a.stage + 1)
@@ -1463,6 +1620,8 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = useState('');
       const [practice, setPractice] = useState(null);
       const [report, setReport] = useState(null);
+      const [queue, setQueue] = useState(null);
+      const [roundSummary, setRoundSummary] = useState(null);
       const [confirmSkip, setConfirmSkip] = useState(false);
       const [text, setText] = useState('');
       const [startedAt, setStartedAt] = useState(0);
@@ -1488,7 +1647,20 @@ window.__ModuleLoader__.load({
         return () => clearInterval(id);
       }, [practice]);
 
-      const startRecall = async (id) => {
+      const cancelPractice = () => {
+        setPractice(null);
+        setReport(null);
+        setQueue(null);
+        setText('');
+        setConfirmSkip(false);
+        setErr('');
+      };
+
+      const startRecall = async (id, opts) => {
+        if (!(opts && opts.keepQueue)) {
+          setQueue(null);
+          setRoundSummary(null);
+        }
         try {
           const d = await api('article?id=' + encodeURIComponent(id));
           setReport(null);
@@ -1502,6 +1674,36 @@ window.__ModuleLoader__.load({
         } catch (e) {
           setErr(String(e.message || e));
         }
+      };
+
+      const finishRound = (total) => {
+        setPractice(null);
+        setReport(null);
+        setText('');
+        setConfirmSkip(false);
+        setErr('');
+        setNotice('');
+        setQueue(null);
+        setRoundSummary({ total });
+      };
+
+      const nextInQueue = async () => {
+        if (!queue) return;
+        const nextIndex = queue.index + 1;
+        if (nextIndex >= queue.ids.length) {
+          finishRound(queue.ids.length);
+          return;
+        }
+        setQueue({ ...queue, index: nextIndex });
+        await startRecall(queue.ids[nextIndex], { keepQueue: true });
+      };
+
+      const startRound = async () => {
+        const ids = ((data && data.due) || []).map((a) => a.id);
+        if (!ids.length) return;
+        setRoundSummary(null);
+        setQueue({ ids, index: 0 });
+        await startRecall(ids[0], { keepQueue: true });
       };
 
       const seedSamples = async () => {
@@ -1543,18 +1745,28 @@ window.__ModuleLoader__.load({
         }
       };
 
-      const skip = async () => {
+      const skip = async (rating) => {
         try {
-          const r = await api('skip', {
+          const payload = {
             id: practice.id,
             durationSec: Math.round((Date.now() - startedAt) / 1000)
-          });
+          };
+          if (rating) payload.rating = rating;
+          const r = await api('skip', payload);
           setPractice(null);
           setText('');
           setConfirmSkip(false);
           setErr('');
-          setNotice(tr('skippedNote') + ' · ' + tr('nextReview') + ' ' + dueText(r.schedule.dueAt));
           load();
+          if (queue) {
+            if (queue.index + 1 >= queue.ids.length) finishRound(queue.ids.length);
+            else await nextInQueue();
+            return;
+          }
+          const note = r.article && r.article.mode === 'formula'
+            ? (r.rating === 'fuzzy' ? tr('fuzzyNote') : r.rating === 'unknown' ? tr('unknownNote') : tr('skippedNote'))
+            : tr('skippedNote');
+          setNotice(note + ' · ' + tr('nextReview') + ' ' + dueText(r.schedule.dueAt));
         } catch (e) {
           setErr(String(e.message || e));
         }
@@ -1564,22 +1776,26 @@ window.__ModuleLoader__.load({
       if (practice && practice.mode === 'formula') {
         body = h('div', null,
           h('div', { className: 'rc-practice-head' },
-            h('button', { className: 'rc-iconbtn', title: tr('done'), onClick: () => { setPractice(null); setText(''); setErr(''); } }, '←'),
+            h('button', { className: 'rc-iconbtn', title: tr('done'), onClick: cancelPractice }, '←'),
             h('b', null, practice.title),
+            queue ? h('span', { className: 'rc-muted' }, tr('queuePosition', { i: queue.index + 1, n: queue.ids.length })) : null,
             h('span', { className: 'rc-timer' }, tr('elapsed') + ' ' + fmtClock((now - startedAt) / 1000))),
           h('div', { className: 'rc-muted', style: { marginBottom: '8px' } }, tr('formulaHint')),
           h('div', { className: 'rc-h' }, h('span', null, tr('original')), h('span', { className: 'ln' })),
           h(FormulaView, { source: practice.content }),
           h('div', { className: 'rc-foot' },
+            h('button', { className: 'rc-btn ghost', type: 'button', onClick: cancelPractice }, tr('cancel')),
             h('span', { className: 'rc-grow' }),
-            h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => { setPractice(null); setText(''); setErr(''); setConfirmSkip(false); } }, tr('cancel')),
-            h('button', { className: 'rc-btn primary', type: 'button', onClick: skip }, tr('skip'))));
+            h('button', { className: 'rc-btn', type: 'button', onClick: () => skip('unknown') }, tr('ratingUnknown')),
+            h('button', { className: 'rc-btn', type: 'button', onClick: () => skip('fuzzy') }, tr('ratingFuzzy')),
+            h('button', { className: 'rc-btn primary', type: 'button', onClick: () => skip('known') }, tr('skip'))));
       } else if (practice) {
         const placeholder = hintOf(practice.content);
         body = h('div', null,
           h('div', { className: 'rc-practice-head' },
-            h('button', { className: 'rc-iconbtn', title: tr('done'), onClick: () => { setPractice(null); setText(''); setErr(''); } }, '←'),
+            h('button', { className: 'rc-iconbtn', title: tr('done'), onClick: cancelPractice }, '←'),
             h('b', null, practice.title),
+            queue ? h('span', { className: 'rc-muted' }, tr('queuePosition', { i: queue.index + 1, n: queue.ids.length })) : null,
             h('span', { className: 'rc-timer' }, tr('elapsed') + ' ' + fmtClock((now - startedAt) / 1000))),
           h('div', { className: 'rc-muted', style: { marginBottom: '8px' } }, tr('practiceHint')),
           h('textarea', {
@@ -1596,9 +1812,9 @@ window.__ModuleLoader__.load({
               ? h(React.Fragment, null,
                 h('span', { className: 'rc-muted' }, tr('skipAsk')),
                 h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setConfirmSkip(false) }, tr('cancel')),
-                h('button', { className: 'rc-btn primary', type: 'button', onClick: skip }, tr('skipConfirmBtn')))
+                h('button', { className: 'rc-btn primary', type: 'button', onClick: () => skip() }, tr('skipConfirmBtn')))
               : h(React.Fragment, null,
-                h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => { setPractice(null); setText(''); setConfirmSkip(false); } }, tr('cancel')),
+                h('button', { className: 'rc-btn ghost', type: 'button', onClick: cancelPractice }, tr('cancel')),
                 h('button', { className: 'rc-btn', type: 'button', onClick: () => setConfirmSkip(true) }, tr('skip')),
                 h('button', { className: 'rc-btn primary', type: 'button', onClick: submit, disabled: !text.trim() }, tr('submit')))));
       } else if (report) {
@@ -1608,8 +1824,8 @@ window.__ModuleLoader__.load({
             h('div', { className: 'num', style: { color: scoreColor(report.score) } }, String(report.score), h('i', null, '%')),
             h('div', { className: 'meta' },
               h('b', { style: { color: scoreColor(report.score) } }, gradeText(report.score)),
-              h('span', null, (report.article ? report.article.title : '') + ' · ' + report.counts.origLen + ' / ' + report.counts.typedLen + ' ' + tr('chars') + ' · ' + fmtClock(report.elapsedSec))),
-            h('button', { className: 'rc-btn', type: 'button', onClick: () => setReport(null) }, tr('done'))),
+              h('span', null, (report.article ? report.article.title : '') + ' · ' + report.counts.origLen + ' / ' + report.counts.typedLen + ' ' + tr('chars') + ' · ' + fmtClock(report.elapsedSec) + (queue ? ' · ' + tr('queuePosition', { i: queue.index + 1, n: queue.ids.length }) : ''))),
+            queue ? null : h('button', { className: 'rc-btn', type: 'button', onClick: () => setReport(null) }, tr('done'))),
           h('div', { className: 'rc-metrics' },
             metric(tr('metricChar'), report.metrics.charF1),
             metric(tr('metricWord'), report.metrics.wordF1),
@@ -1635,14 +1851,21 @@ window.__ModuleLoader__.load({
             : null,
           h('div', { className: 'rc-foot', style: { marginTop: '14px' } },
             h('span', { className: 'rc-grow' }),
-            h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setReport(null) }, tr('done')),
-            h('button', { className: 'rc-btn primary', type: 'button', onClick: () => startRecall(report.article.id) }, tr('again'))));
+            queue
+              ? h(React.Fragment, null,
+                h('button', { className: 'rc-btn ghost', type: 'button', onClick: cancelPractice }, tr('cancel')),
+                queue.index + 1 < queue.ids.length
+                  ? h('button', { className: 'rc-btn primary', type: 'button', onClick: nextInQueue }, tr('nextArticle'))
+                  : h('button', { className: 'rc-btn primary', type: 'button', onClick: () => finishRound(queue.ids.length) }, tr('finishRound')))
+              : h(React.Fragment, null,
+                h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setReport(null) }, tr('done')),
+                h('button', { className: 'rc-btn primary', type: 'button', onClick: () => startRecall(report.article.id) }, tr('again')))));
       } else if (tab === 'today') {
         body = !data
           ? h('div', { className: 'rc-muted' }, err ? tr('loadFailed') + tr('colon') + err : tr('loading'))
-          : renderToday(data, startRecall, seedSamples, () => setTab('library'), seedBusy);
+          : renderToday(data, startRecall, seedSamples, () => setTab('library'), seedBusy, startRound, roundSummary);
       } else if (tab === 'library') {
-        body = h(Library, { data, onChanged: load, onStart: startRecall, onSeed: seedSamples, seedBusy });
+        body = h(Library, { data, onChanged: load, onStart: startRecall, onSeed: seedSamples, seedBusy, onNotice: setNotice });
       } else if (tab === 'history') {
         body = h(History, null);
       } else {
@@ -1670,7 +1893,7 @@ window.__ModuleLoader__.load({
                 key: id,
                 type: 'button',
                 className: 'rc-tab' + (tab === id && !busy ? ' on' : ''),
-                onClick: () => { setTab(id); setPractice(null); setReport(null); setErr(''); setNotice(''); }
+                onClick: () => { setTab(id); cancelPractice(); setRoundSummary(null); setNotice(''); }
               }, label))),
             err ? h('div', { className: 'rc-err' }, err) : null,
             notice ? h('div', { className: 'rc-ok' }, notice) : null,
@@ -1710,18 +1933,27 @@ window.__ModuleLoader__.load({
       return tr('actionReset');
     }
 
-    function renderToday(data, startRecall, seedSamples, goLibrary, seedBusy) {
+    function renderToday(data, startRecall, seedSamples, goLibrary, seedBusy, startRound, roundSummary) {
       const due = data.due || [];
       const upcoming = (data.articles || []).filter((a) => new Date(a.dueAt).getTime() > Date.now());
       const total = (data.articles || []).length;
       const stats = data.stats || {};
       const todayDone = stats.today || 0;
       return h('div', null,
+        roundSummary && roundSummary.total
+          ? h('div', { className: 'rc-ok' }, tr('roundDone', { n: roundSummary.total }))
+          : null,
         h('div', { className: 'rc-grid' },
           tile(stats.due != null ? stats.due : due.length, tr('statDue')),
           tile(todayDone, tr('statToday')),
           tile(stats.avg == null ? '—' : stats.avg + '%', tr('statAvg'))),
-        h('div', { className: 'rc-h' }, h('span', null, tr('dueNow')), h('span', { className: 'n' }, due.length), h('span', { className: 'ln' })),
+        h('div', { className: 'rc-h' },
+          h('span', null, tr('dueNow')),
+          h('span', { className: 'n' }, due.length),
+          h('span', { className: 'ln' }),
+          due.length
+            ? h('button', { className: 'rc-btn primary rc-round-start', type: 'button', onClick: startRound }, tr('startRound'))
+            : null),
         due.length
           ? due.slice(0, 50).map((a) => h('div', { className: 'rc-item over', key: a.id },
             h('div', { className: 'main' },
@@ -1766,6 +1998,9 @@ window.__ModuleLoader__.load({
       const [form, setForm] = useState(null);
       const [editingId, setEditingId] = useState(null);
       const [err, setErr] = useState('');
+      const [info, setInfo] = useState('');
+      const [preview, setPreview] = useState(null);
+      const [loadingRev, setLoadingRev] = useState(null);
       const [confirmId, setConfirmId] = useState(null);
       const formRef = useRef(null);
       const articles = (props.data && props.data.articles) || [];
@@ -1786,16 +2021,55 @@ window.__ModuleLoader__.load({
         }
       }, [formKey]);
 
-      const beginAdd = () => setForm({ mode: 'text', title: '', content: '', tags: '' });
+      const closeForm = () => { setForm(null); setPreview(null); setInfo(''); setErr(''); };
+      const beginAdd = () => { setForm({ mode: 'text', title: '', content: '', tags: '' }); setPreview(null); setInfo(''); setErr(''); };
       const beginEdit = async (a) => {
         if (editingId) return;
         setEditingId(a.id);
         setErr('');
+        setInfo('');
+        setPreview(null);
         try {
           const d = await api('article?id=' + encodeURIComponent(a.id));
-          setForm({ id: a.id, mode: a.mode === 'formula' ? 'formula' : 'text', title: a.title, content: d.content, tags: (a.tags || []).join(', ') });
+          const mode = a.mode === 'formula' ? 'formula' : 'text';
+          setForm({
+            id: a.id,
+            mode,
+            title: a.title,
+            content: d.content,
+            tags: (a.tags || []).join(', '),
+            origMode: mode,
+            origContent: d.content,
+            revisions: Array.isArray(d.revisions) ? d.revisions : [],
+            resetProgress: false
+          });
         } catch (e) { setErr(String(e.message || e)); }
         finally { setEditingId(null); }
+      };
+
+      const dirty = !!(form && form.id)
+        && (form.content !== form.origContent || (form.mode || 'text') !== form.origMode);
+
+      const loadRevision = async (rev, restore) => {
+        if (!form || !form.id || loadingRev) return;
+        if (!restore && preview && preview.id === rev.id) { setPreview(null); return; }
+        setLoadingRev(rev.id);
+        setErr('');
+        try {
+          const d = await api('revision?articleId=' + encodeURIComponent(form.id) + '&revisionId=' + encodeURIComponent(rev.id));
+          if (restore) {
+            setForm({ ...form, mode: d.revision.mode === 'formula' ? 'formula' : 'text', content: d.revision.content, resetProgress: false });
+            setPreview(null);
+            setInfo(tr('revisionLoaded'));
+          } else {
+            setPreview(d.revision);
+            setInfo('');
+          }
+        } catch (e) {
+          setErr(String(e.message || e));
+        } finally {
+          setLoadingRev(null);
+        }
       };
 
       const save = async () => {
@@ -1803,12 +2077,20 @@ window.__ModuleLoader__.load({
         setForm({ ...form, busy: true });
         try {
           if (form.id) {
-            await api('update', { id: form.id, mode: form.mode || 'text', title: form.title, content: form.content, tags: form.tags });
+            const reset = dirty && !!form.resetProgress;
+            await api('update', {
+              id: form.id,
+              mode: form.mode || 'text',
+              title: form.title,
+              content: form.content,
+              tags: form.tags,
+              resetProgress: reset
+            });
+            if (props.onNotice) props.onNotice(reset ? tr('progressReset') : '');
           } else {
             await api('add', { title: form.title, content: form.content, mode: form.mode || 'text', tags: form.tags.split(/[,，]/).map((s) => s.trim()).filter(Boolean) });
           }
-          setForm(null);
-          setErr('');
+          closeForm();
           props.onChanged();
         } catch (e) {
           setErr(String(e.message || e));
@@ -1827,6 +2109,7 @@ window.__ModuleLoader__.load({
           h('button', { className: 'rc-btn primary', type: 'button', onClick: beginAdd }, '＋ ' + tr('addArticle'))),
         form
           ? h('div', { className: 'rc-form', ref: formRef },
+            info ? h('div', { className: 'rc-ok' }, info) : null,
             h('div', { className: 'rc-field' },
               h('label', null, tr('fMode')),
               h('div', { className: 'rc-row' },
@@ -1847,12 +2130,52 @@ window.__ModuleLoader__.load({
                 h('label', null, tr('formulaPreview')),
                 h(FormulaView, { source: form.content, className: 'rc-formula-preview' }))
               : null,
+            form.id && dirty
+              ? h('div', { className: 'rc-field rc-progress-choice' },
+                h('label', null, tr('progressChoice')),
+                h('div', { className: 'rc-row' },
+                  h('button', {
+                    className: 'rc-btn' + (!form.resetProgress ? ' primary' : ''),
+                    type: 'button',
+                    'aria-pressed': !form.resetProgress,
+                    onClick: () => setForm({ ...form, resetProgress: false })
+                  }, tr('keepProgress')),
+                  h('button', {
+                    className: 'rc-btn' + (form.resetProgress ? ' primary' : ''),
+                    type: 'button',
+                    'aria-pressed': !!form.resetProgress,
+                    onClick: () => setForm({ ...form, resetProgress: true })
+                  }, tr('resetProgress'))),
+                h('div', { className: 'rc-muted', style: { marginTop: '6px' } }, tr('resetProgressHint')))
+              : null,
             h('div', { className: 'rc-field' },
               h('label', null, tr('fTags')),
               h('input', { className: 'rc-input', value: form.tags, onChange: (e) => setForm({ ...form, tags: e.target.value }) })),
+            form.id && form.revisions && form.revisions.length
+              ? h('div', { className: 'rc-field rc-revisions' },
+                h('label', null, tr('revisions') + ' (' + form.revisions.length + ')'),
+                form.revisions.map((rev) => h('div', { className: 'rc-rev-item', key: rev.id },
+                  h('span', { className: 'rc-rev-meta' },
+                    fmtDate(rev.createdAt) + ' · ' + tr(rev.mode === 'formula' ? 'modeFormula' : 'modeText') + ' · ' + rev.chars + ' ' + tr('chars')),
+                  h('span', { className: 'rc-grow' }),
+                  h('button', {
+                    className: 'rc-btn ghost', type: 'button', disabled: loadingRev === rev.id,
+                    onClick: () => loadRevision(rev, false)
+                  }, tr('viewRevision')),
+                  h('button', {
+                    className: 'rc-btn', type: 'button', disabled: loadingRev === rev.id,
+                    onClick: () => loadRevision(rev, true)
+                  }, tr('restoreRevision')))),
+                preview
+                  ? h('div', { className: 'rc-rev-preview' },
+                    preview.mode === 'formula'
+                      ? h(FormulaView, { source: preview.content })
+                      : h('pre', { className: 'rc-rev-text' }, preview.content))
+                  : null)
+              : null,
             h('div', { className: 'rc-row' },
               h('button', { className: 'rc-btn primary', type: 'button', onClick: save, disabled: form.busy || !form.title.trim() || !form.content.trim() }, form.id ? tr('saveEdit') : tr('add')),
-              h('button', { className: 'rc-btn ghost', type: 'button', onClick: () => setForm(null) }, tr('cancelAdd'))))
+              h('button', { className: 'rc-btn ghost', type: 'button', onClick: closeForm }, tr('cancelAdd'))))
           : null,
         filtered.length
           ? filtered.slice(0, 200).map((a) => h('div', { className: 'rc-item', key: a.id },
@@ -1895,7 +2218,7 @@ window.__ModuleLoader__.load({
             h('td', { className: 'rc-muted' }, fmtDate(s.at)),
             h('td', null, s.title),
             s.skipped
-              ? h('td', null, h('span', { className: 'rc-pill' }, tr('skipped')))
+              ? h('td', null, h('span', { className: 'rc-pill' }, formulaRatingText(s.rating)))
               : h('td', { style: { color: scoreColor(s.score), fontWeight: 500 } }, s.score + '%'),
             h('td', { className: 'rc-muted' }, fmtClock(s.elapsedSec)),
             h('td', { className: 'rc-muted' }, (s.stageBefore + 1) + ' → ' + (s.stageAfter + 1)))))));

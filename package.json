@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-recite",
   "version": "0.10.0",
-  "description": "Recall practice for texts and math formulas inside DeepSeek Harness: an Ebbinghaus ladder, a four-dimension fit score, a character diff, Markdown + LaTeX formula cards with self-marking, eight UI languages and native light/dark themes.",
+  "description": "Recall practice for texts and math formulas inside DeepSeek Harness: an Ebbinghaus ladder, a four-dimension fit score, a character diff, Markdown + LaTeX formula cards with three-level self-rating, a today review queue, progress-aware edits with version history, eight UI languages and native light/dark themes.",
   "type": "module",
   "license": "MIT",
   "author": "bqtree",

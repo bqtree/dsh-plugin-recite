@@ -135,7 +135,7 @@ export function apply(ctx, config = {}) {
   {
     ctx.effect(() => tools.register({
       name: 'recite_add',
-      description: 'Add an article to the local Recite library and schedule its first recall from the configured review timeline (first entry in hours, default 12h). Use mode "formula" for a math formula written in Markdown + LaTeX ($...$ inline, $$...$$ block); formula articles only show the rendered original with an "I know it" self-mark button and are not typed or graded. Returns the article id and first due time.',
+      description: 'Add an article to the local Recite library and schedule its first recall from the configured review timeline (first entry in hours, default 12h). Use mode "formula" for a math formula written in Markdown + LaTeX ($...$ inline, $$...$$ block); formula articles show the rendered original and use three-level self-rating (I know it / A bit fuzzy / Not yet), with no typing or grading. Returns the article id and first due time.',
       parameters: {
         type: 'object',
         properties: {
@@ -227,7 +227,7 @@ export function apply(ctx, config = {}) {
 
     ctx.effect(() => tools.register({
       name: 'recite_check',
-      description: 'Grade a written recall of a text article: compares the text against the original, reports the fit score with per-dimension metrics and the clauses that were missed, then reschedules the article. The result is saved to history. Formula articles are self-marked with "I know it" and are not graded, so this tool returns an error for them.',
+      description: 'Grade a written recall of a text article: compares the text against the original, reports the fit score with per-dimension metrics and the clauses that were missed, then reschedules the article. The result is saved to history. Formula articles use three-level self-rating and are not graded, so this tool returns an error for them.',
       parameters: {
         type: 'object',
         properties: {
