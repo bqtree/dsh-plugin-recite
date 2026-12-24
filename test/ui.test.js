@@ -181,6 +181,21 @@ function setValue(el, value) {
   act(() => { el.dispatchEvent(new window.Event('input', { bubbles: true })); });
 }
 
+function setSelect(el, value) {
+  Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(el, value);
+  act(() => { el.dispatchEvent(new window.Event('change', { bubbles: true })); });
+}
+
+async function waitForDraft(world, articleId) {
+  const end = Date.now() + 3000;
+  while (Date.now() < end) {
+    const r = await world.api.handle({ method: 'GET', path: 'draft', query: { articleId } });
+    if (r.body && r.body.draft) return r.body.draft;
+    await sleep(40);
+  }
+  return null;
+}
+
 function buttonByText(container, text) {
   return Array.from(container.querySelectorAll('button')).find((b) => b.textContent.includes(text));
 }
@@ -901,5 +916,166 @@ test('Text practice offers a fuzzy self-rating that keeps the rung and shows in 
   click(buttonByText(container, '文章库'));
   assert.ok(await waitFor(() => container.querySelector('.rc-item')));
   assert.ok(container.querySelector('.rc-item').textContent.includes('有点模糊'), 'Library shows the last self-rating');
+  unmount();
+});
+
+test('Practice autosaves a draft, resumes it, and Ctrl+Enter submits', async () => {
+  const world = await makeWorld();
+  const added = await seedDue(world);
+  let mounted = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(mounted.container, '开始默写')));
+  click(buttonByText(mounted.container, '开始默写'));
+  assert.ok(await waitFor(() => mounted.container.querySelector('textarea.rc-write')));
+  setValue(mounted.container.querySelector('textarea.rc-write'), 'Half written.');
+  const draft = await waitForDraft(world, added.id);
+  assert.ok(draft, 'draft is saved by autosave');
+  assert.equal(draft.text, 'Half written.');
+  assert.ok(await waitFor(() => mounted.container.textContent.includes('草稿已保存于')), 'saved indicator shown');
+  mounted.unmount();
+
+  mounted = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(mounted.container, '开始默写')));
+  click(buttonByText(mounted.container, '开始默写'));
+  assert.ok(await waitFor(() => buttonByText(mounted.container, '继续上次')), 'resume prompt appears');
+  assert.ok(mounted.container.textContent.includes('发现上次没提交的草稿'));
+  click(buttonByText(mounted.container, '继续上次'));
+  assert.ok(await waitFor(() => {
+    const area = mounted.container.querySelector('textarea.rc-write');
+    return area && area.value === 'Half written.';
+  }), 'draft text is restored');
+
+  const area = mounted.container.querySelector('textarea.rc-write');
+  setValue(area, TEXT);
+  act(() => {
+    area.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
+  });
+  assert.ok(await waitFor(() => mounted.container.querySelector('.rc-score')), 'Ctrl+Enter submits the recall');
+  assert.equal((await world.api.handle({ method: 'GET', path: 'draft', query: { articleId: added.id } })).body.draft, null);
+  mounted.unmount();
+});
+
+test('A draft made stale by a content edit warns and can be restarted', async () => {
+  const world = await makeWorld();
+  const added = await seedDue(world);
+  let mounted = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(mounted.container, '开始默写')));
+  click(buttonByText(mounted.container, '开始默写'));
+  assert.ok(await waitFor(() => mounted.container.querySelector('textarea.rc-write')));
+  setValue(mounted.container.querySelector('textarea.rc-write'), 'old draft');
+  assert.ok(await waitForDraft(world, added.id));
+  mounted.unmount();
+
+  await world.api.handle({ method: 'POST', path: 'update', body: { id: added.id, content: TEXT + '新版。' } });
+  mounted = mount(world, world.Page);
+  assert.ok(await waitFor(() => buttonByText(mounted.container, '开始默写')));
+  click(buttonByText(mounted.container, '开始默写'));
+  assert.ok(await waitFor(() => buttonByText(mounted.container, '重新开始')));
+  assert.ok(mounted.container.textContent.includes('文章正文后来被修改过，旧草稿可能和新内容对不上。'));
+  click(buttonByText(mounted.container, '重新开始'));
+  assert.ok(await waitFor(() => mounted.container.querySelector('textarea.rc-write') && mounted.container.querySelector('textarea.rc-write').value === ''), 'restart opens an empty editor');
+  let cleared = false;
+  for (let i = 0; i < 40; i += 1) {
+    const r = await world.api.handle({ method: 'GET', path: 'draft', query: { articleId: added.id } });
+    if (!r.body.draft) { cleared = true; break; }
+    await sleep(30);
+  }
+  assert.ok(cleared, 'restart clears the saved draft');
+  mounted.unmount();
+});
+
+test('History becomes an analytics dashboard with score trends, weak clauses and filters', async () => {
+  const world = await makeWorld(async (api) => {
+    const a = await api.handle({ method: 'POST', path: 'add', body: { title: '岳阳楼记', content: TEXT } });
+    const b = await api.handle({ method: 'POST', path: 'add', body: { title: 'English', content: 'Hello world. This is another sentence.' } });
+    await api.handle({ method: 'POST', path: 'check', body: { id: a.body.article.id, text: TEXT.replace('前人之述备矣', '') } });
+    await api.handle({ method: 'POST', path: 'check', body: { id: a.body.article.id, text: TEXT.replace('前人之述备矣', '') } });
+    await api.handle({ method: 'POST', path: 'check', body: { id: b.body.article.id, text: 'Hello world. This is another sentence.' } });
+    const f = await api.handle({ method: 'POST', path: 'add', body: { title: '公式卡', content: '$$x^2$$', mode: 'formula' } });
+    await api.handle({ method: 'POST', path: 'skip', body: { id: f.body.article.id, rating: 'fuzzy' } });
+  });
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '记录'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-analytics-grid')), 'analytics cards render');
+  assert.ok(container.textContent.includes('未来 7 天到期'));
+  assert.ok(container.textContent.includes('各文章成绩趋势'));
+  assert.ok(container.textContent.includes('最常忘的分句'));
+  assert.ok(container.textContent.includes('近 7 天完成'));
+  assert.ok(container.textContent.includes('前人之述备矣'));
+  assert.ok(container.querySelector('.rc-spark'), 'numeric score trend is drawn as a sparkline');
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-table tbody tr').length === 4), 'all attempts listed');
+
+  const selects = container.querySelectorAll('.rc-filters select');
+  const state = (await world.api.handle({ method: 'GET', path: 'state' })).body;
+  const articleA = state.articles.find((a) => a.title === '岳阳楼记');
+  setSelect(selects[0], articleA.id);
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-table tbody tr').length === 2), 'article filter narrows the table');
+  assert.ok(!container.querySelector('.rc-table').textContent.includes('English'));
+  setSelect(selects[0], '');
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-table tbody tr').length === 4));
+  setSelect(selects[1], 'formula');
+  assert.ok(await waitFor(() => {
+    const table = container.querySelector('.rc-table');
+    return container.querySelectorAll('.rc-table tbody tr').length === 1 && table.textContent.includes('公式卡') && table.textContent.includes('有点模糊');
+  }), 'type filter shows formula self-ratings');
+  unmount();
+});
+
+test('Library filters, batch tagging, trash restore and empty trash work together', async () => {
+  const world = await makeWorld(async (api, store) => {
+    await api.handle({ method: 'POST', path: 'add', body: { title: '古文篇', content: TEXT, tags: ['古文'] } });
+    await api.handle({ method: 'POST', path: 'add', body: { title: '数学卡', content: '$$a+b$$', mode: 'formula', tags: ['数学'] } });
+    await api.handle({ method: 'POST', path: 'add', body: { title: '未到期', content: TEXT } });
+    await store.mutate((data) => {
+      data.articles[0].dueAt = new Date(Date.now() - 3600000).toISOString();
+      data.articles[1].dueAt = new Date(Date.now() + 3600000).toISOString();
+      data.articles[2].dueAt = new Date(Date.now() + 7200000).toISOString();
+    });
+  });
+  const { container, unmount } = mount(world, world.Page);
+  click(buttonByText(container, '文章库'));
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-item').length === 3), 'library loaded');
+  const selects = container.querySelectorAll('.rc-filters select');
+  assert.equal(selects.length, 4);
+
+  setSelect(selects[0], 'formula');
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-item').length === 1 && container.querySelector('.rc-item').textContent.includes('数学卡')));
+  setSelect(selects[0], '');
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-item').length === 3));
+  setSelect(selects[1], '古文');
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-item').length === 1 && container.querySelector('.rc-item').textContent.includes('古文篇')));
+  setSelect(selects[1], '');
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-item').length === 3));
+  setSelect(selects[2], 'due');
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-item').length === 1 && container.querySelector('.rc-item').textContent.includes('古文篇')));
+  setSelect(selects[2], '');
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-item').length === 3));
+
+  click(container.querySelector('.rc-selectbar input'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-batch')), 'batch bar appears');
+  assert.ok(container.querySelector('.rc-batch').textContent.includes('已选 3 篇'));
+  setValue(container.querySelector('.rc-batch-input'), '批量');
+  click(buttonByText(container, '加标签'));
+  assert.ok(await waitFor(() => container.textContent.includes('已处理 3 篇')));
+  let state = (await world.api.handle({ method: 'GET', path: 'state' })).body;
+  assert.ok(state.articles.every((a) => a.tags.includes('批量')));
+
+  assert.ok(await waitFor(() => container.querySelector('.rc-selectbar input')), 'selection cleared after batch');
+  click(container.querySelector('.rc-selectbar input'));
+  assert.ok(await waitFor(() => container.querySelector('.rc-batch')));
+  click(buttonByText(container, '移入回收站'));
+  assert.ok(await waitFor(() => buttonByText(container, '回收站 (3)')), 'three articles moved to trash');
+  assert.ok(await waitFor(() => container.querySelector('.rc-empty') && container.textContent.includes('文章库还是空的')), 'active library is empty');
+  click(buttonByText(container, '回收站 (3)'));
+  assert.ok(await waitFor(() => container.querySelectorAll('.rc-item').length === 3), 'trash view lists the articles');
+  const trashRow = container.querySelector('.rc-item');
+  click(buttonByText(trashRow, '恢复'));
+  assert.ok(await waitFor(() => buttonByText(container, '回收站 (2)')), 'one article restored');
+  click(buttonByText(container, '清空回收站'));
+  assert.ok(await waitFor(() => container.textContent.includes('彻底删除回收站里的全部文章？历史记录会保留。')));
+  click(buttonByText(container, '确认彻底删除'));
+  assert.ok(await waitFor(() => container.textContent.includes('回收站是空的。')), 'trash emptied after confirmation');
+  state = (await world.api.handle({ method: 'GET', path: 'state' })).body;
+  assert.equal(state.articles.length, 1);
+  assert.equal(state.trash.length, 0);
   unmount();
 });

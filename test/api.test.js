@@ -745,3 +745,159 @@ test('formula self-ratings map to up, stay and reset without producing a score',
   assert.equal(backup.body.data.articles[0].lastRating, 'unknown');
   assert.deepEqual(backup.body.data.sessions.map((s) => s.rating), ['unknown', 'fuzzy', 'known']);
 });
+
+test('unsent drafts live in drafts.json, survive reloads, turn stale after content edits and clear after grading', async () => {
+  const { api, store, dir } = await setup();
+  const added = await api.handle({ method: 'POST', path: 'add', body: { title: 'Draft', content: TEXT } });
+  const id = added.body.article.id;
+  assert.equal((await api.handle({ method: 'GET', path: 'article', query: q({ id }) })).body.draft, null);
+
+  const saved = await api.handle({ method: 'POST', path: 'draft', body: { articleId: id, text: '半段草稿', elapsedSec: 42 } });
+  assert.equal(saved.status, 200);
+  assert.ok(saved.body.draft.savedAt);
+  const detail = await api.handle({ method: 'GET', path: 'article', query: q({ id }) });
+  assert.equal(detail.body.draft.text, '半段草稿');
+  assert.equal(detail.body.draft.elapsedSec, 42);
+  assert.equal(detail.body.draftStale, false);
+
+  const rawState = await fs.readFile(path.join(dir, 'state.json'), 'utf8');
+  assert.ok(!rawState.includes('半段草稿'), 'drafts are not written into state.json');
+  const rawDrafts = await fs.readFile(path.join(dir, 'drafts.json'), 'utf8');
+  assert.ok(rawDrafts.includes('半段草稿'));
+
+  const secondApi = createApi({ store, statePath: path.join(dir, 'state.json') });
+  const fromDisk = await secondApi.handle({ method: 'GET', path: 'article', query: q({ id }) });
+  assert.equal(fromDisk.body.draft.text, '半段草稿', 'a fresh API instance sees the same draft');
+  const direct = await api.handle({ method: 'GET', path: 'draft', query: q({ articleId: id }) });
+  assert.equal(direct.body.draft.text, '半段草稿');
+
+  await api.handle({ method: 'POST', path: 'update', body: { id, title: 'Renamed' } });
+  const titleOnly = await api.handle({ method: 'GET', path: 'article', query: q({ id }) });
+  assert.equal(titleOnly.body.draftStale, false, 'title-only edits do not invalidate a draft');
+  await api.handle({ method: 'POST', path: 'update', body: { id, content: TEXT + '新内容' } });
+  const stale = await api.handle({ method: 'GET', path: 'article', query: q({ id }) });
+  assert.equal(stale.body.draftStale, true, 'a content edit marks the old draft stale');
+  assert.equal(stale.body.draft.text, '半段草稿');
+
+  await api.handle({ method: 'POST', path: 'draft', body: { articleId: id, text: '   ' } });
+  assert.equal((await api.handle({ method: 'GET', path: 'article', query: q({ id }) })).body.draft, null);
+
+  await api.handle({ method: 'POST', path: 'draft', body: { articleId: id, text: 'another try' } });
+  await api.handle({ method: 'POST', path: 'check', body: { id, text: TEXT } });
+  assert.equal((await api.handle({ method: 'GET', path: 'article', query: q({ id }) })).body.draft, null, 'grading clears the draft');
+
+  await api.handle({ method: 'POST', path: 'draft', body: { articleId: id, text: 'before skip' } });
+  await api.handle({ method: 'POST', path: 'skip', body: { id, rating: 'fuzzy' } });
+  assert.equal((await api.handle({ method: 'GET', path: 'article', query: q({ id }) })).body.draft, null, 'self-rating clears the draft');
+
+  const missing = await api.handle({ method: 'POST', path: 'draft', body: { articleId: 'nope', text: 'x' } });
+  assert.equal(missing.status, 404);
+  const huge = await api.handle({ method: 'POST', path: 'draft', body: { articleId: id, text: 'x'.repeat(MAX_RECALL_CHARS + 1) } });
+  assert.equal(huge.status, 400);
+});
+
+test('graded attempts store missed clauses and analytics summarises forecast, trends and weak clauses', async () => {
+  const { api, store } = await setup();
+  const a = await api.handle({ method: 'POST', path: 'add', body: { title: 'A', content: TEXT } });
+  const b = await api.handle({ method: 'POST', path: 'add', body: { title: 'B', content: 'Hello world. This is another text.' } });
+  const idA = a.body.article.id;
+  const idB = b.body.article.id;
+  const missed = TEXT.replace('前人之述备矣', '');
+  await api.handle({ method: 'POST', path: 'check', body: { id: idA, text: missed } });
+  await api.handle({ method: 'POST', path: 'check', body: { id: idA, text: missed } });
+  await api.handle({ method: 'POST', path: 'check', body: { id: idB, text: 'Hello world. This is another text.' } });
+  await store.mutate((data) => {
+    data.articles.find((x) => x.id === idA).dueAt = new Date(Date.now() - 3600000).toISOString();
+    data.articles.find((x) => x.id === idB).dueAt = new Date(Date.now() + 2 * 86400000).toISOString();
+  });
+
+  const raw = await store.read();
+  const gradedSession = raw.sessions.find((s) => s.articleId === idA && !s.skipped);
+  assert.equal(gradedSession.mode, 'text');
+  assert.ok(gradedSession.missing.length >= 1);
+  assert.ok(gradedSession.missing.some((m) => m.text.includes('前人之述备矣')));
+
+  const analytics = (await api.handle({ method: 'GET', path: 'analytics' })).body;
+  assert.equal(analytics.forecast.length, 7);
+  assert.ok(analytics.forecast.reduce((sum, d) => sum + d.count, 0) >= 2);
+  assert.ok(analytics.forecast[0].count >= 1);
+  assert.ok(analytics.overdue >= 1);
+  assert.equal(analytics.week.days.length, 7);
+  assert.equal(analytics.week.total, 3);
+  assert.ok(analytics.week.avg != null && analytics.week.avg >= 0 && analytics.week.avg <= 100);
+  const rowA = analytics.articles.find((x) => x.id === idA);
+  assert.equal(rowA.sessions, 2);
+  assert.equal(rowA.graded, 2);
+  assert.equal(rowA.trend.length, 2);
+  assert.ok(rowA.trend.every((t) => typeof t.score === 'number'));
+  assert.equal(rowA.articleTitle, undefined);
+  assert.equal(analytics.weakClauses[0].text, '前人之述备矣');
+  assert.equal(analytics.weakClauses[0].count, 2);
+  assert.equal(analytics.weakClauses[0].articleTitle, 'A');
+
+  const filteredA = await api.handle({ method: 'GET', path: 'history', query: { articleId: idA, limit: '10' } });
+  assert.equal(filteredA.body.sessions.length, 2);
+  assert.ok(filteredA.body.sessions.every((s) => s.articleId === idA));
+  assert.ok(filteredA.body.sessions.every((s) => s.missing === undefined && s.missingCount >= 0));
+  const recent = await api.handle({ method: 'GET', path: 'history', query: { days: '1', mode: 'text', limit: '10' } });
+  assert.equal(recent.body.sessions.length, 3);
+  const formulaNone = await api.handle({ method: 'GET', path: 'history', query: { mode: 'formula', limit: '10' } });
+  assert.equal(formulaNone.body.sessions.length, 0);
+});
+
+test('trash, restore, purge and batch tag/trash keep history and drafts consistent', async () => {
+  const { api, store } = await setup();
+  const a = await api.handle({ method: 'POST', path: 'add', body: { title: 'A', content: TEXT, tags: ['旧'] } });
+  const b = await api.handle({ method: 'POST', path: 'add', body: { title: 'B', content: TEXT } });
+  const idA = a.body.article.id;
+  const idB = b.body.article.id;
+  await api.handle({ method: 'POST', path: 'check', body: { id: idA, text: TEXT } });
+  await api.handle({ method: 'POST', path: 'draft', body: { articleId: idA, text: '草稿' } });
+
+  const removed = await api.handle({ method: 'POST', path: 'remove', body: { id: idA } });
+  assert.equal(removed.status, 200);
+  assert.equal(removed.body.trashed, true);
+  let state = (await api.handle({ method: 'GET', path: 'state' })).body;
+  assert.deepEqual(state.articles.map((x) => x.id), [idB]);
+  assert.equal(state.trash.length, 1);
+  assert.equal(state.trash[0].id, idA);
+  assert.equal(state.stats.total, 1);
+  assert.equal((await api.handle({ method: 'GET', path: 'article', query: { id: idA } })).status, 404);
+  assert.equal((await api.handle({ method: 'POST', path: 'update', body: { id: idA, title: 'x' } })).status, 400);
+  assert.equal((await api.handle({ method: 'GET', path: 'history' })).body.sessions.length, 1, 'history survives trashing');
+
+  await api.handle({ method: 'POST', path: 'restore', body: { id: idA } });
+  const restoredDetail = (await api.handle({ method: 'GET', path: 'article', query: { id: idA } })).body;
+  assert.equal(restoredDetail.article.deletedAt, null);
+  assert.equal(restoredDetail.draft, null, 'trashing cleared the draft');
+  state = (await api.handle({ method: 'GET', path: 'state' })).body;
+  assert.equal(state.articles.length, 2);
+  assert.equal(state.trash.length, 0);
+
+  const tagged = await api.handle({ method: 'POST', path: 'batch', body: { action: 'tag', ids: [idA, idB], add: ['新', '重点'], remove: ['旧'] } });
+  assert.equal(tagged.status, 200);
+  assert.equal(tagged.body.changed, 2);
+  state = (await api.handle({ method: 'GET', path: 'state' })).body;
+  assert.deepEqual(state.articles.find((x) => x.id === idA).tags, ['新', '重点']);
+  assert.deepEqual(state.articles.find((x) => x.id === idB).tags, ['新', '重点']);
+
+  const trashed = await api.handle({ method: 'POST', path: 'batch', body: { action: 'trash', ids: [idA, idB] } });
+  assert.equal(trashed.body.changed, 2);
+  state = (await api.handle({ method: 'GET', path: 'state' })).body;
+  assert.equal(state.articles.length, 0);
+  assert.equal(state.trash.length, 2);
+  await api.handle({ method: 'POST', path: 'batch', body: { action: 'restore', ids: [idA] } });
+  state = (await api.handle({ method: 'GET', path: 'state' })).body;
+  assert.equal(state.articles.length, 1);
+  assert.equal(state.trash.length, 1);
+
+  const wrongPurge = await api.handle({ method: 'POST', path: 'purge', body: { id: idA } });
+  assert.equal(wrongPurge.status, 404);
+  const purged = await api.handle({ method: 'POST', path: 'purge-trash', body: {} });
+  assert.equal(purged.body.purged, 1);
+  state = (await api.handle({ method: 'GET', path: 'state' })).body;
+  assert.equal(state.articles.length, 1);
+  assert.equal(state.trash.length, 0);
+  const raw = await store.read();
+  assert.ok(!raw.articles.some((x) => x.id === idB));
+});
