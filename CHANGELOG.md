@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. Versions follow SemVer for the npm package (pre-1.0: minor versions carry features, patch versions carry fixes).
 
+## [0.11.1] - 2026-12-27
+
+### Fixed
+
+- **DSH 0.4 compatibility declaration.** `engines.dsh` and the market index now accept `^0.4.0-rc.1` as well as `^0.3.0-rc.1`, so DSH `0.4.0-rc.1` no longer rejects the plugin at install/activation time. Verified against the running DSH `0.4.0-rc.1`: the bundle loads without `incompatible-version`, the `recite` client panel registers on the `main` slot, and the host tools are available.
+- Rebuilt and re-verified with 90 tests on Node 24.22.3. No article, draft, analytics or library behaviour changed.
+
 ## [0.11.0] - 2026-12-24
 
 ### Added
